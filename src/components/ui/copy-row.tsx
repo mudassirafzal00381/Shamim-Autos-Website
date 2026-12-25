@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy } from 'lucide-react';
+import { CopyIcon } from '@/components/motion/CheckDraw';
 import { useState } from 'react';
 
 /** A value people need to copy exactly, such as a part number or an account number. */
@@ -22,11 +22,7 @@ export function CopyRow({ label, value }: { label: string; value: string }) {
         aria-label={copied ? `${label} copied` : `Copy ${label}`}
         className="grid size-11 shrink-0 place-items-center rounded-control text-muted transition-colors hover:text-accent-ink"
       >
-        {copied ? (
-          <Check className="size-4 text-accent-ink" aria-hidden />
-        ) : (
-          <Copy className="size-4" aria-hidden />
-        )}
+        <CopyIcon done={copied} />
       </button>
     </div>
   );

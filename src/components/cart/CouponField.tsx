@@ -46,33 +46,32 @@ export function CouponField({ quote, pending }: { quote: Quote | null; pending: 
     setCoupon(text);
   };
   return (
-    <form onSubmit={submit} noValidate>
-      <Field label="Discount code" htmlFor={id} error={error}>
-        <div className="flex gap-2">
-          <Input
-            id={id}
-            value={text}
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            aria-invalid={Boolean(error) || undefined}
-            aria-describedby={error ? `${id}-note` : undefined}
-            onChange={(event) => {
-              setText(event.target.value);
-              if (saved) setCoupon('');
-            }}
-            className="uppercase"
-          />
-          <Button
-            type="submit"
-            variant="secondary"
-            disabled={!text.trim()}
-            loading={Boolean(saved) && pending}
-          >
-            Apply
-          </Button>
-        </div>
+    <form onSubmit={submit} noValidate className="flex items-start gap-2">
+      <Field label="Discount code" htmlFor={id} error={error} className="min-w-0 grow">
+        <Input
+          id={id}
+          value={text}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? `${id}-note` : undefined}
+          onChange={(event) => {
+            setText(event.target.value);
+            if (saved) setCoupon('');
+          }}
+          className="uppercase"
+        />
       </Field>
+      <Button
+        type="submit"
+        variant="secondary"
+        className="h-14"
+        disabled={!text.trim()}
+        loading={Boolean(saved) && pending}
+      >
+        Apply
+      </Button>
     </form>
   );
 }

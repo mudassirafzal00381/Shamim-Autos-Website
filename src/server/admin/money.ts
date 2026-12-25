@@ -14,18 +14,21 @@ import { rupees } from '@/lib/money';
 import { db } from '../db';
 import { getSetting, saveSetting } from '../settings';
 import { logActivity } from './activity';
+import { paged, type Params } from './lists';
 import type { StaffActor } from './orders';
 
 /* ---------- Coupons ---------- */
 
-export async function listCoupons(show: 'active' | 'all' = 'all') {
-  const now = new Date();
-  const coupons = await db().coupon.findMany({
-    orderBy: [{ isActive: 'desc' }, { createdAt: 'desc' }],
-    where: show === 'active' ? { isActive: true, OR: [{ endsAt: null }, { endsAt: { gt: now } }] } : {},
-  });
-  return coupons;
-}
+export const listCoupons = (params: Params) =>
+  paged(
+    params,
+    (range) =>
+      db().coupon.findMany({
+        ...range,
+        orderBy: [{ isActive: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
+      }),
+    () => db().coupon.count(),
+  );
 
 export const getCoupon = (id: string) => db().coupon.findUnique({ where: { id } });
 

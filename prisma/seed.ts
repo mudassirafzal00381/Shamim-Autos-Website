@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hash } from 'bcryptjs';
@@ -7,7 +8,9 @@ import { VEHICLES } from '../src/config/vehicles';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { rupees } from '../src/lib/money';
 import { slugify } from '../src/lib/utils';
+import { demoPictures } from './demo-pictures';
 import { CATEGORY_CONTENT } from '../src/config/category-content';
+import { seedContent } from './content-seed';
 import { DEMO_PRODUCTS, type DemoProduct } from './demo-products';
 import { DEMO, DEMO_OIL, OFFERINGS, SERVICES } from './demo-services';
 
@@ -106,6 +109,17 @@ async function seedCategoryContent() {
   for (const [path, content] of Object.entries(CATEGORY_CONTENT)) {
     await db.category.updateMany({ where: { path, description: null }, data: content });
   }
+  // A picture for each shelf below Spare parts and Decoration. A photo staff have added is left alone.
+  const shelves = await db.category.findMany({
+    where: { imageUrl: null, parent: { parentId: null } },
+    select: { id: true, slug: true },
+  });
+  for (const { id, slug } of shelves)
+    if (existsSync(`public/placeholders/categories/${slug}.webp`))
+      await db.category.update({
+        where: { id },
+        data: { imageUrl: `/placeholders/categories/${slug}.webp` },
+      });
 }
 
 /** The workshop's real services and the kinds of work they cover. Prices are left for the owner. */
@@ -186,21 +200,29 @@ async function seedDemoServices() {
       })),
     });
 
-  for (const [sortOrder, item] of DEMO.lookbook.entries())
+  for (const [sortOrder, item] of DEMO.lookbook.entries()) {
+    const products = await db.product.findMany({
+      where: { slug: { in: item.products.map(slugify) } },
+      select: { id: true },
+    });
     await db.lookbookItem.upsert({
       where: { slug: item.slug },
       create: {
         title: item.title,
         slug: item.slug,
         vehicle: item.vehicle,
+        category: item.category,
         description: 'Sample entry for testing. Real photos of finished cars come from the workshop.',
         coverUrl: `/placeholders/${item.cover}.webp`,
+        beforeUrl: item.before ? `/placeholders/${item.before}.webp` : null,
         status: 'PUBLISHED',
         sortOrder,
         isDemo: true,
+        products: { create: products.map(({ id }) => ({ productId: id })) },
       },
       update: {},
     });
+  }
 }
 
 /** Sample oil grades for the Oil Finder, linked to the demo oils and filters. */
@@ -313,8 +335,8 @@ async function seedSampleCoupons() {
         minOrderPaisa: rupees(2000),
         maxDiscountPaisa: rupees(1000),
       },
-      { code: 'SAMPLE500', type: 'FIXED', value: rupees(500), minOrderPaisa: rupees(5000) },
-      { code: 'SAMPLESHIP', type: 'FREE_SHIPPING', minOrderPaisa: rupees(3000) },
+      { isDemo: true, code: 'SAMPLE500', type: 'FIXED', value: rupees(500), minOrderPaisa: rupees(5000) },
+      { isDemo: true, code: 'SAMPLESHIP', type: 'FREE_SHIPPING', minOrderPaisa: rupees(3000) },
     ],
   });
 }
@@ -383,7 +405,6 @@ async function seedProduct(
   if (await db.product.findUnique({ where: { slug }, select: { id: true } })) return;
 
   const code = String(number).padStart(4, '0');
-  const topCategory = item.category.split('/')[1];
   const brandSlug = slugify(item.brand);
   const options = OPTIONS[item.name] ?? ['Standard'];
   const fitsAll = item.fits.length === 0;
@@ -394,7 +415,10 @@ async function seedProduct(
     data: {
       name: item.name,
       slug,
-      summary: Object.values(item.specs).slice(0, 3).join(' · '),
+      summary: Object.entries(item.specs)
+        .slice(0, 2)
+        .map(([name, value]) => `${name}: ${value}`)
+        .join(', '),
       description: demoDescription(item),
       status: 'ACTIVE',
       condition: USED.has(item.name) ? 'USED' : 'NEW',
@@ -414,9 +438,9 @@ async function seedProduct(
         create: Object.entries(item.specs).map(([name, value], sortOrder) => ({ name, value, sortOrder })),
       },
       images: {
-        create: [1, 2].map((view, sortOrder) => ({
-          url: `/placeholders/${topCategory}-${view}.webp`,
-          alt: `${item.name}, ${view === 1 ? 'front' : 'close-up'} (demo picture)`,
+        create: demoPictures(item.name).map((url, sortOrder) => ({
+          url,
+          alt: `${item.name}, ${sortOrder === 0 ? 'front' : 'close-up'} (demo picture)`,
           width: 1200,
           height: 1200,
           sortOrder,
@@ -539,7 +563,7 @@ async function seedDemoReviews() {
           ? {
               create: [
                 {
-                  url: '/placeholders/engine-parts-2.webp',
+                  url: '/placeholders/products/brake-disc-2.webp',
                   alt: 'Sample review photo',
                   width: 1200,
                   height: 1200,
@@ -559,7 +583,8 @@ async function main(admin: z.infer<typeof adminSchema>) {
   const models = await seedVehicles();
   await seedServices();
 
-  if (process.env.SEED_DEMO !== 'false') {
+  const demo = process.env.SEED_DEMO !== 'false';
+  if (demo) {
     const install = await db.service.findUnique({ where: { slug: 'decoration' } });
     for (const [index, item] of DEMO_PRODUCTS.entries())
       await seedProduct(item, index + 1, categories, models, install?.id);
@@ -571,6 +596,8 @@ async function main(admin: z.infer<typeof adminSchema>) {
     await seedDemoServices();
     await seedDemoOil(models);
   }
+  // After the products, because the first articles link to them.
+  await seedContent(db, { demo });
 
   const [owners, categoryCount, makes, modelCount, products, reviews] = await Promise.all([
     db.user.count({ where: { role: 'OWNER' } }),

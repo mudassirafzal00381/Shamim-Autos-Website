@@ -21,6 +21,7 @@ export default async function NewLookPage() {
             slug: '',
             description: '',
             vehicle: '',
+            category: 'lighting',
             coverUrl: '',
             beforeUrl: '',
             mediaUrls: [],

@@ -1,6 +1,9 @@
 import { CalendarCheck, Check, Clock, Droplets } from 'lucide-react';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/content/JsonLd';
+import { serviceLd } from '@/lib/structured-data';
 import { ServiceFaqs } from '@/components/services/ServiceFaqs';
 import { BookingForm } from '@/components/services/BookingForm';
 import { OilFinder } from '@/components/services/OilFinder';
@@ -10,22 +13,26 @@ import { WhatsAppButton } from '@/components/ui/button';
 import { whatsappLink } from '@/config/site';
 import { formatPaisa } from '@/lib/money';
 import { cn } from '@/lib/utils';
-import { bookingPrefill, getService } from '@/server/services';
+import { getService } from '@/server/services';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Oil change',
   description:
     'Engine oil and filter changed while you wait, with the right grade for your car. Find your oil, compare packages and book a time online.',
-  alternates: { canonical: '/services/oil-change' },
-};
+  path: '/services/oil-change',
+});
+
+// The same page for everyone; the forms fill in a known customer's details in the browser.
+export const revalidate = 3600;
 
 export default async function OilChangePage() {
-  const [service, prefill] = await Promise.all([getService('oil-change'), bookingPrefill()]);
+  const service = await getService('oil-change');
   if (!service) notFound();
   const brands = [...new Set(service.packages.flatMap((item) => item.oilBrands))];
 
   return (
     <>
+      <JsonLd data={serviceLd(service)} />
       <ServiceHero
         eyebrow={`About ${service.durationMinutes} minutes · while you wait`}
         title={service.name}
@@ -47,12 +54,7 @@ export default async function OilChangePage() {
 
       <div className="container-page grid gap-section py-section">
         {service.packages.length > 0 && (
-          <Block
-            id="packages"
-            eyebrow="Compare"
-            title="Packages"
-            description="Labour, oil and a check-up in one price."
-          >
+          <Block id="packages" title="Packages" description="Oil, labour and a check-up. One price.">
             <ul className="grid gap-4 md:grid-cols-3 md:items-stretch">
               {service.packages.map((item) => (
                 <li
@@ -92,7 +94,7 @@ export default async function OilChangePage() {
                     pick={{ packageId: item.id }}
                     variant={item.isPopular ? 'primary' : 'secondary'}
                     className="mt-auto w-full"
-                    aria-label={`Book the ${item.name} package`}
+                    aria-label={`Book ${item.name} package`}
                   >
                     Book {item.name}
                   </PickButton>
@@ -104,14 +106,13 @@ export default async function OilChangePage() {
 
         <Block
           id="oil-finder"
-          eyebrow="Oil Finder"
           title="Which oil does my car take?"
-          description="The grade, how many litres and the right filter for your car. Buy them, or let us fit them."
+          description="The grade, the litres and the filter. Buy them, or let us fit them."
         >
           <OilFinder />
         </Block>
 
-        <Block id="book" eyebrow="Book online" title="Book your oil change">
+        <Block id="book" title="Book your oil change">
           <FormPanel
             aside={
               <>
@@ -119,12 +120,12 @@ export default async function OilChangePage() {
                   {[
                     {
                       icon: Clock,
-                      text: `Takes about ${service.durationMinutes} minutes. Wait in comfort or leave the car.`,
+                      text: `Takes about ${service.durationMinutes} minutes. Wait, or leave the car.`,
                     },
                     { icon: Droplets, text: 'We drain the old oil fully and dispose of it safely.' },
                     {
                       icon: Check,
-                      text: 'Pay at the shop when the work is done. Cash, JazzCash, EasyPaisa or bank transfer.',
+                      text: 'Pay when the work is done: cash, JazzCash, EasyPaisa or bank transfer.',
                     },
                   ].map(({ icon: Icon, text }) => (
                     <p key={text} className="flex items-start gap-3 type-body">
@@ -136,18 +137,23 @@ export default async function OilChangePage() {
                 <WhatsAppButton
                   href={whatsappLink('Hi Shamim Autos, I have a question about an oil change.')}
                 >
-                  Questions? WhatsApp us
+                  Ask on WhatsApp
                 </WhatsAppButton>
               </>
             }
           >
             <BookingForm
               service="oil-change"
-              packages={service.packages.map(({ id, name, pricePaisa }) => ({ id, name, pricePaisa }))}
+              packages={service.packages.map(({ id, name, description, includes, pricePaisa }) => ({
+                id,
+                name,
+                description,
+                includes,
+                pricePaisa,
+              }))}
               oilBrands={brands}
               addons={service.addons.map(({ id, name, pricePaisa }) => ({ id, name, pricePaisa }))}
               offerings={[]}
-              prefill={prefill}
             />
           </FormPanel>
         </Block>

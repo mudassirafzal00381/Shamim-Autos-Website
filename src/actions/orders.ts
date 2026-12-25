@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { OTHER_CITY, provinceOf } from '@/config/cities';
 import { type ActionResult, invalid, SERVER_PROBLEM, TOO_MANY } from '@/lib/action-result';
 import type { Quote } from '@/lib/quote';
-import { quoteRequestSchema } from '@/lib/quote';
+import { quoteRequestSchema } from '@/schemas/quote';
 import { formatPaisa } from '@/lib/money';
 import { PAYMENT_LABEL } from '@/lib/order-status';
 import { checkoutSchema, trackSchema } from '@/schemas/checkout';
@@ -15,6 +15,7 @@ import { type Tracked, trackOrder } from '@/server/order-view';
 import { placeOrder } from '@/server/orders';
 import { paymentProvider } from '@/server/payments';
 import { allowRequest } from '@/server/rate-limit';
+import { refreshStock } from '@/server/refresh';
 import { getAccount } from '@/server/session';
 import { signKey } from '@/server/signed-keys';
 import { alertLowStock, alertStaff } from '@/server/staff-alerts';
@@ -50,7 +51,7 @@ export async function placeOrderAction(input: PlaceOrderRequest): Promise<PlaceO
     if (!(await allowRequest('checkout')) || !(await allowRequest('checkout', details.phone)))
       return {
         ok: false,
-        message: 'Too many orders in a short time. Please wait, or message us on WhatsApp.',
+        message: 'Too many orders in a short time. Wait, or message us on WhatsApp.',
       };
 
     // Fails here, before anything is saved, when the site has no signing secret.
@@ -62,6 +63,7 @@ export async function placeOrderAction(input: PlaceOrderRequest): Promise<PlaceO
 
     const { order, isNew } = result;
     if (isNew) {
+      after(() => refreshStock(lines.map((line) => line.variantId)));
       after(() => emailOrderUpdate(order.id, 'placed'));
       after(async () => {
         await alertStaff(
@@ -109,7 +111,7 @@ export async function placeOrderAction(input: PlaceOrderRequest): Promise<PlaceO
     console.error('Placing an order failed', error);
     return {
       ok: false,
-      message: 'We could not place your order just now. Please try again. You will not be charged twice.',
+      message: 'We could not place your order just now. Try again. You will not be charged twice.',
     };
   }
 }

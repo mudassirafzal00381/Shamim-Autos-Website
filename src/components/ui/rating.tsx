@@ -16,12 +16,17 @@ export function Rating({ value, count }: { value: number; count?: number }) {
           className="absolute inset-y-0 left-0 flex overflow-hidden"
           style={{ width: `${(score / 5) * 100}%` }}
         >
-          {stars('fill-accent-ink text-accent-ink')}
+          {stars('fill-fg text-fg')}
         </div>
       </div>
       {count !== undefined && (
-        <span className="text-muted type-small">
-          {count} {count === 1 ? 'review' : 'reviews'}
+        <span className="whitespace-nowrap text-muted type-small">
+          <span className="sm:hidden" aria-hidden>
+            ({count})
+          </span>
+          <span className="max-sm:sr-only">
+            {count} {count === 1 ? 'review' : 'reviews'}
+          </span>
         </span>
       )}
     </div>

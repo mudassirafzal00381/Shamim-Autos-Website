@@ -1,7 +1,7 @@
 'use client';
 
 import { ImagePlus, Trash2 } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -14,6 +14,7 @@ export function PictureField({
   value,
   onChange,
   folder,
+  about,
   wide = false,
   error,
 }: {
@@ -22,6 +23,8 @@ export function PictureField({
   value: string | null | undefined;
   onChange: (url: string | null) => void;
   folder: 'categories' | 'brands' | 'content';
+  /** What the picture is of, for its file name: the category's or brand's name. */
+  about?: string;
   wide?: boolean;
   error?: string;
 }) {
@@ -34,7 +37,7 @@ export function PictureField({
     if (!file) return;
     setBusy(true);
     setProblem(undefined);
-    const result = await upload(file, folder);
+    const result = await upload(file, folder, about || undefined);
     setBusy(false);
     if (result.ok) onChange(result.item.url);
     else setProblem(result.message);

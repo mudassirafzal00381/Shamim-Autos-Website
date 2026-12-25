@@ -1,8 +1,10 @@
+import { Reveal } from '@/components/motion/Reveal';
 import { MessageCircleQuestion, Wrench } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
+import { JsonLd } from '@/components/content/JsonLd';
+import { TipLinks } from '@/components/shop/RelatedLinks';
 import { CardRail } from '@/components/product/CardRail';
 import { CompatibilityTable } from '@/components/product/detail/CompatibilityTable';
 import { DeliveryEstimate } from '@/components/product/detail/DeliveryEstimate';
@@ -16,11 +18,14 @@ import { Badge } from '@/components/ui/badge';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Button, WhatsAppButton } from '@/components/ui/button';
 import { Rating } from '@/components/ui/rating';
-import { Skeleton } from '@/components/ui/states';
 import { site, whatsappLink } from '@/config/site';
 import { formatPaisa } from '@/lib/money';
-import { productHref, stockState } from '@/lib/product';
+import { lowestPrice, productHref } from '@/lib/product';
+import { clip, pageMetadata, shareCard } from '@/lib/seo';
+import { productLd } from '@/lib/structured-data';
+import { relatedTips } from '@/server/content';
 import {
+  alsoBought,
   completeTheLook,
   getDeliveryEstimates,
   getProduct,
@@ -28,42 +33,52 @@ import {
   type ProductDetail,
   relatedProducts,
 } from '@/server/product';
-import { getSavedVehicle } from '@/server/vehicle';
 
 type Props = { params: Promise<{ slug: string }> };
 
-const load = async (params: Props['params']) => {
-  const [{ slug }, vehicle] = await Promise.all([params, getSavedVehicle()]);
-  return { product: await getProduct(decodeURIComponent(slug), vehicle), vehicle };
+// Stored after the first visit. Saving a product, a new order and the price job all refresh it at once.
+export const revalidate = 3600;
+export const generateStaticParams = () => [];
+
+const load = async (params: Props['params']) => getProduct(decodeURIComponent((await params).slug));
+
+/** For search results and structured data: what staff wrote, or the facts we have. */
+const describe = (product: ProductDetail) => {
+  if (product.seoDescription) return product.seoDescription;
+  const cars = [...new Set(product.compatibility.map((row) => `${row.make} ${row.model}`))];
+  const fits = cars.length
+    ? ` Fits ${cars.slice(0, 3).join(', ')}${cars.length > 3 ? ' and more' : ''}.`
+    : '';
+  // A summary is often only a few facts, like "Rear · 4 pieces", which means little without the name.
+  const lead = !product.summary
+    ? `${product.name} from Shamim Autos`
+    : product.summary.length > 50
+      ? product.summary
+      : `${product.name}: ${product.summary}`;
+  return clip(`${lead.replace(/[.\s]+$/, '')}.${fits} Delivery across Pakistan, Cash on Delivery.`);
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { product } = await load(params);
+  const product = await load(params);
   if (!product) return { title: 'Product not found', robots: { index: false } };
-  const description =
-    product.seoDescription ??
-    product.summary ??
-    `${product.name} from Shamim Autos. Delivery across Pakistan, cash on delivery.`;
-  const image = product.images[0];
-  return {
+  const description = describe(product);
+  return pageMetadata({
     title: product.seoTitle ?? product.name,
     description,
-    alternates: { canonical: productHref(product.slug) },
+    path: productHref(product.slug),
     // Demo products have invented prices, so search engines are kept away from them.
-    robots: product.isDemo ? { index: false, follow: true } : undefined,
-    openGraph: {
-      title: product.name,
-      description,
-      url: productHref(product.slug),
-      images: image
-        ? [{ url: image.url, width: image.width, height: image.height, alt: image.alt }]
-        : undefined,
-    },
-  };
+    index: !product.isDemo,
+    image: shareCard(
+      'product',
+      product.slug,
+      product.images[0]?.alt ?? product.name,
+      `${product.updatedAt.getTime()}-${lowestPrice(product).price}`,
+    ),
+  });
 }
 
 export default async function ProductPage({ params }: Props) {
-  const { product, vehicle } = await load(params);
+  const product = await load(params);
   if (!product) notFound();
 
   const [reviews, estimates] = await Promise.all([getReviews(product.id), getDeliveryEstimates()]);
@@ -90,11 +105,28 @@ export default async function ProductPage({ params }: Props) {
   ].filter((section) => section.show);
 
   return (
-    <div className="container-page grid gap-12 py-6 sm:gap-16 sm:py-10">
-      <ProductJsonLd product={product} url={url} reviews={reviews} />
-      <div className="grid gap-6">
-        <Breadcrumbs items={crumbs} />
-        <div data-fly-root className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
+    <div className="container-page grid gap-12 py-3 sm:gap-16 sm:py-10">
+      <JsonLd
+        data={productLd({
+          name: product.name,
+          description: describe(product),
+          path: productHref(product.slug),
+          images: product.images.map((image) => image.url),
+          brand: product.brand,
+          category: product.category.name,
+          used: product.condition === 'USED',
+          variants: product.variants,
+          rating: product.rating,
+          reviews: reviews.reviews,
+          cars: [...new Set(product.compatibility.map((row) => `${row.make} ${row.model}`))],
+        })}
+      />
+      <div className="grid gap-3 sm:gap-6">
+        <Breadcrumbs items={crumbs} short />
+        <div
+          data-fly-root
+          className="grid gap-5 sm:gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12"
+        >
           <div className="lg:sticky lg:top-[calc(var(--header-height)+24px)] lg:self-start">
             <Gallery images={product.images} videoUrl={product.videoUrl} name={product.name} />
           </div>
@@ -108,7 +140,10 @@ export default async function ProductPage({ params }: Props) {
               </p>
               <h1 className="type-h1 text-balance">{product.name}</h1>
               {reviews.count > 0 ? (
-                <a href="#reviews" className="w-fit hover:underline">
+                <a
+                  href="#reviews"
+                  className="-my-2.5 inline-flex min-h-11 w-fit items-center hover:underline"
+                >
                   <Rating value={reviews.average} count={reviews.count} />
                 </a>
               ) : (
@@ -116,7 +151,14 @@ export default async function ProductPage({ params }: Props) {
               )}
               {product.summary && <p className="text-muted type-body-lg">{product.summary}</p>}
             </div>
-            <PurchasePanel id={product.id} name={product.name} url={url} variants={product.variants}>
+            <PurchasePanel
+              id={product.id}
+              name={product.name}
+              brand={product.brand}
+              category={product.category.name}
+              url={url}
+              variants={product.variants}
+            >
               <FitChecker isUniversal={product.isUniversal} fitRows={product.fitRows} />
               <DeliveryEstimate estimates={estimates} />
             </PurchasePanel>
@@ -183,10 +225,10 @@ export default async function ProductPage({ params }: Props) {
             <div className="grid grow gap-1">
               <p className="font-display text-lg font-bold">{product.installService.name} at our workshop</p>
               <p className="text-muted type-body">
-                Buy it here and we fit it for you.
+                Buy it here. Have it fitted here.
                 {product.installService.fromPricePaisa
                   ? ` Fitting from ${formatPaisa(product.installService.fromPricePaisa)}.`
-                  : ' Ask us for the fitting price for your car.'}
+                  : ' Ask for the fitting price for your car.'}
               </p>
             </div>
             <Button asChild variant="secondary">
@@ -201,7 +243,7 @@ export default async function ProductPage({ params }: Props) {
       )}
 
       <Section id="reviews" title="Reviews">
-        <Reviews summary={reviews} productName={product.name} />
+        <Reviews summary={reviews} />
       </Section>
 
       <div className="flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface p-6">
@@ -210,7 +252,7 @@ export default async function ProductPage({ params }: Props) {
           <span className="font-display font-bold">
             Have a question about this {product.department === 'PARTS' ? 'part' : 'product'}?
           </span>
-          <span className="block text-muted">Ask us on WhatsApp. We usually reply within working hours.</span>
+          <span className="block text-muted">Ask on WhatsApp. We usually reply within working hours.</span>
         </p>
         <WhatsAppButton
           href={whatsappLink(
@@ -221,40 +263,38 @@ export default async function ProductPage({ params }: Props) {
         </WhatsAppButton>
       </div>
 
-      <Suspense fallback={<RailSkeleton />}>
-        <MoreProducts product={product} vehicle={vehicle} />
-      </Suspense>
+      <MoreProducts product={product} />
       <RecentlyViewed productId={product.id} />
     </div>
   );
 }
 
-async function MoreProducts({
-  product,
-  vehicle,
-}: {
-  product: ProductDetail;
-  vehicle: Awaited<ReturnType<typeof getSavedVehicle>>;
-}) {
-  const [related, look] = await Promise.all([
-    relatedProducts(product, vehicle),
-    completeTheLook(product, vehicle),
+async function MoreProducts({ product }: { product: ProductDetail }) {
+  const [bought, related, look, tips] = await Promise.all([
+    alsoBought(product.id),
+    relatedProducts(product),
+    completeTheLook(product),
+    relatedTips({ productId: product.id, categoryPath: product.category.path }),
   ]);
+  const seen = new Set(bought.map((card) => card.id));
   return (
     <>
+      <CardRail id="also-bought" title="People also bought" cards={bought} />
       <CardRail id="complete-the-look" title="Complete the look" cards={look} />
       <CardRail
         id="related"
-        title={product.department === 'PARTS' ? 'Related parts' : 'You may also like'}
-        cards={related}
+        title={product.department === 'PARTS' ? 'Related parts' : 'More like this'}
+        cards={related.filter((card) => !seen.has(card.id))}
       />
+      <TipLinks tips={tips} />
     </>
   );
 }
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section
+    <Reveal
+      as="section"
       id={id}
       aria-labelledby={`${id}-title`}
       className="grid scroll-mt-[calc(var(--header-height)+72px)] gap-6"
@@ -263,7 +303,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
         {title}
       </h2>
       {children}
-    </section>
+    </Reveal>
   );
 }
 
@@ -271,69 +311,12 @@ function NoCompatList({ name }: { name: string }) {
   return (
     <div className="grid justify-items-start gap-4 rounded-card border border-warn-ink/40 bg-surface p-6">
       <p className="type-body">
-        We have not listed the cars for this part yet. Send us your car’s make, model and year and we will
-        confirm it fits before you order.
+        No car list for this part yet. Send us your make, model and year, and we confirm the fit before you
+        order.
       </p>
       <WhatsAppButton href={whatsappLink(`Hi Shamim Autos, will ${name} fit my car? My car is: `)} size="sm">
         Check on WhatsApp
       </WhatsAppButton>
     </div>
-  );
-}
-
-function RailSkeleton() {
-  return (
-    <div className="grid gap-6" role="status" aria-label="Loading more products">
-      <Skeleton className="h-8 w-64 rounded-pill" />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} className="aspect-[3/4]" />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ProductJsonLd({
-  product,
-  url,
-  reviews,
-}: {
-  product: ProductDetail;
-  url: string;
-  reviews: { count: number; average: number };
-}) {
-  const prices = product.variants.map((variant) => variant.price / 100);
-  const inStock = stockState(product.variants) !== 'out-of-stock';
-  const data = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description: product.summary ?? undefined,
-    image: product.images.map((image) => new URL(image.url, site.url).toString()),
-    sku: product.variants[0]?.sku,
-    mpn: product.variants[0]?.partNumber ?? undefined,
-    brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
-    itemCondition:
-      product.condition === 'USED' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition',
-    offers: {
-      '@type': 'AggregateOffer',
-      priceCurrency: 'PKR',
-      lowPrice: Math.min(...prices),
-      highPrice: Math.max(...prices),
-      offerCount: prices.length,
-      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url,
-    },
-    aggregateRating: reviews.count
-      ? { '@type': 'AggregateRating', ratingValue: reviews.average.toFixed(1), reviewCount: reviews.count }
-      : undefined,
-  };
-  return (
-    <script
-      type="application/ld+json"
-      // JSON.stringify output with "<" escaped cannot close the script tag.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
-    />
   );
 }

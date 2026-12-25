@@ -1,6 +1,7 @@
 'use client';
 
-import { Copy, KeyRound, Plus } from 'lucide-react';
+import { CopyIcon } from '@/components/motion/CheckDraw';
+import { KeyRound, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import {
@@ -39,6 +40,7 @@ function OneTimePassword({
   password: string;
   onClose: () => void;
 }) {
+  const [copied, setCopied] = useState(false);
   return (
     <div role="status" className="grid gap-3 rounded-card border border-neon/50 bg-neon/5 p-4">
       <p className="font-medium">One-time password for {name}</p>
@@ -52,12 +54,16 @@ function OneTimePassword({
           variant="secondary"
           onClick={() =>
             void navigator.clipboard.writeText(password).then(
-              () => toast.success('Copied.'),
+              () => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1600);
+                toast.success('Copied.');
+              },
               () => toast.error('Could not copy. Select it and copy it by hand.'),
             )
           }
         >
-          <Copy aria-hidden /> Copy
+          <CopyIcon done={copied} /> Copy
         </Button>
       </p>
       <p className="text-muted type-small">

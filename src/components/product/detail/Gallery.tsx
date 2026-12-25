@@ -1,9 +1,12 @@
 'use client';
 
+import { scrollBehavior } from '@/lib/motion';
 import { ChevronLeft, ChevronRight, Expand, Play } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import { type PointerEvent as ReactPointerEvent, useRef, useState } from 'react';
+import { cloudinaryImage, videoSources } from '@/lib/cloudinary';
+import { BLUR } from '@/lib/blur';
 import { cn } from '@/lib/utils';
 
 export type GalleryImage = { url: string; alt: string; width: number; height: number };
@@ -27,7 +30,7 @@ export function Gallery({ images, videoUrl, name }: GalleryProps) {
     const next = (index + slides) % slides;
     setActive(next);
     const node = track.current;
-    if (node) node.scrollTo({ left: node.clientWidth * next, behavior: 'smooth' });
+    if (node) node.scrollTo({ left: node.clientWidth * next, behavior: scrollBehavior() });
   };
 
   return (
@@ -61,12 +64,15 @@ export function Gallery({ images, videoUrl, name }: GalleryProps) {
             >
               {isVideo(active) && (
                 <video
-                  src={videoUrl}
+                  poster={images[0] && cloudinaryImage(images[0].url, 1080)}
                   controls
                   playsInline
                   preload="metadata"
                   className="size-full object-contain"
                 >
+                  {videoSources(videoUrl).map((source) => (
+                    <source key={source.src} {...source} />
+                  ))}
                   <track kind="captions" />
                 </video>
               )}
@@ -113,7 +119,8 @@ export function Gallery({ images, videoUrl, name }: GalleryProps) {
 
       {slides > 1 && (
         <ul
-          className="flex [scrollbar-width:none] gap-2 overflow-x-auto lg:order-1 lg:flex-col"
+          // Phones swipe and see the count; the row would only push the price off the first screen.
+          className="flex [scrollbar-width:none] gap-2 overflow-x-auto max-sm:hidden lg:order-1 lg:flex-col"
           aria-label="Choose a picture"
         >
           {images.map((image, index) => (
@@ -213,6 +220,7 @@ function ZoomLens({
         src={image.url}
         alt={image.alt}
         fill
+        {...BLUR}
         priority={priority}
         sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw"
         className="object-cover transition-transform duration-base ease-out-expo"

@@ -48,11 +48,16 @@ describe.skipIf(!process.env.DATABASE_URL)('orders in the database', () => {
 
   const order = async (
     quantity: number,
-    { payment = 'COD', key = randomUUID(), coupon }: { payment?: string; key?: string; coupon?: string } = {},
+    {
+      payment = 'COD',
+      key = randomUUID(),
+      coupon,
+      phone = `0300${String(1000000 + phoneCount++)}`,
+    }: { payment?: string; key?: string; coupon?: string; phone?: string } = {},
   ) => {
     const details = checkoutSchema.parse({
       name: `${mark} buyer`,
-      phone: `0300${String(1000000 + phoneCount++)}`,
+      phone,
       email: '',
       delivery: 'PICKUP',
       city: '',
@@ -101,6 +106,58 @@ describe.skipIf(!process.env.DATABASE_URL)('orders in the database', () => {
     expect(ids[0]).toBeTruthy();
     expect(ids[0]).toBe(ids[1]);
     expect(await stock()).toBe(2);
+  });
+
+  it('a double tap on the last one in stock is one order, not a refusal', async () => {
+    const key = randomUUID();
+    const results = await Promise.all([order(3, { key }), order(3, { key }), order(3, { key })]);
+    const ids = results.map((result) => (result.ok ? result.order.id : result.message));
+    expect(new Set(ids).size).toBe(1);
+    expect(results.every((result) => result.ok)).toBe(true);
+    expect(await stock()).toBe(0);
+  });
+
+  it('a double tap with a code that works once is one order', async () => {
+    const code = `${mark}-ONCE`.toUpperCase();
+    await db().coupon.create({ data: { code, type: 'PERCENT', value: 10, usageLimit: 1 } });
+    const key = randomUUID();
+    const results = await Promise.all([1, 2, 3].map(() => order(1, { key, coupon: code })));
+    expect(results.filter((result) => !result.ok)).toEqual([]);
+    expect(await stock()).toBe(2);
+  });
+
+  it('answers with the new stock when something sells out at the last moment', async () => {
+    const results = await Promise.all([1, 2, 3, 4, 5].map(() => order(3)));
+    const refused = results.flatMap((result) => (result.ok ? [] : [result]));
+    expect(refused).toHaveLength(4);
+    // Without the new stock on screen, the customer would press the same button again and again.
+    for (const { quote } of refused) expect(quote?.lines[0]).toMatchObject({ stock: 0, issue: 'sold-out' });
+  });
+
+  it('gives a once-per-customer code to one of two orders sent at the same moment', async () => {
+    const code = `${mark}-ME`.toUpperCase();
+    await db().coupon.create({ data: { code, type: 'PERCENT', value: 10, perCustomerLimit: 1 } });
+    const phone = '03009999999';
+    const results = await Promise.all([1, 2, 3].map(() => order(1, { coupon: code, phone })));
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(await stock()).toBe(2);
+  });
+
+  it('refuses an expired code, says so, and keeps the stock', async () => {
+    const code = `${mark}-OLD`.toUpperCase();
+    await db().coupon.create({
+      data: { code, type: 'PERCENT', value: 10, endsAt: new Date(Date.now() - 60_000) },
+    });
+    const result = await order(1, { coupon: code });
+    expect(result).toMatchObject({ ok: false, message: expect.stringContaining('expired') });
+    expect(await stock()).toBe(3);
+  });
+
+  it('refuses an order worth more than the database can hold', async () => {
+    await db().productVariant.update({ where: { id: variantId }, data: { pricePaisa: 900_000_000 } });
+    const result = await order(3);
+    expect(result).toMatchObject({ ok: false, message: expect.stringContaining('too large') });
+    expect(await stock()).toBe(3);
   });
 
   it('refuses more than there is, and changes nothing', async () => {

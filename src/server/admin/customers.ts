@@ -41,6 +41,30 @@ function whereOf(params: Params): Prisma.CustomerWhereInput {
   };
 }
 
+/** The same filter as `whereOf`, for the lists the database sorts by order totals. */
+function filterOf(params: Params) {
+  const q = one(params.q);
+  const tag = one(params.tag);
+  const phone = q ? normalizeMobile(q) : null;
+  const like = (text: string) => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+  return Prisma.join(
+    [
+      Prisma.sql`TRUE`,
+      ...(tag ? [Prisma.sql`c."tags" @> ARRAY[${tag}]::text[]`] : []),
+      ...(q
+        ? [
+            Prisma.sql`(c."name" ILIKE ${like(q)} OR c."email" ILIKE ${like(q)} OR ${
+              phone
+                ? Prisma.sql`c."phone" = ${phone}`
+                : Prisma.sql`c."phone" LIKE ${like(q.replace(/\D/g, '') || q)}`
+            })`,
+          ]
+        : []),
+    ],
+    ' AND ',
+  );
+}
+
 /** Spent, order count and last order for a set of customers. */
 async function totals(ids: string[]) {
   if (!ids.length) return new Map<string, { spent: number; orders: number; lastOrder: Date | null }>();
@@ -61,17 +85,14 @@ export async function listCustomers(params: Params) {
 
   let ids: string[];
   if (sort === 'spent' || sort === 'orders') {
-    // Sorting by money needs the order sums first; the filtered ids come from Prisma so the filters stay in one place.
-    const matching = await db().customer.findMany({ where, select: { id: true } });
-    const all = await totals(matching.map(({ id }) => id));
-    ids = matching
-      .map(({ id }) => ({
-        id,
-        value: sort === 'spent' ? (all.get(id)?.spent ?? 0) : (all.get(id)?.orders ?? 0),
-      }))
-      .sort((a, b) => b.value - a.value || a.id.localeCompare(b.id))
-      .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-      .map(({ id }) => id);
+    const value = sort === 'spent' ? SPENT : Prisma.sql`COUNT(o."id")`;
+    const rows = await db().$queryRaw<{ id: string }[]>`
+      SELECT c."id" FROM "Customer" c
+      LEFT JOIN "Order" o ON o."customerId" = c."id" AND o."deletedAt" IS NULL
+      WHERE ${filterOf(params)}
+      GROUP BY c."id" ORDER BY ${value} DESC, c."id"
+      LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`;
+    ids = rows.map(({ id }) => id);
   } else {
     const found = await db().customer.findMany({
       where,

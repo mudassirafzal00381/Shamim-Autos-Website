@@ -48,7 +48,6 @@ export type BookingInput = z.input<typeof bookingSchema>;
 export const rescheduleSchema = z.object({ startsAt: slotField });
 
 export const QUOTE_SERVICES = ['turning', 'decoration'] as const;
-export const MAX_QUOTE_PHOTOS = 5;
 
 export const quoteSchema = z.object({
   service: z.enum(QUOTE_SERVICES),

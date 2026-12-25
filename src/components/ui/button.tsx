@@ -10,18 +10,17 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // The ::before strip is the light sweep. It moves with transform only.
         primary:
-          'isolate overflow-hidden bg-neon text-void before:absolute before:inset-y-0 before:-left-1/2 before:-z-10 before:w-1/3 before:-skew-x-[24deg] before:bg-white/60 before:blur-sm before:transition-transform before:duration-slower before:ease-out-expo hover:shadow-glow-md hover:before:translate-x-[650%] active:bg-neon-deep',
+          'sweep bg-neon text-void [--sweep:rgb(255_255_255/0.6)] hover:shadow-glow-md active:bg-neon-deep',
         secondary:
-          'border border-control bg-transparent text-fg hover:border-fg hover:bg-hover active:bg-raised',
+          'sweep border border-control bg-transparent text-fg hover:border-fg hover:bg-hover active:bg-raised',
         ghost: 'text-fg hover:bg-hover active:bg-raised',
         whatsapp:
-          'border border-neon/50 bg-carbon text-white hover:border-neon hover:bg-graphite hover:shadow-glow-sm [&_svg]:text-neon',
+          'sweep border border-neon/50 bg-carbon text-white hover:border-neon hover:bg-graphite hover:shadow-glow-sm [&_svg]:text-neon',
         danger: 'bg-signal-fill text-white hover:bg-signal-fill/85 active:bg-signal-fill/70',
       },
       size: {
-        sm: 'h-10 px-4 text-sm [&_svg]:size-4',
+        sm: 'h-11 px-4 text-sm [&_svg]:size-4',
         md: 'h-12 px-6 text-base [&_svg]:size-5',
         lg: 'h-14 px-8 text-lg [&_svg]:size-5',
         icon: 'size-12 [&_svg]:size-5',
@@ -65,11 +64,22 @@ export function Button({
     >
       {loading && (
         <span className="absolute inset-0 grid place-items-center">
-          <LoaderCircle className="animate-spin" aria-hidden />
+          {/* Grows out of the label while the label shrinks into it. */}
+          <span className="grid animate-morph-in">
+            <LoaderCircle className="animate-spin" aria-hidden />
+          </span>
           <span className="sr-only">Please wait</span>
         </span>
       )}
-      <span className={cn('inline-flex items-center gap-2', loading && 'invisible')}>{children}</span>
+      <span
+        aria-hidden={loading || undefined}
+        className={cn(
+          'inline-flex items-center gap-2 transition-[transform,opacity] duration-base ease-out-expo',
+          loading && 'scale-50 opacity-0',
+        )}
+      >
+        {children}
+      </span>
     </button>
   );
 }

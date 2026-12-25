@@ -1,9 +1,11 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { scrollBehavior, shakeErrors, whenMarked } from '@/lib/motion';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Banknote, CircleAlert, Landmark, type LucideIcon, Smartphone, Store, Truck } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { trackBeforeLeaving } from '@/lib/analytics';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { placeOrderAction } from '@/actions/orders';
@@ -12,16 +14,17 @@ import { ProofFields } from '@/components/order/ProofFields';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/choice';
 import { Combobox } from '@/components/ui/combobox';
-import { Field, Input, Textarea } from '@/components/ui/field';
+import { controlClasses, Field, Input, Textarea } from '@/components/ui/field';
 import { CITY_OPTIONS, cityFields, OTHER_CITY } from '@/config/cities';
 import { useDeliveryCity } from '@/hooks/use-delivery-city';
 import { OFFLINE, showFieldErrors } from '@/lib/action-result';
 import { formatPaisa } from '@/lib/money';
 import { daysText, isManualPayment, type PaymentMethod } from '@/lib/order-status';
-import type { Quote, QuoteRequest } from '@/lib/quote';
+import { type Quote, quoteItems } from '@/lib/quote';
+import type { QuoteRequest } from '@/schemas/quote';
 import { uploadProof } from '@/lib/upload-proof';
 import { type CheckoutData, type CheckoutInput, checkoutSchema } from '@/schemas/checkout';
-import { useCart } from '@/stores/cart';
+import { type CartLine, useCart } from '@/stores/cart';
 import type { CheckoutViewProps, SavedAddress } from './CheckoutView';
 import { ChoiceCard } from './ChoiceCard';
 import { OrderSummary } from './OrderSummary';
@@ -56,6 +59,9 @@ function orderKey(content: string): string {
   return fresh;
 }
 
+const cartText = ({ lines, coupon }: { lines: CartLine[]; coupon: string }) =>
+  JSON.stringify([lines, coupon]);
+
 type CheckoutFormProps = CheckoutViewProps & {
   quote: Quote;
   pending: boolean;
@@ -67,15 +73,18 @@ type CheckoutFormProps = CheckoutViewProps & {
 
 export function CheckoutForm(props: CheckoutFormProps) {
   const { quote, pending, accounts, addresses, account, onSelection } = props;
-  const router = useRouter();
   const [, rememberCity] = useDeliveryCity();
-  const formRef = useRef<HTMLFormElement>(null);
   const busy = useRef(false);
   const [addressId, setAddressId] = useState(addresses[0]?.id);
   const [saveAddress, setSaveAddress] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [reference, setReference] = useState('');
-  const [problem, setProblem] = useState<string>();
+  // A refusal is about one cart. Once the customer has changed that cart, it says nothing any more.
+  const [refused, setRefused] = useState<{ message: string; cart: string }>();
+  const cart = useCart(cartText);
+  const problem = refused?.cart === cart ? refused.message : undefined;
+  const setProblem = (message?: string) =>
+    setRefused(message ? { message, cart: cartText(useCart.getState()) } : undefined);
 
   const { register, handleSubmit, control, setValue, setError, formState } = useForm<
     CheckoutInput,
@@ -120,12 +129,13 @@ export function CheckoutForm(props: CheckoutFormProps) {
     htmlFor: `checkout-${name}`,
     error: errors[name]?.message,
   });
-  const showFirstError = () =>
-    setTimeout(() => {
-      const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid]');
+  const showFirstError = () => {
+    shakeErrors();
+    whenMarked(([first]) => {
       first?.focus({ preventScroll: true });
-      first?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      first?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
     });
+  };
 
   const place = async (details: CheckoutData) => {
     if (busy.current) return;
@@ -160,8 +170,16 @@ export function CheckoutForm(props: CheckoutFormProps) {
       props.onPlaced();
       sessionStorage.removeItem('sa-order-key');
       useCart.getState().clear();
+      await trackBeforeLeaving('purchase', {
+        number,
+        items: quoteItems(quote),
+        total: quote.total,
+        shipping: quote.shipping?.price ?? 0,
+        coupon: quote.coupon?.code,
+      });
       if (redirectTo) window.location.assign(redirectTo);
-      else router.replace(`/order/${number}/thanks?key=${key}${uploaded}`);
+      // A full page load: the private key in the address must never reach the statistics scripts.
+      else window.location.replace(`/order/${number}/thanks?key=${key}${uploaded}`);
     } catch {
       setProblem(OFFLINE);
     } finally {
@@ -174,7 +192,6 @@ export function CheckoutForm(props: CheckoutFormProps) {
       <OrderSummary quote={quote} pending={pending} city={city === OTHER_CITY ? null : city} />
 
       <form
-        ref={formRef}
         onSubmit={(event) => void handleSubmit(place, showFirstError)(event)}
         noValidate
         className="grid gap-6 lg:col-start-1 lg:row-start-1 lg:gap-8"
@@ -231,7 +248,7 @@ export function CheckoutForm(props: CheckoutFormProps) {
             <p className="rounded-card border border-line bg-surface p-4 text-muted type-body">
               {props.pickupAddress
                 ? `Collect it from ${props.pickupAddress}.`
-                : 'We will send you the shop location on WhatsApp when your order is ready to collect.'}
+                : 'We send you the shop location on WhatsApp when your order is ready.'}
             </p>
           ) : (
             <>
@@ -249,7 +266,7 @@ export function CheckoutForm(props: CheckoutFormProps) {
                       for (const [name, value] of Object.entries(values))
                         setValue(name as keyof CheckoutInput, value, { shouldValidate: Boolean(address) });
                     }}
-                    className="h-12 rounded-control border border-control bg-surface px-4 type-body hover:border-fg focus-visible:border-accent-ink focus-visible:shadow-glow-sm focus-visible:outline-none"
+                    className={cn(controlClasses, 'h-12 px-4 type-body')}
                   >
                     {addresses.map((address) => (
                       <option key={address.id} value={address.id}>
@@ -363,7 +380,7 @@ export function CheckoutForm(props: CheckoutFormProps) {
                       onReference={setReference}
                     />
                     <p className="text-muted type-small">
-                      Not paid yet? Place your order now and upload the screenshot later from your order page.
+                      Not paid yet? Order now and upload the screenshot later from your order page.
                     </p>
                   </div>
                 )}
@@ -402,25 +419,21 @@ export function CheckoutForm(props: CheckoutFormProps) {
               {errors.terms.message}
             </p>
           )}
-          <p className="text-muted type-small">
-            Read the{' '}
-            <Link
-              href="/policies/terms"
-              target="_blank"
-              className="text-accent-ink underline underline-offset-4"
-            >
-              terms
-            </Link>{' '}
-            and the{' '}
-            <Link
-              href="/policies/returns"
-              target="_blank"
-              className="text-accent-ink underline underline-offset-4"
-            >
-              return policy
-            </Link>
-            .
-          </p>
+          <div className="flex flex-wrap gap-x-6 type-small">
+            {[
+              ['Read the terms', '/policies/terms'],
+              ['Read the return policy', '/policies/returns'],
+            ].map(([label, href]) => (
+              <Link
+                key={href}
+                href={href!}
+                target="_blank"
+                className="inline-flex min-h-11 items-center text-accent-ink underline underline-offset-4"
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
           {problem && (
             <p
               role="alert"

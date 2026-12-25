@@ -16,6 +16,8 @@ const LABELS: [keyof Awaited<ReturnType<typeof demoCounts>>, string][] = [
   ['addons', 'Service extras'],
   ['gallery', 'Service gallery pictures'],
   ['lookbook', 'Lookbook looks'],
+  ['photos', 'Gallery pictures'],
+  ['about', 'About page entries (timeline and team)'],
   ['oil', 'Oil Finder suggestions'],
 ];
 

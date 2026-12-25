@@ -135,7 +135,7 @@ export default async function ReportsPage({ searchParams }: PageProps<'/admin/re
         )}
       </Panel>
 
-      <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+      <div className="grid gap-4 lg:gap-6 xl:grid-cols-2">
         <Panel title="By category" action={csv('categories', 'CSV')}>
           {data.categories.length ? (
             <TableWrap label="Sales by category">

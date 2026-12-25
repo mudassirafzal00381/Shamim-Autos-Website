@@ -18,13 +18,13 @@ const badge = cva(
   {
     variants: {
       status: {
-        'in-stock': 'border-line-strong text-accent-ink',
+        'in-stock': 'border-line text-muted',
         'low-stock': 'border-control text-fg',
         'out-of-stock': 'border-line bg-hover text-muted',
         sale: 'border-transparent bg-signal-fill font-bold text-white',
         new: 'border-transparent bg-fg text-bg',
-        fits: 'border-transparent bg-neon font-bold text-void',
-        universal: 'border-line-strong text-accent-ink',
+        fits: 'border-neon/40 text-accent-ink',
+        universal: 'border-line text-muted',
         check: 'border-warn-ink/50 text-warn-ink',
         used: 'border-line-strong bg-surface text-fg',
       },

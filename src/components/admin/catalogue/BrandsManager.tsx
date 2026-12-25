@@ -1,7 +1,7 @@
 'use client';
 
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
@@ -72,6 +72,7 @@ function BrandForm({ brand, onDone }: { brand?: Brand; onDone: () => void }) {
         value={logoUrl}
         onChange={setLogoUrl}
         folder="brands"
+        about={name && `${name} logo`}
         error={errors.logoUrl}
       />
       <Button type="submit" loading={saving}>

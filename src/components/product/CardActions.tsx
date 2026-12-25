@@ -19,7 +19,7 @@ export function QuickViewTrigger({ card, ownCar }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="absolute inset-x-3 bottom-3 z-10 flex h-10 translate-y-2 items-center justify-center gap-2 rounded-pill bg-void/85 font-display text-sm font-bold text-white opacity-0 backdrop-blur transition-[opacity,transform] duration-base ease-out-expo group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 max-lg:hidden"
+        className="absolute inset-x-3 bottom-3 z-10 flex h-11 translate-y-2 items-center justify-center gap-2 rounded-pill bg-void/85 font-display text-sm font-bold text-white opacity-0 backdrop-blur transition-[opacity,transform] duration-base ease-out-expo group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 max-lg:hidden"
       >
         <Eye className="size-4" aria-hidden /> Quick view<span className="sr-only">: {card.name}</span>
       </button>
@@ -39,12 +39,23 @@ export function QuickAddButton({ card, ownCar, compact = false }: Props & { comp
     <>
       <Button
         size="sm"
-        variant={soldOut ? 'secondary' : 'primary'}
+        variant="secondary"
         disabled={soldOut}
-        className={compact ? 'w-full' : undefined}
-        onClick={(event) => (hasOptions ? setOpen(true) : addToCart(variant, { from: event.currentTarget }))}
+        className={compact ? 'w-full max-sm:px-2' : undefined}
+        onClick={(event) =>
+          hasOptions
+            ? setOpen(true)
+            : addToCart(variant, {
+                product: { name: card.name, brand: card.brand, category: card.categoryName },
+                from: event.currentTarget,
+              })
+        }
       >
-        {hasOptions ? <Plus aria-hidden /> : <ShoppingCart aria-hidden />}
+        {hasOptions ? (
+          <Plus aria-hidden className={compact ? 'max-sm:hidden' : undefined} />
+        ) : (
+          <ShoppingCart aria-hidden />
+        )}
         {soldOut ? 'Out of stock' : hasOptions ? 'Choose option' : 'Add to cart'}
         <span className="sr-only">: {card.name}</span>
       </Button>

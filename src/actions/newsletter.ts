@@ -1,6 +1,7 @@
 'use server';
 
 import { newsletterSchema } from '@/schemas/newsletter';
+import { onceMore } from '@/server/unique';
 import { db } from '@/server/db';
 import { allowRequest } from '@/server/rate-limit';
 
@@ -15,17 +16,19 @@ export async function subscribeToNewsletter(form: FormData): Promise<Result> {
 
   try {
     if (!(await allowRequest('newsletter'))) {
-      return { ok: false, message: 'Too many tries. Please wait an hour and try again.' };
+      return { ok: false, message: 'Too many tries. Wait an hour and try again.' };
     }
     const { email } = parsed.data;
-    await db().newsletterSubscriber.upsert({
-      where: { email },
-      create: { email },
-      update: { unsubscribedAt: null },
-    });
+    await onceMore(() =>
+      db().newsletterSubscriber.upsert({
+        where: { email },
+        create: { email },
+        update: { unsubscribedAt: null },
+      }),
+    );
     return { ok: true };
   } catch (error) {
     console.error('Newsletter sign-up failed', error);
-    return { ok: false, message: "We couldn't sign you up just now. Please try again later." };
+    return { ok: false, message: "We couldn't sign you up just now. Try again later." };
   }
 }

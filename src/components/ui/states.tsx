@@ -45,12 +45,5 @@ export const ErrorState = (props: StateProps) => (
 
 /** Size it with className so it matches the content that will replace it. */
 export const Skeleton = ({ className, ...props }: ComponentProps<'div'>) => (
-  <div
-    aria-hidden
-    className={cn(
-      'relative overflow-hidden rounded-card bg-hover after:absolute after:inset-0 after:animate-shimmer after:bg-linear-to-r after:from-transparent after:via-fg/8 after:to-transparent',
-      className,
-    )}
-    {...props}
-  />
+  <div aria-hidden className={cn('skeleton rounded-card texture-carbon', className)} {...props} />
 );

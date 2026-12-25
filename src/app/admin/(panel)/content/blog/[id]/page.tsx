@@ -6,6 +6,7 @@ import { PageHeader, Panel } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
 import { toPakistanInput } from '@/lib/admin-format';
 import { getBlogAdmin } from '@/server/admin/content';
+import { productOptions } from '@/server/admin/money';
 import { requireAdmin } from '@/server/admin/session';
 
 export const metadata: Metadata = { title: 'Post' };
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: 'Post' };
 export default async function PostPage({ params }: PageProps<'/admin/content/blog/[id]'>) {
   const { id } = await params;
   await requireAdmin('content', `/admin/content/blog/${id}`);
-  const post = await getBlogAdmin(id);
+  const [post, products] = await Promise.all([getBlogAdmin(id), productOptions()]);
   if (!post) notFound();
   const live = post.status === 'PUBLISHED' && post.publishedAt && post.publishedAt <= new Date();
   return (
@@ -34,10 +35,13 @@ export default async function PostPage({ params }: PageProps<'/admin/content/blo
       <Panel>
         <BlogForm
           postId={post.id}
+          products={products}
           initial={{
             title: post.title,
             slug: post.slug,
             excerpt: post.excerpt ?? '',
+            category: post.category,
+            productIds: post.products.map(({ productId }) => productId),
             body: post.body,
             coverUrl: post.coverUrl ?? '',
             seoTitle: post.seoTitle ?? '',

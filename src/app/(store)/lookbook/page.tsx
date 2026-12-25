@@ -1,52 +1,58 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
+import { pageMetadata } from '@/lib/seo';
+import { MediaWall } from '@/components/content/MediaWall';
 import { PlannedNotice } from '@/components/content/PlannedNotice';
+import { WhatsAppButton } from '@/components/ui/button';
 import { SectionHeading } from '@/components/ui/section-heading';
-import { getLookbook } from '@/server/content';
+import { whatsappLink } from '@/config/site';
+import { LOOK_CATEGORIES } from '@/lib/content';
+import { getLookbook, getPagesContent } from '@/server/content';
+import { trail } from '@/components/ui/breadcrumbs';
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Lookbook',
   description:
-    'Cars styled at Shamim Autos: lighting, interiors, wraps and more, with before and after pictures.',
-  alternates: { canonical: '/lookbook' },
-};
+    'Cars styled at Shamim Autos: lighting, interiors, wheels and wraps, with the parts used on each one.',
+  path: '/lookbook',
+});
 
 export default async function LookbookPage() {
-  const looks = await getLookbook();
-  if (!looks.length) return <PlannedNotice title="Lookbook" />;
-  return (
-    <div className="container-page grid gap-section py-section">
-      <SectionHeading
-        as="h1"
-        eyebrow="Lookbook"
-        title="Cars we styled"
-        description="Lighting, interiors, wraps and more. Tap a car to see the details."
+  const [looks, { lookbook }] = await Promise.all([getLookbook(), getPagesContent()]);
+  if (!looks.length)
+    return (
+      <PlannedNotice
+        title={lookbook.title}
+        description="The first cars are being photographed. Ask on WhatsApp for pictures of recent work."
       />
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {looks.map((look, index) => (
-          <li key={look.slug}>
-            <Link href={`/lookbook/${look.slug}`} prefetch={false} className="group grid gap-3">
-              <span className="relative aspect-[4/5] overflow-hidden rounded-card border border-line bg-raised">
-                <Image
-                  src={look.coverUrl}
-                  alt={look.title}
-                  fill
-                  priority={index === 0}
-                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-                  className="object-cover transition-transform duration-slow group-hover:scale-[1.03]"
-                />
-              </span>
-              <span className="grid gap-1">
-                <span className="type-h4">{look.title}</span>
-                {look.vehicle && <span className="font-mono type-mono-label text-muted">{look.vehicle}</span>}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+    );
+  return (
+    <div className="container-page grid gap-10 page-top pb-section">
+      <SectionHeading as="h1" crumbs={trail('Lookbook')} title={lookbook.title} description={lookbook.text} />
+      <MediaWall
+        label="Lookbook"
+        priority
+        filters={[...LOOK_CATEGORIES]}
+        items={looks.map((look) => ({
+          id: look.slug,
+          url: look.coverUrl,
+          alt: look.vehicle ? `${look.title}, ${look.vehicle}` : look.title,
+          title: look.title,
+          meta: look.vehicle,
+          category: look.category,
+          href: `/lookbook/${look.slug}`,
+          products: look._count.products,
+        }))}
+      />
+      <div>
+        <WhatsAppButton
+          size="lg"
+          href={whatsappLink('Hi Shamim Autos, I saw your lookbook and want to style my car.')}
+        >
+          Style my car
+        </WhatsAppButton>
+      </div>
     </div>
   );
 }

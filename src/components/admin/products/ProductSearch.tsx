@@ -1,7 +1,7 @@
 'use client';
 
 import { Search } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import { useEffect, useId, useState } from 'react';
 import { findProductsAction } from '@/actions/admin-products';
 import { controlClasses } from '@/components/ui/field';

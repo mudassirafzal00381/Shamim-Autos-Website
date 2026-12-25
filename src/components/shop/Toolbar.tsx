@@ -50,8 +50,8 @@ export function Toolbar({ children, ...nav }: FilterNavProps & { children?: Reac
                 aria-label={view === 'grid' ? 'Show as grid' : 'Show as list'}
                 onClick={() => apply({ view, page: filters.page })}
                 className={cn(
-                  'grid size-10 place-items-center rounded-pill transition-colors',
-                  filters.view === view ? 'bg-neon text-void' : 'text-muted hover:text-fg',
+                  'grid size-11 place-items-center rounded-pill transition-colors',
+                  filters.view === view ? 'bg-fg text-bg' : 'text-muted hover:text-fg',
                 )}
               >
                 <Icon className="size-4" aria-hidden />

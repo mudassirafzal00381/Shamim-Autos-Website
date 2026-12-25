@@ -4,8 +4,14 @@
 @import './typography.css';
 @import './textures.css';
 @import './motion.css';
+@import './home.css';
 
 @layer base {
+  /* Panels of an admin page keep their distance. Being in the base layer, any margin class wins over it. */
+  #admin-content > * + * {
+    margin-top: 1rem;
+  }
+
   * {
     border-color: var(--line);
   }
@@ -15,6 +21,8 @@
     color: var(--fg);
     -webkit-text-size-adjust: 100%;
     scrollbar-color: var(--line-strong) var(--bg);
+    /* Keeps what the Tab key reaches clear of the bar at the bottom of phones. */
+    scroll-padding-bottom: calc(var(--mobile-nav-height) + 24px);
   }
 
   body {
@@ -31,6 +39,7 @@
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
+    animation: focus-ring var(--duration-base) var(--ease-out-expo);
   }
 
   button:not(:disabled),

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { SearchBox } from '@/components/search/SearchBox';
 import { ShopView } from '@/components/shop/ShopView';
@@ -7,13 +8,19 @@ import { POPULAR_SEARCHES } from '@/config/search';
 import { parseFilters, type SearchParams } from '@/lib/shop-filters';
 import { allowRequest } from '@/server/rate-limit';
 import { getSavedVehicle } from '@/server/vehicle';
+import { Breadcrumbs, trail } from '@/components/ui/breadcrumbs';
 
 type Props = { searchParams: Promise<SearchParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q } = parseFilters(await searchParams, { search: true });
   // Result pages change all the time, so they stay out of search engines.
-  return { title: q ? `Search: ${q}` : 'Search', robots: { index: false, follow: true } };
+  return pageMetadata({
+    title: q ? `Search: ${q}` : 'Search',
+    description: 'Search Shamim Autos by part name, part number, brand or car.',
+    path: '/search',
+    index: false,
+  });
 }
 
 export default async function SearchPage({ searchParams }: Props) {
@@ -24,12 +31,13 @@ export default async function SearchPage({ searchParams }: Props) {
   return (
     <div className="container-page grid gap-8 py-8 sm:py-12">
       <header className="grid gap-4">
+        <Breadcrumbs items={trail('Search')} />
         <h1 className="type-h1">{filters.q ? <>Results for “{filters.q}”</> : 'Search the shop'}</h1>
         <SearchBox defaultValue={filters.q} />
       </header>
       {!allowed ? (
         <p role="alert" className="rounded-card border border-line bg-surface p-6 type-body">
-          That was a lot of searches in a short time. Please wait a minute and try again.
+          Too many searches. Wait a minute and try again.
         </p>
       ) : filters.q ? (
         <ShopView
@@ -62,7 +70,10 @@ export default async function SearchPage({ searchParams }: Props) {
           {DEPARTMENTS.map((department) => (
             <section key={department.slug} aria-labelledby={`dept-${department.slug}`} className="grid gap-4">
               <h2 id={`dept-${department.slug}`} className="type-h3">
-                <Link href={categoryHref(department.slug)} className="hover:text-accent-ink">
+                <Link
+                  href={categoryHref(department.slug)}
+                  className="inline-flex min-h-11 items-center hover:text-accent-ink"
+                >
                   {department.name}
                 </Link>
               </h2>

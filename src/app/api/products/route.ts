@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getCards } from '@/server/catalogue';
+import { allowRequest } from '@/server/rate-limit';
 import { getSavedVehicle } from '@/server/vehicle';
 
 const ID = /^[a-z0-9]{20,32}$/;
 
 /** Cards for the wishlist, compare list and recently viewed, which the browser keeps as ids. */
 export async function GET(request: Request) {
+  if (!(await allowRequest('cards'))) return NextResponse.json({ cards: [] }, { status: 429 });
   const ids = (new URL(request.url).searchParams.get('ids') ?? '')
     .split(',')
     .filter((id) => ID.test(id))

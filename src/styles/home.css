@@ -1,0 +1,205 @@
+/* Home page motion. Transform and opacity only, except the car outline, which draws with a dash offset. */
+
+/* The pinned story needs width, height and permission to move. Everyone else gets plain cards. */
+@custom-variant pinned (@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference));
+
+@utility type-display-hero {
+  font: italic 900 clamp(2.375rem, min(1.1rem + 5vw, 10svh), 6rem) / 0.98 var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Reveal on scroll. Without JavaScript nothing is hidden, and if the script never arrives it all shows after 5 s. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity var(--duration-slower) var(--ease-out-expo),
+      transform var(--duration-slower) var(--ease-out-expo);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  [data-reveal]:not([data-shown]) {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  html:not([data-reveal-ready]) [data-reveal] {
+    animation: reveal-anyway 1ms 5s forwards;
+  }
+  [data-reveal]:not([data-shown]) .draw-icon * {
+    stroke-dashoffset: 1;
+  }
+  [data-reveal][data-shown] .draw-icon * {
+    animation: draw 1.1s calc(150ms + var(--i, 0) * 120ms) var(--ease-in-out) both;
+  }
+}
+@keyframes reveal-anyway {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.draw-icon * {
+  stroke-dasharray: 1;
+}
+
+/* The hero waits behind the intro and opens with it. Skipping the intro takes the wait away. */
+[data-intro='on'],
+[data-intro='over'] {
+  --intro: 700ms;
+}
+/* Parallax: the hero picture, video and floor follow at a slower pace. No script; browsers without scroll timelines
+   simply keep them still. */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .hero-media {
+      animation: hero-parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+  }
+}
+@keyframes hero-parallax {
+  to {
+    transform: translateY(16%);
+  }
+}
+
+/* Hero, second by second: slashes and words from 0, the outline from 0.35 s, the headlight sweep from 1.7 s. */
+.hero-word {
+  display: inline-block;
+  transform-origin: 0 100%;
+  animation: hero-word 800ms calc(var(--intro, 0ms) + 80ms + var(--i) * 75ms) var(--ease-out-expo) both;
+}
+@keyframes hero-word {
+  from {
+    opacity: 0;
+    transform: translate(-0.35em, 0.3em) skewX(-18deg);
+  }
+}
+.hero-slash {
+  animation: hero-slash 900ms calc(var(--intro, 0ms) + var(--i) * 90ms) var(--ease-out-expo) both;
+}
+@keyframes hero-slash {
+  from {
+    opacity: 0;
+    transform: translateX(-60vw) skewX(-24deg);
+  }
+  to {
+    transform: translateX(0) skewX(-24deg);
+  }
+}
+.hero-draw path {
+  stroke-dasharray: 1;
+  animation: draw 850ms calc(var(--intro, 0ms) + 350ms + var(--i) * 42ms) var(--ease-in-out) both;
+}
+.hero-glow {
+  animation: hero-glow-out 900ms calc(var(--intro, 0ms) + 1750ms) var(--ease-in-out) both;
+}
+@keyframes hero-glow-out {
+  to {
+    opacity: 0;
+  }
+}
+.hero-chrome {
+  animation: fade-in 900ms calc(var(--intro, 0ms) + 1500ms) var(--ease-in-out) both;
+}
+.hero-sweep {
+  animation: hero-sweep 1500ms calc(var(--intro, 0ms) + 1700ms) var(--ease-in-out) both;
+}
+@keyframes hero-sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(1700px);
+  }
+}
+.hero-late {
+  animation: fade-in 700ms calc(var(--intro, 0ms) + 900ms) var(--ease-out-expo) both;
+}
+@media (max-width: 1023px) {
+  .hero-drift {
+    animation: hero-drift 28s var(--ease-in-out) infinite alternate;
+  }
+}
+@keyframes hero-drift {
+  to {
+    transform: scale(1.1);
+  }
+}
+/* The workshop floor under the car: the technical grid, laid flat. */
+.hero-floor {
+  transform: perspective(520px) rotateX(62deg);
+  transform-origin: 50% 0;
+  mask-image: radial-gradient(60% 90% at 50% 0, #000, transparent);
+}
+
+/* Shop by world: both panels keep their size, and only slide over each other. */
+@media (min-width: 1024px) {
+  .world-top {
+    clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
+    transform: translateX(16.6667%);
+    transition: transform var(--duration-slower) var(--ease-out-expo);
+  }
+  .worlds:has(.world-top:is(:hover, :focus-within)) .world-top {
+    transform: none;
+  }
+  .worlds:has(.world-base:is(:hover, :focus-within)) .world-top {
+    transform: translateX(33.3333%);
+  }
+}
+.world-art {
+  opacity: 0.9;
+  transition:
+    opacity var(--duration-slower) var(--ease-out-expo),
+    transform 1200ms var(--ease-out-expo);
+}
+.world:is(:hover, :focus-within) .world-art {
+  opacity: 1;
+  transform: scale(1.03);
+}
+
+/* Category tiles lean towards the pointer. TiltArea sets the two angles. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tilt {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform var(--duration-slow) var(--ease-out-expo);
+  }
+}
+
+.marquee-track {
+  animation: marquee var(--marquee-time, 40s) linear infinite;
+}
+.marquee[data-reverse] .marquee-track {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track,
+.marquees[data-paused] .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.light-streak {
+  animation: light-streak 11s linear infinite;
+}
+@keyframes light-streak {
+  from {
+    transform: translateX(-30vw) skewX(-24deg);
+  }
+  to {
+    transform: translateX(130vw) skewX(-24deg);
+  }
+}
+
+/* Lenis, only added on computers with a mouse. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}

@@ -1,7 +1,10 @@
 'use client';
 
+import { RollingText } from '@/components/motion/RollingText';
+import { CheckDraw } from '@/components/motion/CheckDraw';
+import { Magnetic } from '@/components/motion/Magnetic';
 import { Share2, ShoppingCart, Zap } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useNavRouter } from '@/hooks/use-nav-router';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
 import { Badge } from '@/components/ui/badge';
@@ -17,7 +20,8 @@ import { cn } from '@/lib/utils';
 import { vehicleLabel } from '@/lib/vehicle';
 import { useCart } from '@/stores/cart';
 import { useVehicle } from '@/stores/vehicle';
-import { addToCart } from '../add-to-cart';
+import { track } from '@/lib/analytics';
+import { addToCart, trackedItem } from '../add-to-cart';
 import { CompareButton } from '../CompareButton';
 import { VariantPicker } from '../VariantPicker';
 import { WishlistButton } from '../WishlistButton';
@@ -25,19 +29,32 @@ import { WishlistButton } from '../WishlistButton';
 type PurchasePanelProps = {
   id: string;
   name: string;
+  brand: string | null;
+  category: string;
   url: string;
   variants: CardVariant[];
-  /** Fit checker and delivery estimate, placed between the price and the buttons. */
+  /** Fit checker and delivery estimate, placed under the buttons. */
   children?: React.ReactNode;
 };
 
-export function PurchasePanel({ id, name, url, variants, children }: PurchasePanelProps) {
-  const router = useRouter();
+export function PurchasePanel({ id, name, brand, category, url, variants, children }: PurchasePanelProps) {
+  const router = useNavRouter();
   const [variantId, setVariantId] = useState(defaultVariant({ variants }).id);
   const [quantity, setQuantity] = useState(1);
+  const [copied, setCopied] = useState(false);
   const variant = variants.find((item) => item.id === variantId)!;
   const state = stockState([variant]);
   const soldOut = variant.stock <= 0;
+  const product = { name, brand, category };
+
+  // Once per visit to the page, with the option it opened on.
+  const opened = useRef<string>(null);
+  useEffect(() => {
+    if (opened.current === id) return;
+    opened.current = id;
+    track('view_item', { items: [trackedItem({ name, brand, category }, variant)] });
+  }, [id, name, brand, category, variant]);
+
   const savedCar = useVehicle((store) => store.vehicle);
   const car = useHydrated() ? savedCar : null;
 
@@ -70,7 +87,10 @@ export function PurchasePanel({ id, name, url, variants, children }: PurchasePan
   const buyNow = () => {
     const { lines, addItem } = useCart.getState();
     const inCart = lines.find((line) => line.variantId === variant.id)?.quantity ?? 0;
-    if (inCart < quantity) addItem(variant.id, quantity - inCart, variant.stock);
+    if (inCart < quantity) {
+      addItem(variant.id, quantity - inCart, variant.stock);
+      track('add_to_cart', { items: [trackedItem(product, variant, quantity - inCart)] });
+    }
     router.push('/checkout');
   };
 
@@ -84,6 +104,8 @@ export function PurchasePanel({ id, name, url, variants, children }: PurchasePan
       return;
     }
     await navigator.clipboard.writeText(url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
     toast.success('Link copied');
   };
 
@@ -96,11 +118,6 @@ export function PurchasePanel({ id, name, url, variants, children }: PurchasePan
             You save {formatPaisa(variant.compareAt - variant.price)}
           </p>
         )}
-      </div>
-
-      <div className="grid gap-2 type-small sm:grid-cols-2">
-        <CopyRow label="SKU" value={variant.sku} />
-        {variant.partNumber && <CopyRow label="OEM part number" value={variant.partNumber} />}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -116,8 +133,6 @@ export function PurchasePanel({ id, name, url, variants, children }: PurchasePan
         }}
       />
 
-      {children}
-
       <div ref={buttons} className="grid gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <QuantityStepper
@@ -126,16 +141,18 @@ export function PurchasePanel({ id, name, url, variants, children }: PurchasePan
             max={Math.max(variant.stock, 1)}
             disabled={soldOut}
           />
-          <Button
-            size="lg"
-            className="grow"
-            disabled={soldOut}
-            onClick={(event) => addToCart(variant, { quantity, from: event.currentTarget })}
-          >
-            <ShoppingCart aria-hidden /> {soldOut ? 'Out of stock' : 'Add to cart'}
-          </Button>
+          <Magnetic className="grow">
+            <Button
+              size="lg"
+              className="w-full"
+              disabled={soldOut}
+              onClick={(event) => addToCart(variant, { product, quantity, from: event.currentTarget })}
+            >
+              <ShoppingCart aria-hidden /> {soldOut ? 'Out of stock' : 'Add to cart'}
+            </Button>
+          </Magnetic>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <Button variant="secondary" size="lg" disabled={soldOut} onClick={buyNow}>
             <Zap aria-hidden /> Buy now
           </Button>
@@ -144,8 +161,12 @@ export function PurchasePanel({ id, name, url, variants, children }: PurchasePan
           </WhatsAppButton>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="flex items-center gap-2 font-medium type-small">
-            <WishlistButton productId={id} name={name} className="size-10" />
+          <span className="-ml-2 flex items-center font-medium type-small">
+            <WishlistButton
+              productId={id}
+              name={name}
+              className="border-transparent bg-transparent backdrop-blur-none"
+            />
             Wishlist
           </span>
           <CompareButton productId={id} name={name} withLabel />
@@ -154,9 +175,21 @@ export function PurchasePanel({ id, name, url, variants, children }: PurchasePan
             onClick={share}
             className="inline-flex h-11 items-center gap-2 px-1 font-medium type-small hover:text-accent-ink"
           >
-            <Share2 className="size-5" aria-hidden /> Share
+            {copied ? (
+              <CheckDraw className="size-5 text-accent-ink" />
+            ) : (
+              <Share2 className="size-5" aria-hidden />
+            )}{' '}
+            Share
           </button>
         </div>
+      </div>
+
+      {children}
+
+      <div className="grid gap-2 type-small sm:grid-cols-2">
+        <CopyRow label="SKU" value={variant.sku} />
+        {variant.partNumber && <CopyRow label="OEM part number" value={variant.partNumber} />}
       </div>
 
       <div
@@ -169,11 +202,13 @@ export function PurchasePanel({ id, name, url, variants, children }: PurchasePan
       >
         <div className="grid min-w-0 grow">
           <span className="truncate text-muted type-small">{name}</span>
-          <span className="font-display text-lg font-bold tabular-nums">{formatPaisa(variant.price)}</span>
+          <span className="font-display text-lg font-bold tabular-nums">
+            <RollingText>{formatPaisa(variant.price)}</RollingText>
+          </span>
         </div>
         <Button
           disabled={soldOut}
-          onClick={(event) => addToCart(variant, { quantity, from: event.currentTarget })}
+          onClick={(event) => addToCart(variant, { product, quantity, from: event.currentTarget })}
         >
           <ShoppingCart aria-hidden /> {soldOut ? 'Out of stock' : 'Add to cart'}
         </Button>

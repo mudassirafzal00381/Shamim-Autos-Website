@@ -1,7 +1,7 @@
 'use client';
 
 import { CalendarCheck, Droplets, Filter, Gauge, ShoppingCart } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { addToCart } from '@/components/product/add-to-cart';
@@ -96,7 +96,7 @@ export function OilFinder() {
         message:
           problem instanceof Error && !problem.message.includes('fetch')
             ? problem.message
-            : 'You seem to be offline. Please try again.',
+            : 'You seem to be offline. Try again.',
       });
     }
   }
@@ -108,7 +108,13 @@ export function OilFinder() {
     for (const part of [oil && { ...oil, quantity: oil.bottles }, filter && { ...filter, quantity: 1 }]) {
       if (!part) continue;
       const variant = part.card.variants.find((item) => item.id === part.variantId);
-      if (variant) added = addToCart(variant, { quantity: part.quantity, from: addButton.current }) || added;
+      if (variant)
+        added =
+          addToCart(variant, {
+            product: { name: part.card.name, brand: part.card.brand, category: part.card.categoryName },
+            quantity: part.quantity,
+            from: addButton.current,
+          }) || added;
     }
     return added;
   }
@@ -134,21 +140,19 @@ export function OilFinder() {
         {state.status === 'idle' && (
           <div className="grid h-full min-h-64 place-content-center justify-items-center gap-3 rounded-card border border-dashed border-line p-6 text-center">
             <Droplets className="size-8 text-accent-ink" aria-hidden />
-            <p className="max-w-xs text-muted type-body">
-              Choose your car to see the oil grade, how many litres it takes and the right filter.
-            </p>
+            <p className="max-w-xs text-muted type-body">Choose your car. Your oil appears here.</p>
           </div>
         )}
 
         {state.status === 'loading' && (
           <div className="grid gap-4 rounded-card border border-line p-6" aria-label="Looking up your oil">
-            <span className="h-6 w-1/2 animate-pulse rounded-pill bg-raised" />
+            <span className="skeleton h-6 w-1/2 rounded-pill texture-carbon" />
             <div className="grid grid-cols-3 gap-3">
               {[0, 1, 2].map((item) => (
-                <span key={item} className="h-20 animate-pulse rounded-control bg-raised" />
+                <span key={item} className="skeleton h-20 rounded-control texture-carbon" />
               ))}
             </div>
-            <span className="h-22 animate-pulse rounded-control bg-raised" />
+            <span className="skeleton h-22 rounded-control texture-carbon" />
           </div>
         )}
 
@@ -170,8 +174,8 @@ export function OilFinder() {
           <div className="grid gap-4 rounded-card border border-line p-6">
             <h3 className="type-h4">We do not have {label} in our oil table yet</h3>
             <p className="text-muted type-body">
-              Send us your car and engine on WhatsApp and we will tell you the right oil, or book an oil
-              change and we will choose it for you.
+              Send us your car and engine on WhatsApp for the right grade, or book an oil change and we choose
+              it for you.
             </p>
             <div className="flex flex-wrap gap-3">
               <WhatsAppButton

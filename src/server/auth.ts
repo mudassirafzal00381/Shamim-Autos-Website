@@ -7,7 +7,7 @@ import { type ActionResult, SERVER_PROBLEM, TOO_MANY } from '@/lib/action-result
 import { normalizeMobile } from '@/lib/phone';
 import { signInSchema } from '@/schemas/account';
 import { db } from './db';
-import { allowRequest } from './rate-limit';
+import { allowRequest, clearRequests } from './rate-limit';
 
 class TooManyTries extends CredentialsSignin {
   code = 'too-many';
@@ -45,6 +45,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const user = await findLogin(login);
         const matches = await compare(password, user?.passwordHash ?? NO_ONE);
         if (!user?.isActive || !matches) return null;
+        // The count per account is there to stop guessing, so the right password starts it again.
+        await clearRequests('login', account);
         return { id: user.id, sessionVersion: user.sessionVersion };
       },
     }),
@@ -70,7 +72,12 @@ export const HINT = 'sa-account';
 export async function startSession(login: string, password: string): Promise<ActionResult> {
   try {
     await signIn('credentials', { login, password, redirect: false });
-    (await cookies()).set(HINT, '1', { path: '/', sameSite: 'lax', maxAge: 60 * 60 * 24 * 30 });
+    (await cookies()).set(HINT, '1', {
+      path: '/',
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 24 * 30,
+    });
     return { ok: true };
   } catch (error) {
     if (error instanceof AuthError) {

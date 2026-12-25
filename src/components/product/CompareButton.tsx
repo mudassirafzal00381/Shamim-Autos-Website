@@ -1,7 +1,7 @@
 'use client';
 
 import { GitCompareArrows } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useNavRouter } from '@/hooks/use-nav-router';
 import { toast } from '@/lib/toast';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,7 @@ export function CompareButton({
   withLabel?: boolean;
   className?: string;
 }) {
-  const router = useRouter();
+  const router = useNavRouter();
   const saved = useCompare((state) => state.ids.includes(productId));
   const toggle = useCompare((state) => state.toggle);
   const active = useHydrated() && saved;

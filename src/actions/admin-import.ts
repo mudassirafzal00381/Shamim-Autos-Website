@@ -1,11 +1,11 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import type { ActionResult } from '@/lib/action-result';
 import { IMPORT_CHUNK, IMPORT_FIELDS } from '@/lib/product-import';
 import { existingSkus, type GroupOutcome, importRows } from '@/server/admin/product-import';
 import { withAdmin } from '@/server/admin/session';
+import { refreshShop } from '@/server/refresh';
 
 const rowSchema = z.object({
   line: z.int().min(1),
@@ -23,7 +23,7 @@ export async function importChunkAction(rows: unknown): Promise<ActionResult<{ o
     if (!parsed.success)
       return { ok: false, message: 'These rows could not be read. Reload the page and try again.' };
     const outcomes = await importRows(parsed.data, admin.userId);
-    revalidatePath('/', 'layout');
+    refreshShop();
     return { ok: true, outcomes };
   });
 }

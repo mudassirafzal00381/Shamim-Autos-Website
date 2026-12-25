@@ -1,15 +1,21 @@
 import 'server-only';
 import { cache } from 'react';
 import {
+  couldBeSlug,
   ABOUT_DEFAULTS,
   type AboutContent,
   aboutSchema,
+  BLOG_CATEGORIES,
   HOME_DEFAULTS,
   type HomeContent,
   homeSchema,
+  PAGES_DEFAULTS,
+  type PagesContent,
+  pagesSchema,
   type PolicySlug,
   type PromoData,
 } from '@/lib/content';
+import { readingMinutes } from '@/lib/article';
 import type { RichNode } from '@/lib/rich-text';
 import { db } from './db';
 
@@ -30,6 +36,21 @@ export const getAboutContent = cache(async (): Promise<AboutContent> => {
   const parsed = aboutSchema.safeParse(row?.data);
   return parsed.success ? parsed.data : ABOUT_DEFAULTS;
 });
+
+/** Headings and introductions of the simple pages. */
+export const getPagesContent = cache(async (): Promise<PagesContent> => {
+  const row = await block('pages');
+  const parsed = pagesSchema.safeParse(row?.data ?? {});
+  return parsed.success ? parsed.data : PAGES_DEFAULTS;
+});
+
+export const getGallery = (take = 60) =>
+  db().galleryItem.findMany({
+    where: { isPublished: true },
+    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+    take,
+    select: { id: true, area: true, caption: true, imageUrl: true, videoUrl: true },
+  });
 
 /** Banners whose dates include now. */
 export async function activePromos(now = new Date()) {
@@ -61,16 +82,6 @@ export const getTestimonials = () =>
     select: { id: true, name: true, city: true, vehicle: true, quote: true, rating: true },
   });
 
-export async function featuredCategories(ids: string[]) {
-  if (!ids.length) return [];
-  const rows = await db().category.findMany({
-    where: { id: { in: ids }, isActive: true },
-    select: { id: true, name: true, path: true, imageUrl: true, description: true },
-  });
-  const byId = new Map(rows.map((row) => [row.id, row]));
-  return ids.flatMap((id) => byId.get(id) ?? []);
-}
-
 export async function getPolicy(slug: PolicySlug) {
   const row = await db().contentBlock.findUnique({ where: { key: `policy:${slug}` } });
   if (!row?.isPublished) return null;
@@ -93,50 +104,106 @@ export const getFaqs = (topics?: string[]) =>
 
 const livePost = (now: Date) => ({ status: 'PUBLISHED' as const, publishedAt: { lte: now } });
 
-export const getBlogPosts = (now = new Date()) =>
-  db().blogPost.findMany({
-    where: livePost(now),
+export async function getBlogPosts(take = 60, category?: string, now = new Date()) {
+  const posts = await db().blogPost.findMany({
+    where: { ...livePost(now), category },
     orderBy: { publishedAt: 'desc' },
-    take: 60,
-    select: { slug: true, title: true, excerpt: true, coverUrl: true, publishedAt: true },
+    take,
+    select: {
+      slug: true,
+      title: true,
+      excerpt: true,
+      coverUrl: true,
+      publishedAt: true,
+      category: true,
+      body: true,
+    },
   });
+  return posts.map(({ body, ...post }) => ({ ...post, minutes: readingMinutes(body as RichNode) }));
+}
 
-export const getBlogPost = cache((slug: string) =>
-  db().blogPost.findFirst({
-    where: { slug, ...livePost(new Date()) },
-    include: { author: { select: { name: true } } },
-  }),
+/** Categories with at least one live post, in menu order. */
+export async function getBlogCategories(now = new Date()) {
+  const rows = await db().blogPost.groupBy({ by: ['category'], where: livePost(now) });
+  const used = new Set(rows.map((row) => row.category));
+  return BLOG_CATEGORIES.filter(({ key }) => used.has(key));
+}
+
+export const getBlogPost = cache(async (slug: string) =>
+  !couldBeSlug(slug)
+    ? null
+    : db().blogPost.findFirst({
+        where: { slug, ...livePost(new Date()) },
+        include: { products: { orderBy: { sortOrder: 'asc' }, select: { productId: true } } },
+      }),
 );
+
+/** Tips that mention this product, or products of this category, newest first. */
+export const relatedTips = (
+  { productId, categoryPath }: { productId?: string; categoryPath: string },
+  take = 3,
+) =>
+  db().blogPost.findMany({
+    where: {
+      ...livePost(new Date()),
+      products: {
+        some: {
+          OR: [
+            ...(productId ? [{ productId }] : []),
+            {
+              product: {
+                category: { OR: [{ path: categoryPath }, { path: { startsWith: `${categoryPath}/` } }] },
+              },
+            },
+          ],
+        },
+      },
+    },
+    orderBy: { publishedAt: 'desc' },
+    take,
+    select: { slug: true, title: true, excerpt: true },
+  });
 
 export const getLookbook = () =>
   db().lookbookItem.findMany({
     where: { status: 'PUBLISHED' },
     orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
-    select: { slug: true, title: true, vehicle: true, coverUrl: true, description: true },
+    take: 120,
+    select: {
+      slug: true,
+      title: true,
+      vehicle: true,
+      category: true,
+      coverUrl: true,
+      description: true,
+      _count: { select: { products: { where: { product: { status: 'ACTIVE', deletedAt: null } } } } },
+    },
   });
 
-export const getLookbookItem = cache((slug: string) =>
-  db().lookbookItem.findFirst({
-    where: { slug, status: 'PUBLISHED' },
-    include: {
-      products: {
-        where: { product: { status: 'ACTIVE', deletedAt: null } },
+export const getLookbookItem = cache(async (slug: string) =>
+  !couldBeSlug(slug)
+    ? null
+    : db().lookbookItem.findFirst({
+        where: { slug, status: 'PUBLISHED' },
         include: {
-          product: {
-            select: {
-              slug: true,
-              name: true,
-              images: { take: 1, orderBy: { sortOrder: 'asc' }, select: { url: true, alt: true } },
-              variants: {
-                take: 1,
-                orderBy: { pricePaisa: 'asc' },
-                where: { isActive: true },
-                select: { pricePaisa: true },
+          products: {
+            where: { product: { status: 'ACTIVE', deletedAt: null } },
+            include: {
+              product: {
+                select: {
+                  slug: true,
+                  name: true,
+                  images: { take: 1, orderBy: { sortOrder: 'asc' }, select: { url: true, alt: true } },
+                  variants: {
+                    take: 1,
+                    orderBy: { pricePaisa: 'asc' },
+                    where: { isActive: true },
+                    select: { pricePaisa: true },
+                  },
+                },
               },
             },
           },
         },
-      },
-    },
-  }),
+      }),
 );

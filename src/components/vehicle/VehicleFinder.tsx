@@ -1,8 +1,8 @@
 'use client';
 
 import { ArrowRight, ChevronDown } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { type FormEvent, useId, useState } from 'react';
+import { useNavRouter } from '@/hooks/use-nav-router';
+import { type FormEvent, useId, useState, useEffect, useEffectEvent, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { VEHICLES } from '@/config/vehicles';
 import { useHydrated } from '@/hooks/use-hydrated';
@@ -17,7 +17,11 @@ type VehicleFinderProps = {
   /** Runs after the car is saved, for example to close a dialog. */
   onDone?: () => void;
   submitLabel?: string;
+  /** Names the form for screen readers. Needed when a page has two finders. */
+  label?: string;
   className?: string;
+  /** Opens the shop filtered for the car, as the hero does. */
+  goToShop?: boolean;
   /** Car to start from when none is saved, such as the one a shared link shows. */
   initial?: Vehicle | null;
 };
@@ -26,9 +30,17 @@ type VehicleFinderProps = {
  * Make → Model → Year → Variant. Native selects: they open the phone's own
  * picker, work with the keyboard and screen readers, and cost no extra JavaScript.
  */
-export function VehicleFinder({ size, onDone, submitLabel, className, initial = null }: VehicleFinderProps) {
+export function VehicleFinder({
+  size,
+  onDone,
+  submitLabel,
+  label,
+  className,
+  goToShop = size === 'hero',
+  initial = null,
+}: VehicleFinderProps) {
   const id = useId();
-  const router = useRouter();
+  const router = useNavRouter();
   const choose = useChooseVehicle();
   const saved = useVehicle((state) => state.vehicle);
   const hydrated = useHydrated();
@@ -38,12 +50,11 @@ export function VehicleFinder({ size, onDone, submitLabel, className, initial = 
   return (
     <FinderForm
       key={current ? `${current.make}-${current.model}-${current.year}-${current.variant ?? ''}` : 'none'}
-      {...{ id, size, className, current }}
-      submitLabel={
-        submitLabel ?? (size === 'hero' ? 'Find parts' : current ? 'Update my car' : 'Save my car')
-      }
+      {...{ id, size, className, current, label }}
+      submitLabel={submitLabel ?? (goToShop ? 'Find my parts' : current ? 'Update my car' : 'Save my car')}
+      alwaysSubmit={goToShop}
       onSubmit={(vehicle) => {
-        if (size === 'hero') {
+        if (goToShop) {
           useVehicle.getState().setVehicle(vehicle);
           router.push(`/shop?${new URLSearchParams(vehicleParams(vehicle))}`);
         } else {
@@ -109,7 +120,7 @@ export function FinderForm({
       className={cn(
         'grid gap-4',
         isHero &&
-          'rounded-card border border-line-strong bg-carbon/70 p-4 shadow-overlay backdrop-blur-xl sm:p-6 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:items-end [.light_&]:bg-surface/80',
+          'rounded-card border border-line-strong bg-carbon/70 p-4 shadow-overlay backdrop-blur-xl max-lg:grid-cols-2 sm:p-6 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] lg:items-end max-lg:[&>:first-child]:col-span-2 max-lg:[&>:last-child]:col-span-2 [.light_&]:bg-surface/80',
         size === 'compact' && 'gap-3',
         className,
       )}
@@ -149,7 +160,8 @@ export function FinderForm({
         disabled={!model}
         onChange={setYear}
       />
-      {(isHero || variants.length > 0) && (
+      {/* The hero asks for three things only. A variant can be added later in "Your car". */}
+      {!isHero && variants.length > 0 && (
         <Choice
           id={`${id}-variant`}
           label="Variant (optional)"
@@ -186,6 +198,13 @@ type ChoiceProps = {
 };
 
 function Choice({ id, label, value, placeholder, options, disabled, allowEmpty, onChange }: ChoiceProps) {
+  const select = useRef<HTMLSelectElement>(null);
+  // On a slow connection people choose before the page's script is ready. Catch up with what they chose.
+  const catchUp = useEffectEvent(() => {
+    const chosen = select.current?.value;
+    if (chosen && chosen !== value) onChange(chosen);
+  });
+  useEffect(() => catchUp(), []);
   return (
     <div className={cn('grid gap-2', disabled && 'opacity-60')}>
       <label htmlFor={id} className="type-mono-label text-muted">
@@ -193,6 +212,7 @@ function Choice({ id, label, value, placeholder, options, disabled, allowEmpty, 
       </label>
       <div className="relative">
         <select
+          ref={select}
           id={id}
           value={value}
           disabled={disabled}

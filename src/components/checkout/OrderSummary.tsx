@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { CouponField } from '@/components/cart/CouponField';
@@ -10,6 +10,8 @@ import { FreeDeliveryBar, Totals } from '@/components/cart/Totals';
 import { formatPaisa } from '@/lib/money';
 import type { Quote } from '@/lib/quote';
 import { cn } from '@/lib/utils';
+import { useCart } from '@/stores/cart';
+import { Button } from '@/components/ui/button';
 
 /** Folded away on phones, so the form comes first. Always open on desktop. */
 export function OrderSummary({
@@ -22,6 +24,7 @@ export function OrderSummary({
   city?: string | null;
 }) {
   const [open, setOpen] = useState(false);
+  const { coupon, setCoupon } = useCart();
   return (
     <section
       aria-label="Order summary"
@@ -45,6 +48,20 @@ export function OrderSummary({
         <span className="tabular-nums type-h4">{formatPaisa(quote.total)}</span>
       </button>
       <FixCart quote={quote} />
+      {/* On phones the code field is folded away, so a code that stops the order is shown here as well. */}
+      {coupon && quote.couponError && !open && (
+        <div
+          role="alert"
+          className="grid gap-3 rounded-card border border-danger-ink/50 bg-surface p-4 lg:hidden"
+        >
+          <p className="type-small">
+            Your code <strong className="font-mono">{coupon}</strong> cannot be used: {quote.couponError}
+          </p>
+          <Button size="sm" variant="secondary" className="justify-self-start" onClick={() => setCoupon('')}>
+            Remove the code
+          </Button>
+        </div>
+      )}
       <div id="order-summary" className={cn('grid gap-5', !open && 'max-lg:hidden')}>
         <ul
           className="grid max-h-80 gap-4 overflow-y-auto"

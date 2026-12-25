@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +13,7 @@ import { Rating } from '@/components/ui/rating';
 import { defaultVariant, type ProductCard, productHref, stockLabel, stockState } from '@/lib/product';
 import { addToCart } from './add-to-cart';
 import { FitBadge } from './FitBadge';
+import { LiveFitBadge } from './LiveFitBadge';
 import { VariantPicker } from './VariantPicker';
 
 export default function QuickView({
@@ -59,7 +60,11 @@ export default function QuickView({
           <Price amount={variant.price} compareAt={variant.compareAt} size="lg" />
           <div className="flex flex-wrap gap-1.5">
             <Badge status={state}>{stockLabel(state, variant.stock)}</Badge>
-            <FitBadge fitment={card.fitment} ownCar={ownCar} />
+            {card.fitRows ? (
+              <LiveFitBadge isUniversal={card.isUniversal} fitRows={card.fitRows} />
+            ) : (
+              <FitBadge fitment={card.fitment} ownCar={ownCar} />
+            )}
           </div>
           {card.summary && <p className="text-muted type-body">{card.summary}</p>}
           <VariantPicker
@@ -79,7 +84,13 @@ export default function QuickView({
             />
             <Button
               disabled={variant.stock <= 0}
-              onClick={(event) => addToCart(variant, { quantity, from: event.currentTarget }) && onClose()}
+              onClick={(event) =>
+                addToCart(variant, {
+                  product: { name: card.name, brand: card.brand, category: card.categoryName },
+                  quantity,
+                  from: event.currentTarget,
+                }) && onClose()
+              }
               className="grow"
             >
               {variant.stock <= 0 ? 'Out of stock' : 'Add to cart'}

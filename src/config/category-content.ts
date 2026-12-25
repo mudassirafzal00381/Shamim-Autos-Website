@@ -5,105 +5,103 @@
  */
 export const CATEGORY_CONTENT: Record<string, { description: string; seoText: string }> = {
   'spare-parts': {
-    description: 'Engine, brake, suspension and electrical parts for the cars on Pakistani roads.',
+    description: 'Engine, brake, suspension and electrical parts for the cars Pakistan drives.',
     seoText:
-      'Shamim Autos stocks spare parts for Suzuki, Toyota, Honda, Daihatsu, KIA, Hyundai, Changan, MG, Haval and more. Add your car once and the shop shows the parts that fit it. Every part lists its part number, so you can check it against the one on your old part before you order. We deliver all over Pakistan by courier, with Cash on Delivery, or you can collect from our shop. Not sure which part you need? Send us a photo of the old part on WhatsApp and we will find it.',
+      'Shamim Autos stocks spare parts for Suzuki, Toyota, Honda, Daihatsu, KIA, Hyundai, Changan, MG, Haval and more. Add your car once and see only what fits. Every part lists its part number, so you can match it to your old one before you order. We deliver across Pakistan by courier, with Cash on Delivery, or you collect from the shop. Not sure which part you need? Send a photo of the old one on WhatsApp.',
   },
   decoration: {
-    description:
-      'Lighting, interior and exterior styling, multimedia and car care to make your car your own.',
+    description: 'Lighting, interiors, exteriors, multimedia and car care.',
     seoText:
-      'Car decoration from Shamim Autos covers LED headlights and fog lamps, seat covers and floor mats, spoilers and chrome trims, Android panels, dashcams, rims and car care. Many items are made for specific models, so add your car to see what fits. Universal items such as perfumes and polish fit every car. We also install what we sell at our workshop, so you can buy and book installation together.',
+      'Car decoration from Shamim Autos: LED headlights and fog lamps, seat covers and floor mats, spoilers and chrome trims, Android panels, dashcams, rims and car care. Many items are made for one model, so add your car first. Perfumes and polish fit every car. Our workshop installs what we sell: buy the part and book the fitting together.',
   },
   'spare-parts/engine-parts': {
-    description: 'Spark plugs, belts, mountings and the parts that keep your engine healthy.',
+    description: 'Spark plugs, belts and mountings for an engine that pulls clean.',
     seoText:
-      'Engine parts are where a wrong fit costs the most, so check the part number on your old part, or add your car and look for the "Fits your car" badge. Belts and plugs have service intervals listed in their specifications. For anything you cannot identify, send us a photo on WhatsApp.',
+      'A wrong fit costs the most in the engine. Match the number on your old part, or add your car and look for the "Fits your car" badge. Service intervals for belts and plugs are in the specifications. Cannot identify a part? Send a photo on WhatsApp.',
   },
   'spare-parts/oils-and-lubricants': {
-    description: 'Engine oil, transmission fluid, brake fluid and lubricants in common grades.',
+    description: 'Engine oil, transmission fluid, brake fluid and lubricants. The right grade for your car.',
     seoText:
-      'The right oil grade is printed in your owner’s manual and often on the oil filler cap. Match the viscosity (for example 5W-30) and the type, mineral or synthetic. CVT and automatic gearboxes need their own fluids, never engine oil. We also change oil at our workshop, so you can buy the oil here and book the service.',
+      'Your oil grade is in the owner’s manual, and often on the oil filler cap. Match the viscosity (for example 5W-30) and the type, mineral or synthetic. CVT and automatic gearboxes need their own fluids, never engine oil. Buy the oil here, or book an oil change at our workshop.',
   },
   'spare-parts/filters': {
-    description: 'Oil, air, cabin and fuel filters, listed by the cars they fit.',
+    description: 'Oil, air, cabin and fuel filters, matched to your car.',
     seoText:
-      'Filters are cheap and easy to forget. An oil filter is usually changed with every oil change, an air filter roughly every 10,000 to 20,000 km and a cabin filter once a year, more often in dusty cities. Each filter lists the cars it fits.',
+      'Small parts, easy to forget. Change the oil filter with every oil change, the air filter roughly every 10,000 to 20,000 km and the cabin filter once a year, sooner in dusty cities. Each filter lists the cars it fits.',
   },
   'spare-parts/brake-system': {
-    description: 'Brake pads, shoes, discs and fluid for safe stopping.',
+    description: 'Brake pads, shoes, discs and fluid for your exact car.',
     seoText:
-      'Brake parts are always sold for specific cars and positions, so check front or rear and the year of your car. Replace pads in pairs, and check the discs when you do. If you are unsure, our workshop can inspect your brakes.',
+      'Brake parts are made for one car and one position, so check front or rear and the year. Replace pads in pairs, and check the discs while you are there. Unsure? Our workshop can inspect your brakes.',
   },
   'spare-parts/suspension-and-steering': {
-    description: 'Shock absorbers, arms, links and tie rod ends for a smooth, straight ride.',
+    description: 'Shock absorbers, arms, links and tie rod ends. A smooth ride, a straight line.',
     seoText:
-      'Worn suspension shows up as knocking over bumps, a bouncy ride or uneven tyre wear. Shock absorbers are best replaced in pairs. Most suspension parts are side-specific, so check left or right before you order.',
+      'Knocking over bumps, a bouncy ride, uneven tyre wear: all signs of worn suspension. Replace shock absorbers in pairs. Most suspension parts are made for one side, so check left or right before you order.',
   },
   'spare-parts/electrical-and-sensors': {
-    description: 'Batteries, ignition coils and sensors.',
+    description: 'Batteries, ignition coils and sensors, matched to your engine.',
     seoText:
-      'Sensors and coils are matched to the engine, so add your car or check the part number. For batteries, match the size, the capacity in Ah and the terminal layout of your current battery.',
+      'Sensors and coils are matched to the engine: add your car or check the part number. For a battery, match the size, the capacity in Ah and the terminal layout of your current one.',
   },
   'spare-parts/cooling-system': {
-    description: 'Radiators, water pumps and coolant for Pakistan’s hot summers.',
+    description: 'Radiators, water pumps and coolant, ready for a Pakistani summer.',
     seoText:
-      'Overheating in traffic is often a cooling system problem: low coolant, a weak water pump or a blocked radiator. Use coolant, not plain water, so the system does not rust inside.',
+      'Overheating in traffic often means low coolant, a weak water pump or a blocked radiator. Use coolant, never plain water: water rusts the system from inside.',
   },
   'spare-parts/clutch-and-transmission': {
-    description: 'Clutch kits, CV boots and transmission parts.',
+    description: 'Clutch kits, CV boots and transmission parts for clean gear changes.',
     seoText:
-      'A slipping clutch or a clicking sound when turning are the usual signs of wear. Clutch kits come as a set of disc, pressure plate and bearing, matched to the car. Torn CV boots should be replaced quickly, before dirt damages the joint.',
+      'A slipping clutch, or clicking when you turn, means wear. Clutch kits come as a set, disc, pressure plate and bearing, matched to the car. Replace a torn CV boot quickly, before dirt reaches the joint.',
   },
   'spare-parts/fuel-and-exhaust': {
     description: 'Fuel pumps, injector cleaners and exhaust parts.',
     seoText:
-      'Fuel pumps are matched to the car. Cleaners and exhaust tips fit most cars; check the pipe diameter for exhaust tips before you order.',
+      'Fuel pumps are matched to the car. Cleaners and exhaust tips fit most cars; for a tip, check the pipe diameter first.',
   },
   'spare-parts/body-parts-and-mirrors': {
-    description: 'Bumpers, mirrors and wipers.',
+    description: 'Bumpers, mirrors and wipers, shaped for your model.',
     seoText:
-      'Body parts are made for specific models and years, and mirrors are side-specific. Unpainted parts need painting to match your car’s colour.',
+      'Body parts are made for one model and year, and mirrors for one side. Unpainted parts need painting in your car’s colour.',
   },
   'spare-parts/turned-and-machined-parts': {
-    description: 'Parts made and machined at our own workshop.',
+    description: 'Made and machined on our own lathe.',
     seoText:
-      'Our lathe workshop makes and repairs parts that are hard to find, such as spacers, bushes and custom fittings. Send us a photo or the old part on WhatsApp for a quote on custom turning work.',
+      'Spacers, bushes, custom fittings: our lathe makes and repairs what is hard to find. Send a photo of the old part on WhatsApp for a quote.',
   },
   'decoration/lighting': {
-    description: 'LED headlights, fog lamps, DRLs and ambient lights.',
+    description: 'LED headlights, fog lamps, DRLs and ambient lights, fitted at our workshop.',
     seoText:
-      'LED bulbs come in sockets such as H4 and H11; your current bulb or owner’s manual shows which one your car uses. Colour temperature around 6000K gives a clean white light. We install lighting at our workshop.',
+      'LED bulbs come in sockets such as H4 and H11. Yours is on the current bulb and in the owner’s manual. Around 6000K gives a clean white light. Our workshop installs it.',
   },
   'decoration/interior-styling': {
-    description: 'Seat covers, steering covers, floor mats, dashboard kits and perfumes.',
+    description:
+      'Seat covers, steering covers, floor mats, dashboard kits and perfumes. A cabin worth sitting in.',
     seoText:
-      'Seat covers and floor mats are cut for specific models, so add your car to see the right ones. Steering covers are sized by wheel diameter. Perfumes fit every car.',
+      'Seat covers and floor mats are cut for one model, so add your car first. Steering covers are sized by wheel diameter. Perfumes fit every car.',
   },
   'decoration/exterior-styling': {
     description: 'Body kits, spoilers, chrome trims, door visors, wraps and stickers.',
     seoText:
-      'Exterior styling parts are shaped for each model, so check the fit before you order. Vinyl wraps are sold by the metre. Our workshop fits spoilers, visors and wraps.',
+      'Exterior parts are shaped for one model, so check the fit before you order. Vinyl wrap is sold by the metre. Our workshop fits spoilers, visors and wraps.',
   },
   'decoration/multimedia-and-electronics': {
-    description: 'Android panels, cameras, dashcams and speakers.',
+    description: 'Android panels, cameras, dashcams and speakers, cleanly wired in.',
     seoText:
-      'Android panels need a frame that matches your dashboard; each panel lists the cars it fits. Cameras and dashcams fit most cars. We install multimedia at our workshop, including wiring.',
+      'An Android panel needs a frame that matches your dashboard; each one lists the cars it fits. Cameras and dashcams fit most cars. Our workshop installs them, wiring included.',
   },
   'decoration/wheels-and-rims': {
-    description: 'Alloy rims in popular sizes.',
+    description: 'Alloy rims, by size and bolt pattern.',
     seoText:
-      'Rims must match your car’s bolt pattern, centre bore and offset, not only the diameter. Each rim lists the cars it fits. Ask us on WhatsApp if your car is not listed.',
+      'Diameter is not enough. Rims must match your car’s bolt pattern, centre bore and offset. Each rim lists the cars it fits. Yours not listed? Ask on WhatsApp.',
   },
   'decoration/car-care': {
-    description: 'Polish, cleaners and covers to keep your car looking new.',
+    description: 'Polish, cleaners and covers. Keep the showroom shine.',
     seoText:
-      'Car care products fit every car. Wax protects paint from sun and dust; use a clean microfibre cloth and work in the shade.',
+      'Car care fits every car. Wax protects paint from sun and dust. Work in the shade, with a clean microfibre cloth.',
   },
 };
 
 /** Fallback for sub-categories without their own text. */
-export const fallbackDescription = (name: string, parentName: string | null) =>
-  parentName
-    ? `${name} from our ${parentName.toLowerCase()} range. Add your car to see what fits.`
-    : `${name} from Shamim Autos. Add your car to see what fits.`;
+export const fallbackDescription = (name: string) =>
+  `${name} from Shamim Autos. Add your car and see what fits.`;

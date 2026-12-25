@@ -36,7 +36,7 @@ export function Garage({ cars }: { cars: GarageCar[] }) {
         {!cars.length && (
           <p className="flex items-center gap-3 rounded-card border border-line bg-surface p-5 text-muted type-body">
             <Car className="size-6 shrink-0 text-accent-ink" aria-hidden />
-            No cars yet. Add yours and we show you the parts that fit it.
+            No cars yet. Add yours and see what fits.
           </p>
         )}
         <ul className="grid gap-3">

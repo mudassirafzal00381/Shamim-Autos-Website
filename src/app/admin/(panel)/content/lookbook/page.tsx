@@ -1,19 +1,26 @@
 import { Plus } from 'lucide-react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { Empty, PageHeader, Panel, Tag } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
+import { Pagination } from '@/components/ui/pagination';
 import { listLookbookAdmin } from '@/server/admin/content';
+import { hrefWith } from '@/server/admin/lists';
 import { requireAdmin } from '@/server/admin/session';
 
 export const metadata: Metadata = { title: 'Lookbook' };
 
 const STATUS = { DRAFT: 'Draft', PUBLISHED: 'Published', ARCHIVED: 'Archived' } as const;
 
-export default async function LookbookAdminPage() {
+export default async function LookbookAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireAdmin('content', '/admin/content/lookbook');
-  const items = await listLookbookAdmin();
+  const params = await searchParams;
+  const { rows: items, page, pages } = await listLookbookAdmin(params);
   const add = (
     <Button asChild size="sm">
       <Link href="/admin/content/lookbook/new">
@@ -58,6 +65,11 @@ export default async function LookbookAdminPage() {
             action={add}
           />
         )}
+        <Pagination
+          page={page}
+          total={pages}
+          hrefFor={(to) => hrefWith('/admin/content/lookbook', params, { page: String(to) })}
+        />
       </Panel>
     </>
   );

@@ -28,6 +28,7 @@ export default async function PoliciesPage() {
                 <span className="font-medium">{policy.title}</span>
                 <span className="flex items-center gap-3 text-muted type-small">
                   {policy.updatedAt && <span>Saved {formatDate(policy.updatedAt)}</span>}
+                  {policy.needsReview && <Tag tone="warn">Draft — please review</Tag>}
                   <Tag tone={policy.isPublished ? 'good' : 'warn'}>
                     {policy.isPublished ? 'Published' : 'Not published'}
                   </Tag>

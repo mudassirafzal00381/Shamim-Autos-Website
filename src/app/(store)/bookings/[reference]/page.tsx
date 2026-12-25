@@ -1,9 +1,11 @@
 import { CalendarPlus, CircleSlash } from 'lucide-react';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DrawnCheck } from '@/components/order/DrawnCheck';
 import { BookingActions } from '@/components/services/BookingActions';
+import { Breadcrumbs, trail } from '@/components/ui/breadcrumbs';
 import { Button, WhatsAppButton } from '@/components/ui/button';
 import { getStoreInfo } from '@/server/store-info';
 import { site, whatsappLink } from '@/config/site';
@@ -14,11 +16,18 @@ import { changeAllowed, getOwnBooking } from '@/server/bookings';
 import { allowRequest } from '@/server/rate-limit';
 import { getAccount } from '@/server/session';
 
-export const metadata: Metadata = {
-  title: 'Your booking',
-  robots: { index: false },
-  referrer: 'no-referrer',
-};
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { reference } = await params;
+  return {
+    ...pageMetadata({
+      title: `Booking ${reference}`,
+      description: 'Your booking at the Shamim Autos workshop.',
+      path: `/bookings/${reference}`,
+      index: false,
+    }),
+    referrer: 'no-referrer',
+  };
+}
 
 type Props = {
   params: Promise<{ reference: string }>;
@@ -60,6 +69,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
   return (
     <div className="container-page grid max-w-3xl gap-8 py-10 sm:py-16">
+      <Breadcrumbs items={trail(`Booking ${booking.reference}`, ['Services', '/services'])} short />
       <header className="grid justify-items-center gap-4 text-center">
         {isNew ? (
           <DrawnCheck />
@@ -78,11 +88,12 @@ export default async function BookingPage({ params, searchParams }: Props) {
           <span
             className={
               cancelled
-                ? 'font-display text-xl font-bold text-muted line-through'
-                : 'font-display text-xl font-bold text-accent-ink sm:text-2xl'
+                ? 'font-display text-xl font-bold text-balance text-muted line-through'
+                : 'font-display text-xl font-bold text-balance text-accent-ink sm:text-2xl'
             }
           >
-            {when}
+            {/* Keeps "am" and "pm" beside their time. */}
+            {when.replace(/ (am|pm)$/, '\u00a0$1')}
           </span>
           <span className="font-mono text-muted type-small">{booking.reference}</span>
         </p>
@@ -90,7 +101,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
           <p className="max-w-md text-muted type-body">
             {booking.contactEmail
               ? `We have sent the details to ${booking.contactEmail}${booking.reminderSentAt ? '' : ', and we will remind you the day before'}.`
-              : 'Save this page or your booking number. We will call you if anything changes.'}
+              : 'Keep your booking number. We call you if anything changes.'}
           </p>
         )}
       </header>
@@ -151,8 +162,8 @@ export default async function BookingPage({ params, searchParams }: Props) {
             <div className="grid gap-3">
               <p className="text-muted type-body">
                 {cutoffHours > 0
-                  ? `Bookings can be changed online until ${cutoffHours} hours before they start. Please call or message us instead.`
-                  : 'This booking can no longer be changed online. Please call or message us.'}
+                  ? `Bookings can be changed online until ${cutoffHours} hours before they start. Call or message us instead.`
+                  : 'This booking can no longer be changed online. Call or message us.'}
               </p>
               <WhatsAppButton
                 className="justify-self-start"

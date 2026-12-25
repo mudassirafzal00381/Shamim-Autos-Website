@@ -1,10 +1,10 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { invalid, type ActionResult } from '@/lib/action-result';
 import { replyToReview, setReviewStatus } from '@/server/admin/reviews';
 import { withAdmin } from '@/server/admin/session';
+import { refreshShop } from '@/server/refresh';
 
 const ids = z.array(z.string().min(1).max(40)).min(1).max(100);
 
@@ -18,7 +18,7 @@ export async function reviewStatusAction(
       .safeParse({ ids: reviewIds, status });
     if (!parsed.success) return { ok: false, message: 'Choose at least one review.' };
     const changed = await setReviewStatus(parsed.data.ids, parsed.data.status, admin.userId);
-    revalidatePath('/', 'layout');
+    refreshShop();
     return { ok: true, changed };
   });
 }
@@ -38,7 +38,7 @@ export async function replyReviewAction(input: unknown): Promise<ActionResult> {
     if (!parsed.success) return invalid(parsed.error);
     if (!(await replyToReview(parsed.data.id, parsed.data.reply, admin.userId)))
       return { ok: false, message: 'This review no longer exists.' };
-    revalidatePath('/', 'layout');
+    refreshShop();
     return { ok: true };
   });
 }

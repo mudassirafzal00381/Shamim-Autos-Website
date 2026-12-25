@@ -27,7 +27,8 @@ export default function ChangeBooking({
   const [pending, start] = useTransition();
   const choose = useCallback((value: string) => {
     setStartsAt(value);
-    setMessage(undefined);
+    // Emptied by itself when the time was taken: the message that says so must stay.
+    if (value) setMessage(undefined);
   }, []);
 
   const run = (
@@ -58,7 +59,7 @@ export default function ChangeBooking({
   if (mode === 'cancel')
     return (
       <div className="grid animate-pop-in gap-4 rounded-control border border-danger-ink/40 p-4">
-        <p className="type-body">Cancel this booking? The time is given to someone else.</p>
+        <p className="type-body">Cancel this booking? Your time goes to someone else.</p>
         {message && <FormMessage>{message}</FormMessage>}
         <div className="flex flex-wrap gap-3">
           <Button

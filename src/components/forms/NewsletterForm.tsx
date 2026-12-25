@@ -1,6 +1,7 @@
 'use client';
 
-import { CircleCheck } from 'lucide-react';
+import { CheckDraw } from '@/components/motion/CheckDraw';
+import { showErrors } from '@/lib/motion';
 import { type SubmitEvent, useState, useTransition } from 'react';
 import { subscribeToNewsletter } from '@/actions/newsletter';
 import { Button } from '@/components/ui/button';
@@ -19,7 +20,10 @@ export function NewsletterForm() {
         // Loaded on demand: this form is on every page and most visitors never use it.
         const { newsletterSchema } = await import('@/schemas/newsletter');
         const parsed = newsletterSchema.safeParse(Object.fromEntries(form));
-        if (!parsed.success) return setError(parsed.error.issues[0]?.message);
+        if (!parsed.success) {
+          setError(parsed.error.issues[0]?.message);
+          return showErrors();
+        }
         const result = await subscribeToNewsletter(form);
         if (result.ok) setDone(true);
         else setError(result.message);
@@ -32,7 +36,7 @@ export function NewsletterForm() {
   if (done) {
     return (
       <p role="status" className="flex items-start gap-3 type-body">
-        <CircleCheck className="mt-0.5 size-5 shrink-0 text-neon" aria-hidden />
+        <CheckDraw className="mt-0.5 size-5 shrink-0 text-neon" />
         You&apos;re on the list. We&apos;ll email you about new arrivals and offers.
       </p>
     );

@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { AUTH_LINK, AuthCard } from '@/components/account/AuthCard';
 import { ResetPasswordForm } from '@/components/account/AuthForms';
 
 export const metadata: Metadata = {
-  title: 'Set a new password',
-  robots: { index: false },
+  ...pageMetadata({
+    title: 'Set a new password',
+    description: 'Set a new password for your Shamim Autos account.',
+    path: '/reset-password',
+    index: false,
+  }),
   referrer: 'no-referrer',
 };
 

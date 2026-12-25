@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AboutEditor } from '@/components/admin/content/PageEditors';
+import { AboutEditor } from '@/components/admin/content/AboutEditor';
 import { PageHeader, Panel } from '@/components/admin/ui';
 import { requireAdmin } from '@/server/admin/session';
 import { getAboutContent } from '@/server/content';

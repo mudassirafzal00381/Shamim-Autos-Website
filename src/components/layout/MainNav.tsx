@@ -1,106 +1,122 @@
 'use client';
 
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { NavigationMenu as Menu } from 'radix-ui';
-import { categoryHref, DEPARTMENTS } from '@/config/categories';
+import { useEffect, useRef, useState } from 'react';
 import { MAIN_LINKS } from '@/config/navigation';
 import { cn } from '@/lib/utils';
-import { categoryIcon } from './category-icons';
+
+// Only computers show this bar, so phones never fetch the panel or its icons.
+const loadPanel = () => import('./MegaPanel');
+const MegaPanel = dynamic(loadPanel, { ssr: false });
 
 const item =
   'relative flex h-11 items-center gap-1 px-3 font-display text-[0.9375rem] font-semibold text-fg transition-colors duration-fast after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-neon after:transition-transform after:duration-base after:ease-out-expo hover:after:scale-x-100 xl:px-4 xl:after:inset-x-4';
 
+/** Links, plus "Shop", a button that shows and hides the panel below it: on hover, click, Enter or Space. */
 export function MainNav() {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const shop = useRef<HTMLLIElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const openedByHover = useRef(0);
+
+  // Going to another page closes the panel.
+  const [openedOn, setOpenedOn] = useState(pathname);
+  if (openedOn !== pathname) {
+    setOpenedOn(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (shop.current?.contains(document.activeElement)) button.current?.focus();
+      setOpen(false);
+    };
+    const onPress = (event: PointerEvent) => {
+      if (!shop.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPress);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPress);
+    };
+  }, [open]);
+
+  // A short wait, so crossing the bar on the way elsewhere does not flash the panel.
+  const hover = (next: boolean) => (event: React.PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
+    if (next) void loadPanel();
+    clearTimeout(timer.current);
+    timer.current = setTimeout(
+      () => {
+        if (next) openedByHover.current = Date.now();
+        setOpen(next);
+      },
+      next ? 80 : 160,
+    );
+  };
 
   return (
-    // Radix wraps the list in a positioned div. Making it static lets the panel span the whole header.
-    <Menu.Root aria-label="Main" delayDuration={80} className="max-lg:hidden [&>div]:!static">
-      <Menu.List className="flex items-center">
-        <Menu.Item>
-          <Menu.Trigger
-            className={cn(
-              item,
-              'group data-[state=open]:text-neon',
-              isActive('/shop') && 'after:scale-x-100',
-            )}
+    <nav aria-label="Main" className="max-lg:hidden">
+      <ul className="flex items-center">
+        <li
+          ref={shop}
+          onPointerEnter={hover(true)}
+          onPointerLeave={hover(false)}
+          onBlur={(event) => {
+            // Focus moved on to something outside the panel, not just out of the window.
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+          }}
+        >
+          <button
+            ref={button}
+            type="button"
+            aria-expanded={open}
+            aria-controls="shop-panel"
+            onFocus={() => void loadPanel()}
+            onClick={() => {
+              clearTimeout(timer.current);
+              // The pointer has just opened it: this click means "open", not "close again".
+              setOpen(!open || Date.now() - openedByHover.current < 500);
+            }}
+            className={cn(item, open && 'text-neon', isActive('/shop') && 'after:scale-x-100')}
           >
             Shop
             <ChevronDown
               aria-hidden
-              className="size-4 transition-transform duration-base group-data-[state=open]:rotate-180"
+              className={cn('size-4 transition-transform duration-base', open && 'rotate-180')}
             />
-          </Menu.Trigger>
-          <Menu.Content className="absolute inset-x-0 top-full pt-1 data-[state=closed]:animate-fade-out data-[state=open]:animate-pop-in">
-            <div className="container-page">
-              <div className="grid max-h-[calc(100dvh-120px)] grid-cols-[3fr_2fr] overflow-y-auto rounded-card border border-line-strong bg-carbon texture-carbon shadow-overlay">
-                {DEPARTMENTS.map((department) => {
-                  const isParts = department.type === 'PARTS';
-                  return (
-                    <div key={department.slug} className="p-6 not-first:border-l not-first:border-line">
-                      <Menu.Link asChild>
-                        <Link
-                          href={categoryHref(department.slug)}
-                          className="group mb-4 flex items-center justify-between"
-                        >
-                          <span>
-                            <span className="block type-mono-label text-neon">{department.tagline}</span>
-                            <span className="type-h3">{department.name}</span>
-                          </span>
-                          <ArrowRight
-                            aria-hidden
-                            className="size-5 text-muted transition-transform duration-base group-hover:translate-x-1 group-hover:text-neon"
-                          />
-                        </Link>
-                      </Menu.Link>
-                      <ul className={cn('grid gap-1', isParts && 'grid-cols-2')}>
-                        {department.children.map((category) => {
-                          const Icon = categoryIcon(category.slug);
-                          return (
-                            <li key={category.slug}>
-                              <Menu.Link asChild>
-                                <Link
-                                  href={categoryHref(department.slug, category.slug)}
-                                  className="group flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-fast hover:bg-hover"
-                                >
-                                  <Icon
-                                    aria-hidden
-                                    className="size-5 shrink-0 text-muted transition-colors group-hover:text-neon"
-                                  />
-                                  <span>
-                                    <span className="block font-medium type-small">{category.name}</span>
-                                    {category.children.length > 0 && (
-                                      <span className="line-clamp-1 text-xs text-muted">
-                                        {category.children.map((child) => child.name).join(', ')}
-                                      </span>
-                                    )}
-                                  </span>
-                                </Link>
-                              </Menu.Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </Menu.Content>
-        </Menu.Item>
+          </button>
+          <div
+            id="shop-panel"
+            hidden={!open}
+            className="absolute inset-x-0 top-full animate-pop-in pt-1"
+            onClick={(event) => (event.target as HTMLElement).closest('a') && setOpen(false)}
+          >
+            {open && <MegaPanel />}
+          </div>
+        </li>
         {MAIN_LINKS.map(({ href, label }) => (
-          <Menu.Item key={href}>
-            <Menu.Link asChild active={isActive(href)}>
-              <Link href={href} className={cn(item, isActive(href) && 'after:scale-x-100')}>
-                {label}
-              </Link>
-            </Menu.Link>
-          </Menu.Item>
+          <li key={href}>
+            <Link
+              href={href}
+              aria-current={isActive(href) ? 'page' : undefined}
+              className={cn(item, isActive(href) && 'after:scale-x-100')}
+            >
+              {label}
+            </Link>
+          </li>
         ))}
-      </Menu.List>
-    </Menu.Root>
+      </ul>
+    </nav>
   );
 }

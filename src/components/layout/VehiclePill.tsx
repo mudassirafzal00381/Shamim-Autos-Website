@@ -24,7 +24,7 @@ export function VehiclePill() {
         aria-haspopup="dialog"
         aria-label={vehicle ? `Your car: ${vehicleLabel(vehicle)}. Change or clear` : 'Add your car'}
         className={cn(
-          'flex h-11 items-center gap-2 rounded-pill border px-3 font-medium transition-[border-color,box-shadow] duration-base type-small hover:border-neon hover:shadow-glow-sm',
+          'relative flex h-11 items-center gap-2 rounded-pill border px-3 font-medium transition-[border-color,box-shadow] duration-base type-small hover:border-neon hover:shadow-glow-sm max-sm:w-11 max-sm:justify-center max-sm:px-0',
           vehicle ? 'border-neon/60' : 'border-control',
         )}
       >
@@ -33,7 +33,14 @@ export function VehiclePill() {
         <span className="max-w-32 truncate max-sm:hidden">
           {vehicle ? vehicleLabel(vehicle, false) : 'Add your car'}
         </span>
-        {vehicle && <Check className="size-4 shrink-0 text-neon" strokeWidth={3} aria-hidden />}
+        {/* On a phone the tick sits on the corner: beside the car it would push the other icons when it appears. */}
+        {vehicle && (
+          <Check
+            className="size-4 shrink-0 text-neon max-sm:absolute max-sm:-top-1 max-sm:-right-1 max-sm:rounded-pill max-sm:bg-neon max-sm:p-0.5 max-sm:text-void"
+            strokeWidth={3}
+            aria-hidden
+          />
+        )}
       </button>
       {open && <VehicleDialog onClose={() => setOpen(false)} />}
     </>

@@ -1,10 +1,16 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { AUTH_LINK, AuthCard } from '@/components/account/AuthCard';
 import { ForgotPasswordForm } from '@/components/account/AuthForms';
 import { whatsappLink } from '@/config/site';
 
-export const metadata: Metadata = { title: 'Forgot your password', robots: { index: false } };
+export const metadata: Metadata = pageMetadata({
+  title: 'Forgot your password',
+  description: 'Get a link to set a new password.',
+  path: '/forgot-password',
+  index: false,
+});
 
 export default function ForgotPasswordPage() {
   return (

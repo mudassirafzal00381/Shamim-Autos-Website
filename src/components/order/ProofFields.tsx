@@ -1,9 +1,10 @@
 'use client';
 
 import { FileCheck2, Upload } from 'lucide-react';
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Field, Input } from '@/components/ui/field';
-import { PROOF_TYPES } from '@/lib/upload-proof';
+import { PICTURE_TYPES } from '@/config/uploads';
+import { proofFileProblem } from '@/lib/upload-proof';
 import { cn } from '@/lib/utils';
 
 type ProofFieldsProps = {
@@ -17,19 +18,33 @@ type ProofFieldsProps = {
 /** Screenshot picker and transaction ID, used at checkout and on the order page. */
 export function ProofFields({ file, onFile, reference, onReference, fileError }: ProofFieldsProps) {
   const id = useId();
+  const [problem, setProblem] = useState<string>();
+  const latest = useRef<File | null>(null);
+  const error = problem ?? fileError;
+
+  const choose = async (chosen: File | null) => {
+    latest.current = chosen;
+    setProblem(undefined);
+    onFile(chosen);
+    const found = chosen && (await proofFileProblem(chosen));
+    if (!found || latest.current !== chosen) return;
+    setProblem(found);
+    onFile(null);
+  };
+
   return (
     <div className="grid items-start gap-4 sm:grid-cols-2">
       <Field
         label="Payment screenshot or receipt"
         htmlFor={`${id}-file`}
-        hint="JPG, PNG or PDF, up to 4 MB"
-        error={fileError}
+        hint="JPG, PNG or WebP picture, up to 4 MB"
+        error={error}
       >
         {/* The real input covers the box, so tapping, keyboard and drag and drop all work. */}
         <span
           className={cn(
             'relative flex h-12 items-center gap-3 rounded-control border border-dashed border-control bg-surface px-4 transition-colors type-body focus-within:border-accent-ink focus-within:shadow-glow-sm hover:border-fg',
-            fileError && 'border-danger-ink',
+            error && 'border-danger-ink',
           )}
         >
           {file ? (
@@ -41,9 +56,13 @@ export function ProofFields({ file, onFile, reference, onReference, fileError }:
           <input
             id={`${id}-file`}
             type="file"
-            accept={PROOF_TYPES}
+            accept={PICTURE_TYPES}
             aria-describedby={`${id}-file-note`}
-            onChange={(event) => onFile(event.target.files?.[0] ?? null)}
+            onChange={(event) => {
+              void choose(event.target.files?.[0] ?? null);
+              // Lets the same file be chosen again after a mistake.
+              event.target.value = '';
+            }}
             className="absolute inset-0 cursor-pointer opacity-0"
           />
         </span>

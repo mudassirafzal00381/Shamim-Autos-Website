@@ -1,6 +1,6 @@
 import { Download, History } from 'lucide-react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { ListSearch } from '@/components/admin/ListSearch';
 import { StockEditor } from '@/components/admin/StockEditor';

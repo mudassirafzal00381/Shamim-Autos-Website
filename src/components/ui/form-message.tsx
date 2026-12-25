@@ -1,5 +1,6 @@
-import { CircleAlert, CircleCheck } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { CheckDraw } from '@/components/motion/CheckDraw';
 import { cn } from '@/lib/utils';
 
 /** The result of a form, shown above or below its button. */
@@ -10,16 +11,19 @@ export const FormMessage = ({
   tone?: 'error' | 'success';
   children: ReactNode;
 }) => {
-  const Icon = tone === 'error' ? CircleAlert : CircleCheck;
   return (
     <p
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start gap-2 rounded-control border p-3 type-body',
+        'flex animate-pop-in items-start gap-2 rounded-control border p-3 type-body',
         tone === 'error' ? 'border-danger-ink/50 text-danger-ink' : 'border-accent-ink/50',
       )}
     >
-      <Icon className={cn('mt-1 size-4 shrink-0', tone === 'success' && 'text-accent-ink')} aria-hidden />
+      {tone === 'error' ? (
+        <CircleAlert className="mt-1 size-4 shrink-0" aria-hidden />
+      ) : (
+        <CheckDraw className="mt-1 shrink-0 text-accent-ink" />
+      )}
       <span>{children}</span>
     </p>
   );

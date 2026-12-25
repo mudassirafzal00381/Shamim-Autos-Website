@@ -1,4 +1,4 @@
-import { formatPaisa, type Paisa } from './money';
+import { formatPaisa, MAX_AMOUNT, type Paisa } from './money';
 
 // Every price rule in one place, without a database, so the same tested code prices the cart,
 // the checkout and the saved order.
@@ -142,7 +142,7 @@ export function quoteShipping(
 /** Null when cash is fine; otherwise the reason to show. `total` includes the COD fee. */
 export const codProblem = (total: Paisa, maxCod: Paisa | null): string | null =>
   maxCod !== null && total > maxCod
-    ? `Cash on Delivery is available up to ${formatPaisa(maxCod)}. Please choose another way to pay.`
+    ? `Cash on Delivery is available up to ${formatPaisa(maxCod)}. Choose another way to pay.`
     : null;
 
 export const orderTotal = (parts: {
@@ -186,7 +186,7 @@ export type PriceChange = { kind: 'percent' | 'fixed'; direction: 'up' | 'down';
 
 /**
  * A bulk price change. Percentages round to whole rupees, so prices stay tidy; a fixed amount is in paisa.
- * Never goes below Rs 1.
+ * Never goes below Rs 1 or above the highest amount.
  */
 export function adjustPrice(price: Paisa, change: PriceChange): Paisa {
   const sign = change.direction === 'up' ? 1 : -1;
@@ -194,5 +194,5 @@ export function adjustPrice(price: Paisa, change: PriceChange): Paisa {
     change.kind === 'percent'
       ? Math.round((price * (100 + sign * change.amount)) / 100 / 100) * 100
       : price + sign * change.amount;
-  return Math.max(100, next);
+  return Math.min(MAX_AMOUNT, Math.max(100, next));
 }

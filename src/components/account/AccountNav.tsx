@@ -4,6 +4,7 @@ import { CalendarDays, Car, Heart, House, LayoutGrid, LogOut, Package, UserRound
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOutAction } from '@/actions/auth';
+import { Breadcrumbs, trail } from '@/components/ui/breadcrumbs';
 import { cn } from '@/lib/utils';
 import { forgetLists } from './AccountSync';
 
@@ -16,6 +17,23 @@ const LINKS = [
   { href: '/account/bookings', label: 'Bookings', Icon: CalendarDays },
   { href: '/account/profile', label: 'Profile', Icon: UserRound },
 ];
+
+/** The path to an account page, worked out from its address. */
+export function AccountCrumbs() {
+  const pathname = usePathname();
+  const section = LINKS.find(({ href }) => href !== '/account' && pathname.startsWith(href));
+  if (!section) return <Breadcrumbs items={trail('Your account')} />;
+  const inner = pathname.slice(section.href.length + 1);
+  return (
+    <Breadcrumbs
+      items={
+        inner
+          ? trail(inner, ['Your account', '/account'], [section.label, section.href])
+          : trail(section.label, ['Your account', '/account'])
+      }
+    />
+  );
+}
 
 const ITEM =
   'flex min-h-11 items-center gap-3 rounded-pill border px-4 font-medium whitespace-nowrap transition-colors type-small lg:w-full lg:rounded-control';

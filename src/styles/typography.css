@@ -2,6 +2,28 @@
  * Type scale. Named `type-*` rather than `text-*` so tailwind-merge never
  * mistakes a size for a text colour.
  */
+/* Shown until Saira arrives. Arial Bold, widened to Saira's measured width, so headlines break in the same place. */
+@font-face {
+  font-family: SairaStandIn;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 600 900;
+  font-style: normal;
+  size-adjust: 104%;
+  ascent-override: 109.1%;
+  descent-override: 42.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: SairaStandIn;
+  src: local('Arial Bold Italic'), local('Arial-BoldItalicMT');
+  font-weight: 600 900;
+  font-style: italic;
+  size-adjust: 109%;
+  ascent-override: 104.1%;
+  descent-override: 40.3%;
+  line-gap-override: 0%;
+}
+
 @utility type-display-xl {
   font: italic 900 clamp(2.25rem, 1rem + 6.2vw, 7rem) / 0.95 var(--font-display);
   font-stretch: 112%;

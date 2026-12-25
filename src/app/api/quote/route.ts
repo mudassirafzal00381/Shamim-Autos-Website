@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { quoteRequestSchema } from '@/lib/quote';
+import { quoteRequestSchema } from '@/schemas/quote';
 import { buildQuote } from '@/server/quote';
 import { allowRequest } from '@/server/rate-limit';
 

@@ -96,7 +96,7 @@ test('checkout shows every mistake at once', async ({ page }) => {
     'Choose your city.',
     /Enter your full address/,
     'Choose how you want to pay.',
-    /Please accept the terms/,
+    /Accept the terms/,
   ])
     await expect(main(page).getByText(message)).toBeVisible();
   await expect(page.getByLabel('Full name')).toBeFocused();
@@ -156,7 +156,7 @@ test.describe('payments by transfer', () => {
     await fillCheckout(page, newMobile(), 'Bank transfer');
     await expect(page.getByRole('button', { name: 'Copy IBAN' })).toBeVisible();
     await placeOrder(page);
-    await expect(main(page)).toContainText('One step is left');
+    await expect(main(page)).toContainText('One step left');
     await page.getByRole('button', { name: 'Send screenshot' }).click();
     await expect(main(page).getByRole('alert')).toContainText('Choose a screenshot');
     await page.getByLabel('Payment screenshot or receipt').setInputFiles({
@@ -164,8 +164,20 @@ test.describe('payments by transfer', () => {
       mimeType: 'image/png',
       buffer: Buffer.from('not a picture'),
     });
-    await page.getByRole('button', { name: 'Send screenshot' }).click();
-    await expect(main(page).getByRole('alert')).toContainText('Use a JPG, PNG or WebP');
+    // Refused as soon as it is chosen.
+    await expect(main(page).getByRole('alert')).toContainText('could not be opened');
+    // The server does not rely on that.
+    const answer = await page.request.post('/api/orders/proof', {
+      multipart: {
+        number: /SA-[\d-]+/.exec(page.url())![0],
+        key: new URL(page.url()).searchParams.get('key')!,
+        file: { name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') },
+      },
+    });
+    expect([answer.status(), await answer.text()]).toEqual([
+      400,
+      expect.stringContaining('Use a JPG, PNG or WebP'),
+    ]);
     await page.getByLabel('Payment screenshot or receipt').setInputFiles(screenshot);
     await page.getByRole('button', { name: 'Send screenshot' }).click();
     await expect(main(page)).toContainText('We have your order.');
@@ -232,7 +244,7 @@ test.describe('account', () => {
     await page.getByLabel('Mobile number or email').fill(email);
     await page.getByLabel('Password').fill(login);
     await main(page).getByRole('button', { name: 'Sign in' }).click();
-    await expect(page).toHaveURL(/\/cart$/, { timeout: 30_000 });
+    await page.waitForURL((url) => url.pathname === '/cart', { timeout: 30_000 });
     await expect(main(page)).toContainText('Rear Brake Shoe Set');
 
     await open(page, '/checkout');

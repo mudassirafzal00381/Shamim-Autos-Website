@@ -121,15 +121,15 @@ export function SlotPicker({
         <div className="grid gap-4" aria-busy="true" aria-label="Loading free times">
           <div className="flex gap-2 overflow-hidden">
             {Array.from({ length: 7 }, (_, index) => (
-              <span key={index} className="h-18 w-16 shrink-0 animate-pulse rounded-card bg-raised" />
+              <span key={index} className="skeleton h-18 w-16 shrink-0 rounded-card texture-carbon" />
             ))}
           </div>
-          <span className="h-11 w-2/3 animate-pulse rounded-pill bg-raised" />
+          <span className="skeleton h-11 w-2/3 rounded-pill texture-carbon" />
         </div>
       ) : noneAtAll ? (
         <p className="flex items-start gap-3 rounded-control border border-line p-4 text-muted type-body">
           <CalendarX2 className="mt-0.5 size-5 shrink-0" aria-hidden />
-          There are no free times in the coming weeks. Please call or message us and we will fit you in.
+          No free times in the coming weeks. Call or message us.
         </p>
       ) : (
         <>
@@ -178,7 +178,7 @@ export function SlotPicker({
             <div
               role="radiogroup"
               aria-label={`Time on ${formatShortDay(noon(chosen.day))}`}
-              className="flex flex-wrap gap-2"
+              className="grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]"
             >
               {chosen.slots.map((slot) => {
                 const selected = slot.startsAt === value;
@@ -192,16 +192,16 @@ export function SlotPicker({
                     disabled={mine}
                     onClick={() => onChange(slot.startsAt)}
                     className={cn(
-                      'inline-flex h-11 min-w-24 items-center justify-center gap-2 rounded-pill border px-4 tabular-nums transition-[border-color,background-color,box-shadow] duration-fast type-body',
+                      'flex h-12 flex-col items-center justify-center rounded-pill border px-1 leading-tight tabular-nums transition-[border-color,background-color,box-shadow] duration-fast type-body',
                       selected
                         ? 'border-neon bg-neon font-semibold text-void shadow-glow-sm'
                         : 'border-control hover:border-fg disabled:cursor-not-allowed disabled:border-dashed disabled:hover:border-control',
                     )}
                   >
                     {formatClock(new Date(slot.startsAt))}
-                    {mine && <span className="type-mono-label text-muted">Your time</span>}
+                    {mine && <span className="leading-none type-mono-label text-muted">Your time</span>}
                     {slot.left === 1 && slot.capacity > 1 && !selected && !mine && (
-                      <span className="type-mono-label text-warn-ink">Last place</span>
+                      <span className="leading-none type-mono-label text-warn-ink">1 left</span>
                     )}
                   </button>
                 );

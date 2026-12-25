@@ -42,10 +42,11 @@ export default function CartDrawerPanel({
           </div>
         ) : (
           <>
-            {quote && <FreeDeliveryBar quote={quote} />}
             {failed && !quote && <CartFailed onRetry={retry} />}
-            <div className="grow">
+            <div className="grid grow content-start gap-4">
               <CartLines quote={quote} onNavigate={close} />
+              {/* Below the items: it only arrives with the prices, and above them it would push them down. */}
+              {quote && <FreeDeliveryBar quote={quote} />}
             </div>
             {quote && (
               <div className="sticky -bottom-6 -mx-6 -mb-6 grid gap-4 border-t border-line bg-raised p-6">

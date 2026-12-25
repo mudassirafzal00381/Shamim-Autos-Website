@@ -2,9 +2,17 @@ import { z } from 'zod';
 import { resolveVehicle } from '@/lib/vehicle';
 import { addressFields, mobileField, nameField, optionalEmail, withAddressRules } from './checkout';
 
+/** The ones people try first, and one character or a simple run repeated. */
+const COMMON =
+  /^(password|passw0rd|pakistan|iloveyou|qwerty|qwertyui|asdfghjk|abcd|abcdefgh|welcome|admin|admin123|bismillah|allah786|lahore|karachi|cricket|toyota|honda|suzuki|corolla|shamim|shamimautos)[\d!@#.]*$/i;
+const RUN = '01234567890123456789 98765432109876543210';
+export const isCommonPassword = (value: string) =>
+  COMMON.test(value) || /^(.{1,3})\1+$/.test(value) || RUN.includes(value);
+
 export const passwordField = z
   .string()
   .min(8, 'Use at least 8 characters.')
+  .refine((value) => !isCommonPassword(value), 'That password is too easy to guess. Try another one.')
   // bcrypt ignores everything after 72 bytes.
   .refine((value) => new TextEncoder().encode(value).length <= 72, 'That password is too long.');
 

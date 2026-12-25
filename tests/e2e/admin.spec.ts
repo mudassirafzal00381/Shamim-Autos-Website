@@ -9,7 +9,7 @@ import { expect, type Page, test } from '@playwright/test';
 const email = process.env.ADMIN_EMAIL;
 const password = process.env.ADMIN_PASSWORD;
 const random = (count: number) => Math.floor(Math.random() * count);
-const picture = path.join(process.cwd(), 'public/placeholders/brake-system-1.webp');
+const picture = path.join(process.cwd(), 'public/placeholders/products/brake-disc-1.webp');
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 test.describe.configure({ timeout: 120_000 });

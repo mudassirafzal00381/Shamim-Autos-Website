@@ -29,6 +29,8 @@ export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [
       { label: 'Turning work', href: '/services/turning' },
       { label: 'Decoration & installation', href: '/services/decoration' },
       { label: 'All services', href: '/services' },
+      { label: 'Lookbook', href: '/lookbook' },
+      { label: 'Gallery', href: '/gallery' },
     ],
   },
   {
@@ -36,7 +38,7 @@ export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [
     links: [
       { label: 'Track your order', href: '/track' },
       { label: 'Questions & answers', href: '/faq' },
-      { label: 'Blog', href: '/blog' },
+      { label: 'Car care tips', href: '/blog' },
       { label: 'Your account', href: '/account' },
       { label: 'Contact us', href: '/contact' },
     ],
@@ -44,7 +46,7 @@ export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [
   {
     title: 'Policies',
     links: [
-      { label: 'Delivery', href: '/policies/delivery' },
+      { label: 'Shipping', href: '/policies/delivery' },
       { label: 'Returns', href: '/policies/returns' },
       { label: 'Warranty', href: '/policies/warranty' },
       { label: 'Privacy', href: '/policies/privacy' },
@@ -52,29 +54,3 @@ export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [
     ],
   },
 ];
-
-/** Linked in the menus and already built. */
-const BUILT = [
-  '/track',
-  '/account',
-  '/services',
-  '/services/oil-change',
-  '/services/turning',
-  '/services/decoration',
-  '/lookbook',
-  '/about',
-  '/faq',
-  '/blog',
-  '/policies/delivery',
-  '/policies/returns',
-  '/policies/warranty',
-  '/policies/privacy',
-  '/policies/terms',
-];
-
-/** Pages that are linked now and built in a later phase. Everything else is a real 404. */
-export const PLANNED_PAGES = new Map<string, string>(
-  [...MAIN_LINKS, ...FOOTER_COLUMNS.slice(2).flatMap(({ links }) => links)]
-    .filter(({ href }) => !BUILT.includes(href))
-    .map(({ href, label }) => [href, label]),
-);

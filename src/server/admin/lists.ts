@@ -10,10 +10,22 @@ import { db } from '../db';
 
 export const PAGE_SIZE = 25;
 
-type Params = Record<string, string | string[] | undefined>;
+export type Params = Record<string, string | string[] | undefined>;
 const one = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value)?.trim() || undefined;
 export const pageOf = (params: Params) => Math.max(1, Number(one(params.page)) || 1);
+
+/** One page of a list: the rows, and what the page links need. */
+export async function paged<T>(
+  params: Params,
+  read: (range: { skip: number; take: number }) => Promise<T[]>,
+  count: () => Promise<number>,
+  size = PAGE_SIZE,
+) {
+  const page = pageOf(params);
+  const [rows, total] = await Promise.all([read({ skip: (page - 1) * size, take: size }), count()]);
+  return { rows, total, page, pages: Math.max(1, Math.ceil(total / size)) };
+}
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 

@@ -32,6 +32,7 @@ import {
   saveZone,
 } from '@/server/admin/money';
 import { withAdmin } from '@/server/admin/session';
+import { refreshShop } from '@/server/refresh';
 
 const id = z.string().min(1).max(40);
 const optionalId = id.nullable();
@@ -39,7 +40,7 @@ const optionalId = id.nullable();
 /** Prices on the shop change with these, so the cart and checkout read them fresh. */
 const refresh = () => {
   revalidatePath('/admin', 'layout');
-  revalidatePath('/', 'layout');
+  refreshShop();
 };
 
 export async function couponAction(

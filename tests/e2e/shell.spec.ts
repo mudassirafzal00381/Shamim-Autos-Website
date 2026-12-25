@@ -50,12 +50,26 @@ test('every internal link leads to a real page', async ({ page, request }) => {
     .locator('a[href^="/"]')
     .evaluateAll((nodes) => [...new Set(nodes.map((node) => node.getAttribute('href')!))]);
   expect(links.length).toBeGreaterThan(30);
-  for (const link of links) expect((await request.get(link)).status(), link).toBe(200);
+  // Products that another test is just taking away again.
+  for (const link of links.filter((href) => !href.startsWith('/product/edge-')))
+    expect((await request.get(link)).status(), link).toBe(200);
 });
 
 test('unknown addresses return a real 404', async ({ request }) => {
   expect((await request.get('/no-such-page')).status()).toBe(404);
   expect((await request.get('/shop/spare-parts/not-a-category')).status()).toBe(404);
+  // Signs the database cannot compare.
+  for (const place of [
+    'product',
+    'blog',
+    'blog/category',
+    'lookbook',
+    'policies',
+    'services',
+    'shop',
+    'og/product',
+  ])
+    expect((await request.get(`/${place}/%00`)).status(), place).toBe(404);
 });
 
 test('a menu leads to a category', async ({ page }) => {
@@ -98,10 +112,10 @@ test('mobile menu entries share one size', async ({ page }) => {
   expect(await size('button', 'Spare Parts')).toBe(await size('link', 'Services'));
 });
 
-test('neon headings turn dark green in the light theme', async ({ page }) => {
+test('green text turns dark green in the light theme', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('sa-theme', 'light'));
   await page.goto('/');
-  await expect(page.getByText('Style that shows.')).toHaveCSS('color', 'rgb(47, 125, 10)');
+  await expect(page.getByRole('link', { name: 'See the whole shop' })).toHaveCSS('color', 'rgb(44, 119, 10)');
 });
 
 test('the chosen car is remembered', async ({ page }) => {
@@ -140,4 +154,26 @@ test('the newsletter form explains a bad email', async ({ page }) => {
   await page.getByLabel('Email address').fill('ali@');
   await page.getByRole('button', { name: 'Sign up' }).click();
   await expect(page.getByText('Enter a full email')).toBeVisible();
+});
+
+test('the bottom bar opens the search with the box ready to type in', async ({ page }) => {
+  await page.goto('/faq');
+  if (isDesktop(page)) return;
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('navigation', { name: 'Quick links' }).getByRole('link', { name: 'Search' }).click();
+  await expect(page.getByRole('combobox', { name: 'Search the shop' })).toBeFocused();
+  await expect(page).toHaveURL(/\/faq/);
+});
+
+test('the WhatsApp button never covers the first screen of a phone', async ({ page }) => {
+  await page.goto('/shop');
+  const button = page.getByRole('link', { name: 'Chat with us on WhatsApp' });
+  if (isDesktop(page)) return expect(button).toBeVisible();
+  await expect(button).toBeHidden();
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => window.scrollTo({ top: 2000, behavior: 'instant' }));
+  await page.waitForTimeout(200);
+  await expect(button).toBeHidden();
+  await page.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
+  await expect(button).toBeVisible();
 });

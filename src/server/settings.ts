@@ -2,6 +2,8 @@ import 'server-only';
 import { cache } from 'react';
 import { z } from 'zod';
 import { rupees } from '@/lib/money';
+import { NO_HOURS } from '@/lib/opening-hours';
+import { weekHoursSchema } from '@/schemas/opening-hours';
 import { WHATSAPP_EVENTS, WHATSAPP_SERVICE } from '@/lib/order-messages';
 import { db } from './db';
 
@@ -23,8 +25,16 @@ const SCHEMAS = {
   /** What the site says about the shop. Empty fields fall back to src/config/site.ts or are hidden. */
   store: z.object({
     address: optionalText(200),
+    /** Parts of the address, for search engines only. */
+    city: optionalText(60),
+    province: optionalText(60),
+    postalCode: optionalText(10),
     mapUrl: optionalText(500),
-    /** One line per day or group of days, as shown in the footer. */
+    /** Finds the shop on the map, when the address alone is not exact: a place name or coordinates. */
+    mapPlace: optionalText(200),
+    /** Sunday first. Drives the "Open now" badge. All empty until the owner fills it in. */
+    weekHours: weekHoursSchema.default(NO_HOURS),
+    /** Extra lines under the hours, such as a prayer break. */
     openingHours: optionalText(300),
     /** More numbers to call, one per line. The main number and WhatsApp are in src/config/site.ts. */
     phones: optionalText(200),
@@ -33,8 +43,15 @@ const SCHEMAS = {
     instagram: optionalText(300),
     tiktok: optionalText(300),
     youtube: optionalText(300),
+    /** The year the shop opened, shown in the home page hero. */
+    establishedYear: optionalText(4),
+    googleRating: optionalText(3),
+    googleReviews: optionalText(7),
+    googleUrl: optionalText(500),
     seoTitle: optionalText(70),
     seoDescription: optionalText(170),
+    /** The code Google Search Console gives to prove the site is yours. */
+    googleVerification: optionalText(100),
     ga4Id: optionalText(20),
     metaPixelId: optionalText(20),
     maintenance: z.boolean().default(false),
@@ -46,6 +63,8 @@ const SCHEMAS = {
     payment: z.boolean().default(true),
     booking: z.boolean().default(true),
     quote: z.boolean().default(true),
+    message: z.boolean().default(true),
+    review: z.boolean().default(true),
     lowStock: z.boolean().default(true),
   }),
   payments: z.object({

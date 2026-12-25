@@ -98,16 +98,18 @@ test('the Oil Finder recommends oil, fills the cart and books an oil change', as
   const form = page.getByRole('form', { name: 'Book an oil change' });
   await expect(form.getByLabel('Your car')).toHaveValue('Toyota Corolla 2019');
   await expect(form.getByRole('radio', { name: /Standard/ })).toBeChecked();
+  await expect(form.getByText('Oil filter, included in Standard')).toBeVisible();
+  await expect(form.getByRole('checkbox', { name: /Oil filter/ })).toHaveCount(0);
   await form.getByLabel('Your name').fill('Oil Tester');
   await form.getByLabel('Mobile number').fill(newMobile());
-  await form.getByRole('checkbox', { name: /Oil filter/ }).click();
+  await form.getByRole('checkbox', { name: /Air filter/ }).click();
   await pickSlot(form);
   await form.getByRole('button', { name: 'Book oil change' }).click();
 
   await page.waitForURL(/\/bookings\/BK-\d{4}-\d{6}\?key=.+&new=1$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("You're booked, Oil");
   await expect(page.getByText('Standard package')).toBeVisible();
-  await expect(page.getByText('+ Oil filter')).toBeVisible();
+  await expect(page.getByText('+ Air filter')).toBeVisible();
 
   const calendar = await page.getByRole('link', { name: 'Add to calendar' }).getAttribute('href');
   const file = await request.get(calendar!);

@@ -1,5 +1,6 @@
 'use client';
 
+import { showErrors } from '@/lib/motion';
 import { type SubmitEvent, useState, useTransition } from 'react';
 import { trackOrderAction } from '@/actions/orders';
 import { Button, WhatsAppButton } from '@/components/ui/button';
@@ -27,7 +28,7 @@ export function TrackForm({ initialNumber }: { initialNumber: string }) {
     const checked = trackSchema.safeParse(values);
     setMessage(undefined);
     setFields(checked.success ? {} : fieldErrors(checked.error));
-    if (!checked.success) return;
+    if (!checked.success) return showErrors();
     startTransition(async () => {
       try {
         const result = await trackOrderAction(values);
@@ -133,7 +134,7 @@ export function TrackForm({ initialNumber }: { initialNumber: string }) {
             rel="noopener noreferrer"
             className="text-accent-ink underline underline-offset-4"
           >
-            Ask us on WhatsApp
+            Ask on WhatsApp
           </a>
         </p>
       )}

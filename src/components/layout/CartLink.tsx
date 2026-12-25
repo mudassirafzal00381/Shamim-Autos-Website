@@ -11,12 +11,11 @@ export function CartCount() {
   const count = useCart(cartCount);
   if (!useHydrated() || count === 0) return null;
   return (
-    // The key restarts the small pop each time the number changes.
-    <span
-      key={count}
-      className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 animate-pop-in place-items-center rounded-pill bg-neon px-1 font-mono text-[0.6875rem] font-bold text-void"
-    >
-      {count > 99 ? '99+' : count}
+    <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-pill bg-neon px-1 font-mono text-xs font-bold text-void">
+      {/* The key turns the number over each time it changes. */}
+      <span key={count} className="animate-flip-in">
+        {count > 99 ? '99+' : count}
+      </span>
       <span className="sr-only"> in cart</span>
     </span>
   );
@@ -29,7 +28,10 @@ export function CartLink({ className }: { className: string }) {
   return (
     <Link
       href="/cart"
+      prefetch={false}
       data-cart-icon
+      // Opens the drawer here, except on the cart and checkout pages.
+      data-stays={hasOwnCart ? undefined : ''}
       onClick={(event) => {
         if (hasOwnCart || event.ctrlKey || event.metaKey || event.shiftKey) return;
         event.preventDefault();

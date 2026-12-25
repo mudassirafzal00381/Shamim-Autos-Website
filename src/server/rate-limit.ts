@@ -14,8 +14,11 @@ type Limit = {
 /** Every limit in one place. Add an action here before using it. */
 const LIMITS = {
   newsletter: { limit: 5, windowSeconds: 3600 },
+  review: { limit: 40, subjectLimit: 20, windowSeconds: 3600 },
   'review-vote': { limit: 30, windowSeconds: 3600 },
   search: { limit: 90, windowSeconds: 60 },
+  'share-card': { limit: 60, windowSeconds: 60 },
+  cards: { limit: 240, windowSeconds: 60 },
   quote: { limit: 120, windowSeconds: 60 },
   checkout: { limit: 40, subjectLimit: 8, windowSeconds: 3600 },
   proof: { limit: 40, subjectLimit: 8, windowSeconds: 3600 },
@@ -29,6 +32,7 @@ const LIMITS = {
   booking: { limit: 30, subjectLimit: 6, windowSeconds: 3600 },
   'booking-change': { limit: 60, subjectLimit: 10, windowSeconds: 3600 },
   'quote-request': { limit: 20, subjectLimit: 5, windowSeconds: 3600 },
+  contact: { limit: 20, subjectLimit: 5, windowSeconds: 3600 },
   'admin-login': { limit: 30, subjectLimit: 6, windowSeconds: 900 },
   'admin-code': { limit: 30, subjectLimit: 6, windowSeconds: 900 },
   'admin-password': { limit: 30, subjectLimit: 6, windowSeconds: 900 },

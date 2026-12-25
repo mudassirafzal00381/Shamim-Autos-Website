@@ -1,5 +1,5 @@
 import { ChevronRight, Package } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { ListEmpty } from '@/components/lists/ListStates';
 import { formatPaisa } from '@/lib/money';

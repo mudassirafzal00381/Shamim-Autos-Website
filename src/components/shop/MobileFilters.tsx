@@ -9,10 +9,14 @@ import type { FilterPanel } from './FilterPanel';
 const loadSheet = () => import('./FilterSheet');
 const FilterSheet = dynamic(loadSheet, { ssr: false });
 
-type Props = React.ComponentProps<typeof FilterPanel> & { activeCount: number };
+type Props = React.ComponentProps<typeof FilterPanel> & {
+  activeCount: number;
+  /** Shown at every width, for a phone that got no sidebar. */
+  always?: boolean;
+};
 
 /** The same filters in a bottom sheet, for phones and tablets. Results update behind it. */
-export function MobileFilters({ activeCount, ...props }: Props) {
+export function MobileFilters({ activeCount, always = false, ...props }: Props) {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
   return (
@@ -20,7 +24,7 @@ export function MobileFilters({ activeCount, ...props }: Props) {
       <Button
         variant="secondary"
         size="sm"
-        className="h-11 lg:hidden"
+        className={always ? 'h-11' : 'h-11 lg:hidden'}
         aria-haspopup="dialog"
         aria-expanded={open}
         // Start loading the sheet on touch, so it is usually ready by the time the tap ends.

@@ -1,8 +1,11 @@
 'use server';
 
 import { randomUUID } from 'node:crypto';
+import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
+import { after } from 'next/server';
 import { z } from 'zod';
+import { onceMore } from '@/server/unique';
 import { db } from '@/server/db';
 import { allowRequest } from '@/server/rate-limit';
 
@@ -16,10 +19,10 @@ export async function voteHelpful(reviewId: unknown): Promise<Result> {
   if (!parsed.success) return { ok: false, message: 'That review was not found.' };
   try {
     if (!(await allowRequest('review-vote')))
-      return { ok: false, message: 'Too many votes. Please try again later.' };
+      return { ok: false, message: 'Too many votes. Try again later.' };
     const review = await db().review.findFirst({
       where: { id: parsed.data, status: 'APPROVED' },
-      select: { id: true },
+      select: { id: true, product: { select: { slug: true } } },
     });
     if (!review) return { ok: false, message: 'That review was not found.' };
 
@@ -35,15 +38,18 @@ export async function voteHelpful(reviewId: unknown): Promise<Result> {
         path: '/',
       });
     }
-    await db().reviewVote.upsert({
-      where: { reviewId_visitorId: { reviewId: review.id, visitorId } },
-      create: { reviewId: review.id, visitorId },
-      update: {},
-    });
+    await onceMore(() =>
+      db().reviewVote.upsert({
+        where: { reviewId_visitorId: { reviewId: review.id, visitorId } },
+        create: { reviewId: review.id, visitorId },
+        update: {},
+      }),
+    );
+    after(() => revalidatePath(`/product/${review.product.slug}`));
     const helpful = await db().reviewVote.count({ where: { reviewId: review.id } });
     return { ok: true, helpful };
   } catch (error) {
     console.error('Review vote failed', error);
-    return { ok: false, message: "We couldn't save your vote. Please try again." };
+    return { ok: false, message: "We couldn't save your vote. Try again." };
   }
 }

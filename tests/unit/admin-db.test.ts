@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { rupees } from '@/lib/money';
 import { saveTree } from '@/server/admin/categories';
 import { removeDemoData } from '@/server/admin/demo';
+import { duplicateProduct } from '@/server/admin/products';
 import { changeStock, StockChanged } from '@/server/admin/inventory';
 import { db } from '@/server/db';
 
@@ -52,6 +53,19 @@ describe.skipIf(!process.env.DATABASE_URL)('admin changes in the database', () =
       },
       include: { variants: true },
     });
+
+  it('copies the same product again and again', async () => {
+    const { id, variants } = await product(3);
+    const codes: string[] = [];
+    for (let time = 0; time < 4; time++) {
+      const copy = await duplicateProduct(id, userId);
+      const saved = await db().productVariant.findFirstOrThrow({ where: { productId: copy! } });
+      expect(saved.stock).toBe(0);
+      codes.push(saved.sku);
+    }
+    expect(new Set(codes).size).toBe(4);
+    expect(codes).not.toContain(variants[0]!.sku);
+  });
 
   it('changes stock with a movement, and refuses when stock moved meanwhile', async () => {
     const { variants } = await product(3);

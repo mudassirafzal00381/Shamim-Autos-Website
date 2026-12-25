@@ -16,7 +16,7 @@ import { checkKey } from '@/server/signed-keys';
 async function forAccount(run: (account: SignedIn) => Promise<ActionResult>): Promise<ActionResult> {
   try {
     const account = await getAccount();
-    if (!account) return { ok: false, message: 'You were signed out. Please sign in again.' };
+    if (!account) return { ok: false, message: 'You were signed out. Sign in again.' };
     if (!(await allowRequest('account', account.userId))) return TOO_MANY;
     const result = await run(account);
     if (result.ok) revalidatePath('/account', 'layout');
@@ -27,7 +27,7 @@ async function forAccount(run: (account: SignedIn) => Promise<ActionResult>): Pr
   }
 }
 
-const NOT_FOUND = { ok: false, message: 'That was already removed. Please reload the page.' } as const;
+const NOT_FOUND = { ok: false, message: 'That was already removed. Reload the page.' } as const;
 
 /* Addresses */
 

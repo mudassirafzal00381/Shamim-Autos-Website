@@ -1,3 +1,4 @@
+import { RollingText } from '@/components/motion/RollingText';
 import { Truck } from 'lucide-react';
 import { formatPaisa } from '@/lib/money';
 import { daysText } from '@/lib/order-status';
@@ -13,7 +14,7 @@ const Row = ({ label, value, strong }: { label: string; value: string; strong?: 
   >
     <dt className={strong ? undefined : 'text-muted'}>{label}</dt>
     <dd className="tabular-nums transition-opacity duration-base group-aria-busy/totals:opacity-60">
-      {value}
+      <RollingText>{value}</RollingText>
     </dd>
   </div>
 );
@@ -72,8 +73,11 @@ export function FreeDeliveryBar({ quote }: { quote: Quote }) {
           <strong className="text-accent-ink">You have free delivery</strong>
         ) : (
           <>
-            Add <strong className="tabular-nums">{formatPaisa(shipping.missingForFree)}</strong> more for free
-            delivery
+            Add{' '}
+            <strong className="tabular-nums">
+              <RollingText>{formatPaisa(shipping.missingForFree)}</RollingText>
+            </strong>{' '}
+            more for free delivery
           </>
         )}
       </p>

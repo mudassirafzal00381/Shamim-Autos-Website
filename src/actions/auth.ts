@@ -104,7 +104,7 @@ export async function resetPassword(token: unknown, input: unknown): Promise<Act
   if (!parsed.success) return invalid(parsed.error);
   const expired = {
     ok: false,
-    message: 'This link has expired or was already used. Please ask for a new one.',
+    message: 'This link has expired or was already used. Ask for a new one.',
   } as const;
   if (typeof token !== 'string' || token.length > 100) return expired;
 

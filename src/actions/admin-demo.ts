@@ -1,9 +1,9 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import type { ActionResult } from '@/lib/action-result';
 import { removeDemoData } from '@/server/admin/demo';
 import { withAdmin } from '@/server/admin/session';
+import { refreshShop } from '@/server/refresh';
 
 export async function removeDemoAction(confirm: unknown): Promise<ActionResult<{ removed: number }>> {
   return withAdmin('demo', async (admin) => {
@@ -14,7 +14,7 @@ export async function removeDemoAction(confirm: unknown): Promise<ActionResult<{
         fields: { confirm: 'Type DELETE to confirm.' },
       };
     const counts = await removeDemoData(admin.userId);
-    revalidatePath('/', 'layout');
+    refreshShop();
     return {
       ok: true,
       removed: Object.entries(counts).reduce(

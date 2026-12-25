@@ -1,13 +1,12 @@
+import { Reveal } from '@/components/motion/Reveal';
 import { ArrowRight } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { SpeedLines } from '@/components/brand/SpeedLines';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { formatPaisa } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { HoverVideo } from './HoverVideo';
-import { offeringIcon } from './service-icons';
 
 type CardService = {
   slug: string;
@@ -18,21 +17,13 @@ type CardService = {
   fromPricePaisa: number | null;
 };
 
-/** A tall photo card for the services overview. The photo drifts and the loop plays on hover, on desktops. */
-export function ServiceCard({
-  service,
-  index,
-  priority,
-}: {
-  service: CardService;
-  index: number;
-  priority?: boolean;
-}) {
+/** A wide photo card for the services overview: words left, the work right. The photo drifts and the loop plays on hover, on desktops. */
+export function ServiceCard({ service, priority }: { service: CardService; priority?: boolean }) {
   return (
     <Link
       href={`/services/${service.slug}`}
       data-hover-card
-      className="group @container relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-card border border-line bg-carbon p-6 text-white shadow-overlay transition-[border-color,box-shadow] duration-slow hover:border-neon/60 hover:shadow-glow-md focus-visible:border-neon sm:p-8 lg:min-h-[36rem]"
+      className="group @container card-motion isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-card border border-line bg-carbon p-6 text-white sm:p-8 lg:min-h-[24rem] lg:justify-center lg:p-14"
     >
       <div className="absolute inset-0 -z-10 texture-carbon">
         {service.imageUrl && (
@@ -41,17 +32,14 @@ export function ServiceCard({
             alt=""
             fill
             priority={priority}
-            sizes="(min-width: 1024px) 33vw, 100vw"
-            className="object-cover transition-transform duration-[2400ms] ease-out-expo group-hover:scale-[1.06] motion-reduce:transition-none"
+            sizes="(min-width: 1440px) 1344px, 94vw"
+            className="object-cover object-[75%_50%] transition-transform duration-[2400ms] ease-out-expo group-hover:scale-[1.06] motion-reduce:transition-none"
           />
         )}
         {service.videoUrl && <HoverVideo src={service.videoUrl} />}
-        <div className="absolute inset-0 bg-linear-to-t from-void via-void/70 to-void/10" />
+        <div className="absolute inset-0 bg-linear-to-t from-void via-void/70 to-void/10 lg:bg-linear-to-r lg:via-void/60 lg:via-40% lg:to-transparent" />
       </div>
-      <span className="absolute top-6 left-6 font-mono text-sm text-white/70 sm:top-8 sm:left-8">
-        {String(index + 1).padStart(2, '0')}
-      </span>
-      <div className="grid gap-3">
+      <div className="grid gap-3 lg:max-w-md">
         <h2 className="text-chrome type-display-card">{service.name}</h2>
         {service.summary && <p className="max-w-md text-white/80 type-body">{service.summary}</p>}
         <div className="mt-3 flex items-center justify-between gap-4 border-t border-white/15 pt-4">
@@ -77,7 +65,8 @@ export function ServiceCard({
 }
 
 type HeroProps = {
-  eyebrow: string;
+  /** A fact worth knowing first, such as how long it takes. */
+  eyebrow?: string;
   title: string;
   description: string | null;
   imageUrl: string | null;
@@ -90,29 +79,31 @@ export function ServiceHero({ eyebrow, title, description, imageUrl, fromPricePa
   return (
     <section className="surface-dark relative isolate overflow-hidden border-b border-line bg-void">
       {imageUrl && (
-        <div className="absolute inset-0 -z-20 opacity-45 lg:left-1/3 lg:opacity-70">
+        <div className="hero-media absolute inset-0 -z-20 opacity-55 lg:left-[22%] lg:mask-l-from-65% lg:mask-l-to-100% lg:opacity-100">
           <Image
             src={imageUrl}
             alt=""
             fill
             priority
-            sizes="(min-width: 1024px) 67vw, 100vw"
-            className="object-cover"
+            sizes="(min-width: 1024px) 78vw, 100vw"
+            className="object-cover max-lg:object-[75%_50%]"
           />
         </div>
       )}
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-void via-void/85 to-void/30" />
-      <SpeedLines />
+      <div className="absolute inset-0 -z-10 bg-linear-to-r from-void via-void/80 to-void/20 lg:via-void/55 lg:via-40% lg:to-transparent" />
       <div className="container-page grid gap-6 py-12 sm:py-16 lg:py-24">
         <Breadcrumbs
           items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: title }]}
         />
-        <div className="grid max-w-2xl gap-5">
-          <p className="flex items-center gap-3 type-mono-label text-neon">
-            <span aria-hidden className="h-3 w-1.5 -skew-x-[24deg] bg-neon" />
-            {eyebrow}
-          </p>
-          <h1 className="text-chrome type-display-xl">{title}</h1>
+        <div className="grid max-w-2xl gap-5 lg:max-w-3xl">
+          {eyebrow && (
+            <p className="flex items-center gap-3 type-mono-label text-neon">
+              <span aria-hidden className="h-3 w-1.5 -skew-x-[24deg] bg-neon" />
+              {eyebrow}
+            </p>
+          )}
+          {/* The "&" stays with the word after it, never alone on a line. */}
+          <h1 className="text-chrome type-display-xl">{title.replace(' & ', ' &\u00a0')}</h1>
           {description && <p className="text-muted type-body-lg">{description}</p>}
           {fromPricePaisa ? (
             <p className="type-body">
@@ -127,46 +118,41 @@ export function ServiceHero({ eyebrow, title, description, imageUrl, fromPricePa
   );
 }
 
-/** A page section with an eyebrow and heading. */
+/** A page section with its heading. */
 export function Block({
   id,
-  eyebrow,
   title,
   description,
   children,
   className,
 }: {
   id?: string;
-  eyebrow: string;
   title: string;
   description?: string;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section
+    <Reveal
+      as="section"
       id={id}
       aria-labelledby={id ? `${id}-title` : undefined}
       className={cn('grid scroll-mt-24 gap-8 sm:gap-10', className)}
     >
       <div className="grid max-w-2xl gap-4">
-        <p className="flex items-center gap-3 type-mono-label text-accent-ink">
-          <span aria-hidden className="h-3 w-1.5 -skew-x-[24deg] bg-neon" />
-          {eyebrow}
-        </p>
         <h2 id={id ? `${id}-title` : undefined} className="text-chrome type-h2">
           {title}
         </h2>
         {description && <p className="text-muted type-body-lg">{description}</p>}
       </div>
       {children}
-    </section>
+    </Reveal>
   );
 }
 
-type Offering = { id: string; name: string; description: string | null; icon: string | null };
+type Offering = { id: string; name: string; description: string | null };
 
-/** Job types or kinds of work, each with its icon. `action` adds a button per item. */
+/** Job types or kinds of work, set as a ruled list. `action` adds a button to each line. */
 export function OfferingGrid({
   items,
   action,
@@ -175,42 +161,31 @@ export function OfferingGrid({
   action?: (item: Offering) => ReactNode;
 }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => {
-        const Icon = offeringIcon(item.icon);
-        return (
-          <li
-            key={item.id}
-            className="group grid content-start gap-4 rounded-card border border-line bg-surface p-6 transition-[border-color,transform] duration-base hover:-translate-y-0.5 hover:border-neon/50"
-          >
-            <span className="grid size-12 place-items-center rounded-control border border-line bg-raised text-accent-ink transition-colors group-hover:border-neon/50">
-              <Icon className="size-6" aria-hidden />
-            </span>
-            <h3 className="type-h4">{item.name}</h3>
-            {item.description && <p className="text-muted type-body">{item.description}</p>}
-            {action?.(item)}
-          </li>
-        );
-      })}
+    <ul className="divide-y divide-line border-y border-line">
+      {items.map((item) => (
+        <li
+          key={item.id}
+          className="grid gap-3 py-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_auto] md:items-center md:gap-10 md:py-8"
+        >
+          <h3 className="type-h3">{item.name}</h3>
+          {item.description && <p className="max-w-xl text-muted type-body">{item.description}</p>}
+          {action && <div className="md:justify-self-end">{action(item)}</div>}
+        </li>
+      ))}
     </ul>
   );
 }
 
-/** Numbered steps joined by a line. */
-export function Steps({ steps }: { steps: { title: string; text: string; icon: ReactNode }[] }) {
+/** What happens, in order: one line across, with the logo's slash where each step starts. */
+export function Steps({ steps }: { steps: { title: string; text: string }[] }) {
   return (
-    <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {steps.map((step, index) => (
+    <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+      {steps.map((step) => (
         <li
           key={step.title}
-          className="relative grid content-start gap-4 rounded-card border border-line bg-surface p-6"
+          className="relative grid content-start gap-3 border-t border-line-strong pt-8 lg:pr-10"
         >
-          <div className="flex items-center justify-between">
-            <span className="grid size-12 place-items-center rounded-pill bg-neon text-void [&_svg]:size-5">
-              {step.icon}
-            </span>
-            <span className="font-mono text-muted type-small">STEP {String(index + 1).padStart(2, '0')}</span>
-          </div>
+          <span aria-hidden className="absolute -top-2 left-1 h-4 w-1.5 -skew-x-[24deg] bg-neon" />
           <h3 className="type-h4">{step.title}</h3>
           <p className="text-muted type-body">{step.text}</p>
         </li>

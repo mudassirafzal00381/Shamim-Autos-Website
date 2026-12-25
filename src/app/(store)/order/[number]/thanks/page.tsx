@@ -1,5 +1,6 @@
 import { CircleAlert } from 'lucide-react';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DrawnCheck } from '@/components/order/DrawnCheck';
@@ -12,16 +13,23 @@ import { formatMobile } from '@/lib/phone';
 import { getOrderByKey, type OrderView, paymentAccountsFor } from '@/server/order-view';
 import { proofProblem } from '@/server/orders';
 
-export const metadata: Metadata = {
-  title: 'Order placed',
-  robots: { index: false },
-  referrer: 'no-referrer',
-};
-
 type Props = {
   params: Promise<{ number: string }>;
   searchParams: Promise<{ key?: string; upload?: string }>;
 };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { number } = await params;
+  return {
+    ...pageMetadata({
+      title: `Order ${number} placed`,
+      description: 'Your Shamim Autos order is saved. See what happens next.',
+      path: `/order/${number}/thanks`,
+      index: false,
+    }),
+    referrer: 'no-referrer',
+  };
+}
 
 const nextSteps = (order: OrderView): [title: string, text: string][] => [
   isManualPayment(order.paymentMethod)
@@ -29,7 +37,7 @@ const nextSteps = (order: OrderView): [title: string, text: string][] => [
     : ['We confirm your order', `We call or message you on ${formatMobile(order.contactPhone)}.`],
   ['We pack your items', 'Every part is checked against your order before it leaves.'],
   order.deliveryMethod === 'PICKUP'
-    ? ['You collect it', 'We message you as soon as it is ready at our shop.']
+    ? ['You collect it', 'We message you the moment it is ready.']
     : [
         'The courier brings it to you',
         order.minDays !== null && order.maxDays !== null
@@ -53,9 +61,7 @@ export default async function ThanksPage({ params, searchParams }: Props) {
         <DrawnCheck />
         <h1 className="type-h1">Thank you, {order.contactName.split(' ')[0]}</h1>
         <p className="text-muted type-body-lg">
-          {needsProof
-            ? 'Your order is saved. One step is left: send us your payment.'
-            : 'We have your order.'}
+          {needsProof ? 'Your order is saved. One step left: your payment.' : 'We have your order.'}
         </p>
         <p className="grid gap-1 rounded-card border border-line-strong bg-surface px-8 py-4">
           <span className="type-mono-label text-muted">Order number</span>
@@ -69,7 +75,7 @@ export default async function ThanksPage({ params, searchParams }: Props) {
           className="flex items-start gap-2 rounded-card border border-danger-ink/50 p-4 text-danger-ink type-body"
         >
           <CircleAlert className="mt-1 size-4 shrink-0" aria-hidden />
-          Your order went through, but the screenshot did not upload. Please send it again below.
+          Your order went through, but the screenshot did not upload. Send it again below.
         </p>
       )}
       {needsProof && (
@@ -94,7 +100,7 @@ export default async function ThanksPage({ params, searchParams }: Props) {
             <li
               key={title}
               className="grid animate-rise-in grid-cols-[40px_minmax(0,1fr)] gap-4"
-              style={{ animationDelay: `${900 + index * 120}ms` }}
+              style={{ animationDelay: `${300 + index * 80}ms` }}
             >
               <span className="flex flex-col items-center" aria-hidden>
                 <span className="grid size-10 shrink-0 place-items-center rounded-pill border border-accent-ink font-mono font-bold text-accent-ink">
@@ -127,7 +133,7 @@ export default async function ThanksPage({ params, searchParams }: Props) {
       <p className="text-center text-muted type-small">
         {order.contactEmail
           ? `We are sending the details to ${order.contactEmail}.`
-          : 'Save your order number. You need it with your mobile number to track your order.'}
+          : 'Keep your order number. With your mobile number, it tracks your order.'}
       </p>
     </div>
   );

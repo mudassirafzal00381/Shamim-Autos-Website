@@ -13,7 +13,7 @@ export function FixCart({ quote }: { quote: Quote }) {
     <div role="alert" className="grid gap-3 rounded-card border border-danger-ink/50 bg-surface p-4">
       <p className="flex items-start gap-2 type-small">
         <CircleAlert className="mt-0.5 size-4 shrink-0 text-danger-ink" aria-hidden />
-        Some items sold out or have less stock than you want.
+        Some items have sold out or run low.
       </p>
       <Button
         size="sm"

@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-table';
 import { ArrowDownUp, Columns3, Copy, ExternalLink, Pencil, Star } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useTransition } from 'react';

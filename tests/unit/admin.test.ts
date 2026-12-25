@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { changedFields } from '@/lib/activity';
 import { can, isStaffRole } from '@/lib/admin-roles';
 import { lastDays, rangeStart } from '@/lib/admin-ranges';
-import { parseRupees, rupeesInput } from '@/lib/money';
+import { MAX_AMOUNT, parseRupees, rupeesInput } from '@/lib/money';
 import { adjustPrice, currentPrice, saleRunning } from '@/lib/pricing';
 import {
   applyMapping,
@@ -111,6 +111,7 @@ describe('bulk price changes', () => {
     expect(adjustPrice(100_000, { kind: 'fixed', direction: 'up', amount: 50_000 })).toBe(150_000);
     expect(adjustPrice(100_000, { kind: 'fixed', direction: 'down', amount: 200_000 })).toBe(100);
     expect(adjustPrice(5_000, { kind: 'percent', direction: 'down', amount: 90 })).toBe(500);
+    expect(adjustPrice(900_000_000, { kind: 'percent', direction: 'up', amount: 500 })).toBe(MAX_AMOUNT);
     expect(adjustPrice(150, { kind: 'percent', direction: 'down', amount: 90 })).toBe(100);
   });
 });
@@ -125,6 +126,10 @@ describe('rupee inputs', () => {
     expect(parseRupees('-5')).toBeNull();
     expect(parseRupees('')).toBeNull();
     expect(parseRupees('twelve')).toBeNull();
+    // More than the database can hold.
+    expect(parseRupees('10,000,000')).toBe(MAX_AMOUNT);
+    expect(parseRupees('10,000,000.01')).toBeNull();
+    expect(parseRupees('77,773,250')).toBeNull();
   });
 
   it('writes paisa back as text', () => {

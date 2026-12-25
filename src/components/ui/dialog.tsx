@@ -3,6 +3,7 @@
 import { X } from 'lucide-react';
 import { Dialog as Primitive } from 'radix-ui';
 import { type ComponentProps } from 'react';
+import { useFocusReturn } from '@/hooks/use-focus-return';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 
@@ -34,11 +35,13 @@ const Heading = ({ title, description }: Pick<ContentProps, 'title' | 'descripti
 );
 
 export function DialogContent({ title, description, className, children, ...props }: ContentProps) {
+  const focusReturn = useFocusReturn();
   return (
     <Primitive.Portal>
       <Overlay />
       <div className="pointer-events-none fixed inset-0 z-overlay grid place-items-center p-4">
         <Primitive.Content
+          {...focusReturn}
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cn(
             'pointer-events-auto relative grid max-h-full w-full max-w-lg gap-6 overflow-y-auto rounded-card border border-line-strong bg-raised p-6 text-fg shadow-overlay data-[state=closed]:animate-fade-out data-[state=open]:animate-pop-in',
@@ -70,10 +73,12 @@ export function SheetContent({
   children,
   ...props
 }: ContentProps & { side?: keyof typeof SIDES }) {
+  const focusReturn = useFocusReturn();
   return (
     <Primitive.Portal>
       <Overlay />
       <Primitive.Content
+        {...focusReturn}
         {...(description ? {} : { 'aria-describedby': undefined })}
         className={cn(
           'fixed z-overlay flex flex-col gap-6 overflow-y-auto border-line-strong bg-raised p-6 pb-[calc(24px+env(safe-area-inset-bottom))] text-fg shadow-overlay data-[state=closed]:animate-slide-out data-[state=open]:animate-slide-in',

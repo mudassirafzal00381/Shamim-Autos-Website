@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { href, SLUG, sortOrder } from '@/lib/content';
+import { blogCategory, galleryArea, href, lookCategory, SLUG, sortOrder } from '@/lib/content';
 import { optionalDate } from './admin-money';
 import { optionalMoney, optionalWhole, text, whole } from './admin-product';
 
@@ -58,6 +58,7 @@ export const lookbookSchema = z.object({
   slug,
   description: text(600),
   vehicle: text(80),
+  category: lookCategory,
   coverUrl: picture.refine((value) => value !== '', 'Upload the main picture.'),
   beforeUrl: picture,
   mediaUrls: z.array(picture).max(12),
@@ -73,6 +74,8 @@ export const blogSchema = z
     title: text(120).min(4, 'Write a title.'),
     slug,
     excerpt: text(300),
+    category: blogCategory,
+    productIds: z.array(z.string().max(40)).max(8),
     body: z.unknown(),
     coverUrl: picture,
     seoTitle: text(70),
@@ -91,6 +94,29 @@ export const blogSchema = z
   });
 
 export type BlogInput = z.input<typeof blogSchema>;
+
+const videoAddress = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (value) =>
+      value === '' ||
+      /^https:\/\/\S+\.(mp4|webm)(\?\S*)?$/i.test(value) ||
+      /^\/\S+\.(mp4|webm)$/i.test(value),
+    'Paste the full address of an MP4 or WebM file, starting with https://.',
+  );
+
+export const gallerySchema = z.object({
+  area: galleryArea,
+  caption: text(120).min(3, 'Say what the picture shows.'),
+  imageUrl: picture.refine((value) => value !== '', 'Upload the picture.'),
+  videoUrl: videoAddress,
+  isPublished: z.boolean(),
+  sortOrder,
+});
+
+export type GalleryInput = z.input<typeof gallerySchema>;
 
 export const serviceSchema = z.object({
   name: text(60).min(2, 'Name the service.'),
@@ -133,6 +159,8 @@ export const policySchema = z
     title: text(80).min(2, 'Give the page a title.'),
     body: z.unknown(),
     isPublished: z.boolean(),
+    /** A first draft nobody at the shop has checked yet. Shown in the admin only. */
+    needsReview: z.boolean(),
   })
   .refine((value) => !value.isPublished || value.body, {
     path: ['isPublished'],

@@ -95,7 +95,7 @@ export async function availableDays(serviceId: string, ignoreBookingId?: string)
 
 export class SlotTaken extends Error {
   constructor() {
-    super('Someone just booked that time. Please choose another.');
+    super('Someone just booked that time. Choose another.');
   }
 }
 
@@ -148,6 +148,8 @@ export const reminderMark = (startsAt: Date, now = new Date()) =>
 export async function getOwnBooking(reference: string, key: string | undefined, customerId: string | null) {
   const booking = await db().booking.findUnique({
     where: { reference },
+    // Staff-only notes never leave the admin.
+    omit: { staffNote: true },
     include: {
       service: { select: { name: true, slug: true } },
       package: { select: { name: true } },

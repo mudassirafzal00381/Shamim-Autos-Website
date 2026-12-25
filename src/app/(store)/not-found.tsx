@@ -1,26 +1,20 @@
-import { SearchX } from 'lucide-react';
 import Link from 'next/link';
-import { Button, WhatsAppButton } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/states';
-import { whatsappLink } from '@/config/site';
+import { RoadScene } from '@/components/content/RoadScene';
+import { Button } from '@/components/ui/button';
+import { getPagesContent } from '@/server/content';
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { notFound } = await getPagesContent();
   return (
-    <div className="container-page py-section">
-      <EmptyState
-        as="h1"
-        icon={SearchX}
-        title="We can't find that page"
-        description="The link may be old or mistyped. Start from the shop, or tell us what you were looking for."
-        action={
-          <>
-            <Button asChild>
-              <Link href="/shop">Go to the shop</Link>
-            </Button>
-            <WhatsAppButton href={whatsappLink()}>Ask on WhatsApp</WhatsAppButton>
-          </>
-        }
-      />
-    </div>
+    <RoadScene mode="lost" code="Error 404" title={notFound.title} text={notFound.text} search>
+      <Button asChild>
+        <Link href="/shop" prefetch={false}>
+          Go to the shop
+        </Link>
+      </Button>
+      <Button asChild variant="secondary">
+        <Link href="/">Home</Link>
+      </Button>
+    </RoadScene>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { scrollBehavior } from '@/lib/motion';
 import { Send } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DrawnCheck } from '@/components/order/DrawnCheck';
@@ -8,17 +9,20 @@ import { Field, Textarea } from '@/components/ui/field';
 import { FormMessage } from '@/components/ui/form-message';
 import { TextField } from '@/components/ui/text-field';
 import { whatsappLink } from '@/config/site';
+import { useBookingPrefill } from '@/hooks/use-booking-prefill';
 import { useActionForm } from '@/hooks/use-action-form';
-import type { ActionResult } from '@/lib/action-result';
+import { type ActionResult, SERVER_PROBLEM } from '@/lib/action-result';
 import { pakistanDay } from '@/lib/slots';
-import { MAX_QUOTE_PHOTOS, type QuoteInput, quoteSchema } from '@/schemas/services';
+import { MAX_QUOTE_PHOTOS } from '@/config/uploads';
+import type { QuoteInput } from '@/schemas/services';
 import { type Photo, PhotoDrop } from './PhotoDrop';
+
+const schema = () => import('@/schemas/services').then((file) => file.quoteSchema);
 
 type Sent = { reference: string; photosMissing: number };
 
 type Props = {
   service: 'turning' | 'decoration';
-  prefill: { name: string; phone: string; email: string; vehicle: string };
   descriptionHint: string;
   measurements?: boolean;
 };
@@ -28,10 +32,17 @@ async function send(values: QuoteInput, photos: Photo[]): Promise<ActionResult<S
   for (const [key, value] of Object.entries(values)) body.set(key, value);
   photos.forEach((photo, index) => body.append('photos', photo.blob, `photo-${index + 1}.jpg`));
   const response = await fetch('/api/quotes', { method: 'POST', body });
-  return (await response.json()) as ActionResult<Sent>;
+  // The host itself may refuse a large request, and its answer is not ours.
+  return (await response.json().catch(() => ({
+    ok: false,
+    message:
+      response.status === 413
+        ? 'The photos are too large together. Send fewer or smaller ones.'
+        : SERVER_PROBLEM.message,
+  }))) as ActionResult<Sent>;
 }
 
-export function QuoteForm({ service, prefill, descriptionHint, measurements = false }: Props) {
+export function QuoteForm({ service, descriptionHint, measurements = false }: Props) {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [sent, setSent] = useState<Sent | null>(null);
   const today = pakistanDay(new Date());
@@ -40,19 +51,18 @@ export function QuoteForm({ service, prefill, descriptionHint, measurements = fa
   // The form is gone once it is sent: bring the answer into view where the form was.
   useEffect(() => {
     if (!sent || !thanks.current) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    thanks.current.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    thanks.current.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
     thanks.current.focus({ preventScroll: true });
   }, [sent]);
 
   const { form, submit, message, pending } = useActionForm({
-    schema: quoteSchema,
+    schema,
     defaultValues: {
       service,
-      name: prefill.name,
-      phone: prefill.phone,
-      email: prefill.email,
-      vehicle: prefill.vehicle,
+      name: '',
+      phone: '',
+      email: '',
+      vehicle: '',
       description: '',
       measurements: '',
       preferredDate: '',
@@ -63,6 +73,7 @@ export function QuoteForm({ service, prefill, descriptionHint, measurements = fa
       setPhotos([]);
     },
   });
+  useBookingPrefill(form);
   const error = (name: Parameters<typeof form.getFieldState>[0]) =>
     form.getFieldState(name, form.formState).error?.message;
 
@@ -77,12 +88,12 @@ export function QuoteForm({ service, prefill, descriptionHint, measurements = fa
         <DrawnCheck />
         <h3 className="text-chrome type-h3">We have your request</h3>
         <p className="max-w-md text-muted type-body">
-          Your request number is <span className="font-mono text-fg">{sent.reference}</span>. We will call or
+          Your request number is <span className="font-mono text-fg">{sent.reference}</span>. We call or
           WhatsApp you with a price, usually within one working day.
         </p>
         {sent.photosMissing > 0 && (
           <p className="max-w-md text-warn-ink type-body">
-            We could not save your photos. Please send them to us on WhatsApp with your request number.
+            We could not save your photos. Send them to us on WhatsApp with your request number.
           </p>
         )}
         <div className="flex flex-wrap justify-center gap-3">

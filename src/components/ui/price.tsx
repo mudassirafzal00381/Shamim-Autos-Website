@@ -1,3 +1,4 @@
+import { RollingText } from '@/components/motion/RollingText';
 import { discountPercent, formatPaisa, type Paisa } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { Badge } from './badge';
@@ -10,7 +11,8 @@ export function Price({ amount, compareAt, size = 'md', className }: PriceProps)
     <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1', className)}>
       <span className={cn('tabular-nums', size === 'lg' ? 'type-h2' : 'type-h4')}>
         {discount && <span className="sr-only">Sale price </span>}
-        {formatPaisa(amount)}
+        {/* Only the large price can change on the page, with the chosen option. */}
+        {size === 'lg' ? <RollingText>{formatPaisa(amount)}</RollingText> : formatPaisa(amount)}
       </span>
       {discount && compareAt && (
         <>
@@ -18,7 +20,12 @@ export function Price({ amount, compareAt, size = 'md', className }: PriceProps)
             <span className="sr-only">Was </span>
             {formatPaisa(compareAt)}
           </s>
-          <Badge status="sale">-{discount}%</Badge>
+          {/* Red stays rare: a filled badge on the product itself, plain text in a list. */}
+          {size === 'lg' ? (
+            <Badge status="sale">-{discount}%</Badge>
+          ) : (
+            <span className="font-medium text-danger-ink tabular-nums type-small">-{discount}%</span>
+          )}
         </>
       )}
     </div>

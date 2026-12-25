@@ -24,7 +24,7 @@ export function CartView() {
       <ListEmpty
         Icon={ShoppingCart}
         title="Your cart is empty"
-        text="Parts and accessories you add will wait for you here."
+        text="Everything you add waits for you here."
       />
     );
   if (failed && !quote) return <CartFailed onRetry={retry} />;
@@ -35,7 +35,10 @@ export function CartView() {
         <div className="rounded-card border border-line bg-surface px-4 sm:px-6">
           {quote ? <CartLines quote={quote} /> : <Skeleton className="my-6 h-48" />}
         </div>
-        <Link href="/shop" className="w-fit py-2 font-medium text-accent-ink type-small hover:underline">
+        <Link
+          href="/shop"
+          className="inline-flex min-h-11 w-fit items-center font-medium text-accent-ink type-small hover:underline"
+        >
           Continue shopping
         </Link>
       </section>

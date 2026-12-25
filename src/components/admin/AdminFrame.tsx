@@ -16,6 +16,7 @@ import {
   History,
   LayoutDashboard,
   LayoutTemplate,
+  Mail,
   Menu,
   MessageSquareText,
   Package,
@@ -28,7 +29,7 @@ import {
   UserCog,
   Users,
 } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useState, type CSSProperties } from 'react';
@@ -45,6 +46,7 @@ const ICONS: Record<AdminIcon, typeof Package> = {
   payments: BadgeCheck,
   bookings: CalendarClock,
   quotes: FileQuestion,
+  messages: Mail,
   customers: Users,
   coupons: TicketPercent,
   shipping: Truck,

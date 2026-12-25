@@ -1,21 +1,28 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { cloudinaryVideo } from '@/lib/cloudinary';
+import { afterLoad, calmMotion, savesData } from '@/lib/motion';
 
 /**
- * The hero's background loop. Loaded only on large screens, without reduced motion or Save-Data; everyone
- * else sees the poster.
+ * The hero's background loop. Fetched only after the page has loaded, on large screens, without reduced motion
+ * or Save-Data. It fades in over the poster once it plays, so nobody waits for it.
  */
-export function HeroVideo({ src }: { src: string }) {
+export function HeroVideo({ mp4, webm }: { mp4: string; webm: string }) {
   const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+
   useEffect(() => {
-    const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-    const wide = window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
-    const element = video.current;
-    if (saveData || !wide.matches || !element) return;
-    element.src = src;
-    void element.play().catch(() => undefined);
-  }, [src]);
+    if (savesData() || calmMotion() || !window.matchMedia('(min-width: 1024px)').matches) return;
+    return afterLoad(() => {
+      const element = video.current;
+      if (!element) return;
+      element.src =
+        webm && element.canPlayType('video/webm; codecs="vp9"') ? webm : cloudinaryVideo(mp4 || webm, 1280);
+      void element.play().catch(() => undefined);
+    });
+  }, [mp4, webm]);
+
   return (
     <video
       ref={video}
@@ -25,7 +32,8 @@ export function HeroVideo({ src }: { src: string }) {
       preload="none"
       aria-hidden
       tabIndex={-1}
-      className="absolute inset-0 -z-10 hidden size-full object-cover opacity-40 lg:block"
+      onPlaying={() => setPlaying(true)}
+      className={`absolute inset-0 hidden size-full object-cover transition-opacity duration-slower lg:block ${playing ? 'opacity-60' : 'opacity-0'}`}
     />
   );
 }

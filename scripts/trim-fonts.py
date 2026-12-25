@@ -3,7 +3,9 @@ Cuts the site's variable fonts down to the weights and widths the design uses.
 
 Sources: scripts/fonts/*.woff2, the Latin files Google Fonts serves (all SIL Open
 Font License 1.1, with no reserved font names, so trimmed copies may keep the name).
-Output: src/fonts/*.woff2, loaded with next/font/local in src/app/layout.tsx.
+Output: src/fonts/*.woff2, loaded with next/font/local in src/app/fonts.ts, and
+src/server/og-fonts/*.ttf, single styles for the share pictures (/og), whose
+renderer reads neither WOFF2 nor variable fonts.
 
 If the type scale starts using a weight or width outside these ranges, widen the
 range here and run `pnpm fonts:trim` (needs Python with `pip install fonttools brotli`).
@@ -18,6 +20,7 @@ from fontTools.varLib import instancer
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "scripts" / "fonts"
 OUT = ROOT / "src" / "fonts"
+STILLS = ROOT / "src" / "server" / "og-fonts"
 
 # The same characters Google's "latin" subset covers.
 UNICODES = (
@@ -63,5 +66,24 @@ def trim(name: str, axes: dict) -> None:
     print(f"{name}: {before // 1024} KB -> {target.stat().st_size // 1024} KB")
 
 
+def still(name: str, axes: dict, target: str) -> None:
+    font = TTFont(SOURCE / f"{name}.woff2")
+    options = subset.Options()
+    options.layout_features = ["kern"]
+    options.notdef_outline = True
+    subsetter = subset.Subsetter(options)
+    subsetter.populate(unicodes=UNICODES)
+    subsetter.subset(font)
+    font = instancer.instantiateVariableFont(font, axes, updateFontNames=False)
+    font.flavor = None
+    STILLS.mkdir(parents=True, exist_ok=True)
+    font.save(STILLS / f"{target}.ttf")
+    print(f"{target}: {(STILLS / f'{target}.ttf').stat().st_size // 1024} KB")
+
+
 for font_name, font_axes in FONTS.items():
     trim(font_name, font_axes)
+
+still("saira-italic", {"wght": 900, "wdth": 108}, "saira-black-italic")
+still("saira", {"wght": 700, "wdth": 100}, "saira-bold")
+still("inter", {"wght": 500}, "inter-medium")

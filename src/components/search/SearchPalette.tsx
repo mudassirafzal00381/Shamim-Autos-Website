@@ -1,9 +1,10 @@
 'use client';
 
+import { useFocusReturn } from '@/hooks/use-focus-return';
 import { Command } from 'cmdk';
 import { ArrowRight, CarFront, Clock, FolderTree, LoaderCircle, Search, TrendingUp, X } from 'lucide-react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import Image from '@/components/ui/image';
+import { useNavRouter } from '@/hooks/use-nav-router';
 import { Dialog as Primitive } from 'radix-ui';
 import { useEffect, useState } from 'react';
 import { POPULAR_SEARCHES } from '@/config/search';
@@ -28,7 +29,7 @@ const groupClass =
 
 /** Ctrl/⌘+K search. Loaded only when first opened. */
 export default function SearchPalette({ onClose }: { onClose: () => void }) {
-  const router = useRouter();
+  const router = useNavRouter();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<{ q: string; data: QuickResults } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -76,11 +77,13 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
     !data.categories.length &&
     !data.vehicles.length;
 
+  const focusReturn = useFocusReturn();
   return (
     <Primitive.Root open onOpenChange={(open) => !open && onClose()}>
       <Primitive.Portal>
         <Primitive.Overlay className="fixed inset-0 z-overlay bg-black/70 backdrop-blur-sm data-[state=open]:animate-fade-in" />
         <Primitive.Content
+          {...focusReturn}
           aria-describedby={undefined}
           className="fixed inset-x-0 top-0 z-overlay mx-auto flex max-h-dvh w-full max-w-2xl flex-col overflow-hidden border-line-strong bg-raised text-fg shadow-overlay data-[state=open]:animate-pop-in sm:top-[10vh] sm:max-h-[75vh] sm:rounded-card sm:border"
         >

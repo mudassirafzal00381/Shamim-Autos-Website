@@ -1,11 +1,13 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { useFocusReturn } from '@/hooks/use-focus-return';
+import { CalendarCheck, X } from 'lucide-react';
 import Link from 'next/link';
 import { Dialog as Primitive } from 'radix-ui';
 import { type CSSProperties } from 'react';
 import { BrandIcon } from '@/components/brand/BrandIcon';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
 import { categoryHref, DEPARTMENTS } from '@/config/categories';
 import { MAIN_LINKS } from '@/config/navigation';
 import { site, whatsappLink } from '@/config/site';
@@ -19,11 +21,13 @@ type MobileMenuPanelProps = { open: boolean; onOpenChange: (open: boolean) => vo
 
 export default function MobileMenuPanel({ open, onOpenChange }: MobileMenuPanelProps) {
   const close = () => onOpenChange(false);
+  const focusReturn = useFocusReturn();
 
   return (
     <Primitive.Root open={open} onOpenChange={onOpenChange}>
       <Primitive.Portal>
         <Primitive.Content
+          {...focusReturn}
           aria-describedby={undefined}
           className="surface-dark fixed inset-0 z-overlay flex flex-col overflow-y-auto texture-carbon data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in lg:hidden"
         >
@@ -90,6 +94,13 @@ export default function MobileMenuPanel({ open, onOpenChange }: MobileMenuPanelP
                 </li>
               ))}
             </ul>
+            <div className="animate-rise-in pt-6" style={stagger(7)}>
+              <Button asChild variant="secondary" className="w-full">
+                <Link href="/services/oil-change#book" onClick={close}>
+                  <CalendarCheck aria-hidden /> Book an oil change
+                </Link>
+              </Button>
+            </div>
           </nav>
           <div
             className="container-page flex animate-rise-in flex-wrap items-center gap-x-6 gap-y-2 pt-2 pb-[calc(24px+env(safe-area-inset-bottom))]"

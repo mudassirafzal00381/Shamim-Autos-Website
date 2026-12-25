@@ -1,10 +1,18 @@
 import 'server-only';
 import type { z } from 'zod';
 import type { Prisma } from '@/generated/prisma/client';
-import { type AboutContent, type HomeContent, type PolicySlug, POLICIES } from '@/lib/content';
+import {
+  type AboutContent,
+  aboutSchema,
+  type HomeContent,
+  type PagesContent,
+  type PolicySlug,
+  POLICIES,
+} from '@/lib/content';
 import { cleanRichText } from '@/lib/rich-text';
 import type {
   blogSchema,
+  gallerySchema,
   lookbookSchema,
   offeringSchema,
   packageSchema,
@@ -15,6 +23,7 @@ import type {
 import type { faqSchema } from '@/lib/content';
 import { db } from '../db';
 import { logActivity } from './activity';
+import { paged, type Params } from './lists';
 import type { StaffActor } from './orders';
 
 type Tx = Prisma.TransactionClient;
@@ -65,8 +74,32 @@ async function saveBlock(
 export const saveHome = (data: HomeContent, actor: StaffActor) =>
   saveBlock('home', 'home', { data, isPublished: true }, actor);
 
-export const saveAbout = (data: AboutContent, actor: StaffActor) =>
-  saveBlock('about', 'about', { data, isPublished: true }, actor);
+/** A sample entry stays marked as a sample only while nobody has changed it. */
+const keepSample = <T extends { sample: boolean }>(items: T[], before: T[]) => {
+  const old = new Set(before.map((item) => JSON.stringify(item)));
+  return items.map((item) => ({ ...item, sample: item.sample && old.has(JSON.stringify(item)) }));
+};
+
+export async function saveAbout(data: AboutContent, actor: StaffActor) {
+  const row = await db().contentBlock.findUnique({ where: { key: 'about' } });
+  const before = aboutSchema.safeParse(row?.data).data;
+  await saveBlock(
+    'about',
+    'about',
+    {
+      data: {
+        ...data,
+        timeline: keepSample(data.timeline, before?.timeline ?? []),
+        team: keepSample(data.team, before?.team ?? []),
+      },
+      isPublished: true,
+    },
+    actor,
+  );
+}
+
+export const savePages = (data: PagesContent, actor: StaffActor) =>
+  saveBlock('pages', 'pages', { data, isPublished: true }, actor);
 
 export async function listPolicies() {
   const rows = await db().contentBlock.findMany({ where: { type: 'policy' } });
@@ -77,6 +110,7 @@ export async function listPolicies() {
       ...policy,
       saved: Boolean(row),
       isPublished: row?.isPublished ?? false,
+      needsReview: Boolean((row?.data as { needsReview?: boolean } | undefined)?.needsReview),
       updatedAt: row?.updatedAt ?? null,
     };
   });
@@ -87,13 +121,17 @@ export const getPolicyBlock = (slug: PolicySlug) =>
 
 export const savePolicy = (
   slug: PolicySlug,
-  values: { title: string; body: unknown; isPublished: boolean },
+  values: { title: string; body: unknown; isPublished: boolean; needsReview: boolean },
   actor: StaffActor,
 ) =>
   saveBlock(
     `policy:${slug}`,
     'policy',
-    { title: values.title, data: { body: cleanRichText(values.body) }, isPublished: values.isPublished },
+    {
+      title: values.title,
+      data: { body: cleanRichText(values.body), needsReview: values.needsReview },
+      isPublished: values.isPublished,
+    },
     actor,
   );
 
@@ -255,11 +293,26 @@ export const deleteFaq = (id: string, actor: StaffActor) =>
 
 /* ---------- Lookbook ---------- */
 
-export const listLookbookAdmin = () =>
-  db().lookbookItem.findMany({
-    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
-    select: { id: true, title: true, slug: true, vehicle: true, coverUrl: true, status: true, isDemo: true },
-  });
+export const listLookbookAdmin = (params: Params) =>
+  paged(
+    params,
+    (range) =>
+      db().lookbookItem.findMany({
+        ...range,
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }],
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          vehicle: true,
+          coverUrl: true,
+          status: true,
+          isDemo: true,
+        },
+      }),
+    () => db().lookbookItem.count(),
+    24,
+  );
 
 export const getLookbookAdmin = (id: string) =>
   db().lookbookItem.findUnique({ where: { id }, include: { products: { select: { productId: true } } } });
@@ -330,15 +383,86 @@ export const deleteLookbook = (id: string, actor: StaffActor) =>
     return row.slug;
   });
 
-/* ---------- Blog ---------- */
+/* ---------- Gallery ---------- */
 
-export const listBlogAdmin = () =>
-  db().blogPost.findMany({
-    orderBy: [{ updatedAt: 'desc' }],
-    select: { id: true, title: true, slug: true, status: true, publishedAt: true, updatedAt: true },
+export const listGalleryAdmin = (params: Params) =>
+  paged(
+    params,
+    (range) =>
+      db().galleryItem.findMany({
+        ...range,
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }],
+      }),
+    () => db().galleryItem.count(),
+    24,
+  );
+
+export async function saveGalleryItem(
+  id: string | null,
+  data: z.output<typeof gallerySchema>,
+  actor: StaffActor,
+) {
+  const values = { ...data, videoUrl: data.videoUrl || null };
+  await logged(async (tx) => {
+    if (!id) {
+      const created = await tx.galleryItem.create({ data: values });
+      await logActivity(
+        {
+          userId: actor.userId,
+          action: 'create',
+          entity: 'gallery',
+          entityId: created.id,
+          details: { name: data.caption },
+        },
+        tx,
+      );
+      return;
+    }
+    const before = await tx.galleryItem.findUniqueOrThrow({ where: { id } });
+    // A sample with a new picture is the shop's own now, so removing demo data leaves it alone.
+    const isDemo = before.isDemo && before.imageUrl === values.imageUrl;
+    const after = await tx.galleryItem.update({ where: { id }, data: { ...values, isDemo } });
+    await logActivity(
+      { userId: actor.userId, action: 'update', entity: 'gallery', entityId: id, before, after },
+      tx,
+    );
+  });
+}
+
+export const deleteGalleryItem = (id: string, actor: StaffActor) =>
+  logged(async (tx) => {
+    const row = await tx.galleryItem.delete({ where: { id } });
+    await logActivity(
+      {
+        userId: actor.userId,
+        action: 'delete',
+        entity: 'gallery',
+        entityId: id,
+        details: { name: row.caption },
+      },
+      tx,
+    );
   });
 
-export const getBlogAdmin = (id: string) => db().blogPost.findUnique({ where: { id } });
+/* ---------- Blog ---------- */
+
+export const listBlogAdmin = (params: Params) =>
+  paged(
+    params,
+    (range) =>
+      db().blogPost.findMany({
+        ...range,
+        orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+        select: { id: true, title: true, slug: true, status: true, publishedAt: true, updatedAt: true },
+      }),
+    () => db().blogPost.count(),
+  );
+
+export const getBlogAdmin = (id: string) =>
+  db().blogPost.findUnique({
+    where: { id },
+    include: { products: { orderBy: { sortOrder: 'asc' }, select: { productId: true } } },
+  });
 
 /** Returns null when another post already has the address. */
 export async function saveBlogPost(id: string | null, data: z.output<typeof blogSchema>, actor: StaffActor) {
@@ -354,6 +478,7 @@ export async function saveBlogPost(id: string | null, data: z.output<typeof blog
     title: data.title,
     slug: data.slug,
     excerpt: data.excerpt || null,
+    category: data.category,
     body: json(cleanRichText(data.body) ?? { type: 'doc', content: [] }),
     coverUrl: data.coverUrl || null,
     seoTitle: data.seoTitle || null,
@@ -365,9 +490,12 @@ export async function saveBlogPost(id: string | null, data: z.output<typeof blog
         ? (data.publishedAt ?? existing?.publishedAt ?? new Date())
         : data.publishedAt,
   };
+  const products = {
+    create: data.productIds.map((productId, index) => ({ productId, sortOrder: index })),
+  };
   return logged(async (tx) => {
     if (!id) {
-      const created = await tx.blogPost.create({ data: { ...values, authorId: actor.userId } });
+      const created = await tx.blogPost.create({ data: { ...values, authorId: actor.userId, products } });
       await logActivity(
         {
           userId: actor.userId,
@@ -381,7 +509,8 @@ export async function saveBlogPost(id: string | null, data: z.output<typeof blog
       return created;
     }
     const before = await tx.blogPost.findUniqueOrThrow({ where: { id } });
-    const after = await tx.blogPost.update({ where: { id }, data: values });
+    await tx.blogPostProduct.deleteMany({ where: { blogPostId: id } });
+    const after = await tx.blogPost.update({ where: { id }, data: { ...values, products } });
     await logActivity(
       { userId: actor.userId, action: 'update', entity: 'blog-post', entityId: id, before, after },
       tx,

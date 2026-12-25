@@ -15,25 +15,25 @@ const RESULT: Record<
 > = {
   fits: {
     title: (car) => `Fits your ${car}`,
-    text: 'Your car is on the compatible list for this part.',
+    text: 'Your car is on the list for this part.',
     Icon: CircleCheck,
     tone: 'border-neon/50 text-accent-ink',
   },
   universal: {
     title: () => 'Universal fit',
-    text: 'Made to fit most cars. Check the size in the specifications.',
+    text: 'Fits most cars. Check the size in the specifications.',
     Icon: Globe,
     tone: 'border-line-strong text-accent-ink',
   },
   check: {
     title: (car) => `Check fitment for your ${car}`,
-    text: 'We have not confirmed this for your exact car. Send us your car details on WhatsApp and we will check before you order.',
+    text: 'Not confirmed for your exact car. Send us the details on WhatsApp and we check before you order.',
     Icon: CircleAlert,
     tone: 'border-warn-ink/50 text-warn-ink',
   },
   no: {
     title: (car) => `Not listed for your ${car}`,
-    text: 'This part is listed for other cars or variants. Ask us on WhatsApp for the right one.',
+    text: 'Made for other cars or variants. Ask on WhatsApp for the right one.',
     Icon: CircleX,
     tone: 'border-warn-ink/50 text-warn-ink',
   },
@@ -73,7 +73,7 @@ export function FitChecker({ isUniversal, fitRows }: { isUniversal: boolean; fit
       <button
         type="button"
         onClick={() => setChanging(true)}
-        className="shrink-0 py-1 font-medium text-fg underline type-small"
+        className="-my-2.5 min-h-11 shrink-0 font-medium text-fg underline underline-offset-4 type-small"
       >
         Change car
       </button>

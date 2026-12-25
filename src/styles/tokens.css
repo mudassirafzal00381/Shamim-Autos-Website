@@ -6,7 +6,7 @@
   --neon: #90f20d;
   --neon-light: #c4ff24;
   --neon-deep: #4bdf01;
-  --neon-ink: #2f7d0a;
+  --neon-ink: #2c770a;
   --signal: #ee0708;
   /* Slightly deeper, so white text on it passes contrast. */
   --signal-fill: #db0607;
@@ -46,6 +46,7 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --duration-fast: 150ms;
   --duration-base: 250ms;
+  --duration-page: 300ms;
   --duration-slow: 400ms;
   --duration-slower: 700ms;
 

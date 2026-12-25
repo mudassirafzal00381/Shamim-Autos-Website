@@ -1,5 +1,5 @@
 import { Download } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button, WhatsAppButton } from '@/components/ui/button';
@@ -11,6 +11,8 @@ import { formatMobile } from '@/lib/phone';
 import { productHref } from '@/lib/product';
 import { type OrderView, orderAmounts, paymentAccountsFor } from '@/server/order-view';
 import { proofProblem } from '@/server/orders';
+import { getReviewables } from '@/server/reviews';
+import { ReviewParts } from '@/components/review/ReviewParts';
 import { PaymentProof } from './PaymentProof';
 import { ReorderButton } from './ReorderButton';
 import { Timeline } from './Timeline';
@@ -29,6 +31,7 @@ const CARD = 'grid gap-4 rounded-card border border-line bg-surface p-5 sm:p-6';
 export async function OrderDetail({ order, accessKey }: { order: OrderView; accessKey?: string }) {
   const needsProof = proofProblem(order) === null;
   const accounts = needsProof ? await paymentAccountsFor(order.paymentMethod) : [];
+  const reviewables = await getReviewables(order);
   const { address } = order;
 
   return (
@@ -61,6 +64,10 @@ export async function OrderDetail({ order, accessKey }: { order: OrderView; acce
           accounts={accounts}
           rejectReason={order.paymentStatus === 'REJECTED' ? (order.payments[0]?.rejectReason ?? '') : null}
         />
+      )}
+
+      {reviewables.length > 0 && (
+        <ReviewParts number={order.number} accessKey={accessKey} parts={reviewables} />
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-8">

@@ -1,5 +1,6 @@
 import { Car, House } from 'lucide-react';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { OrderList } from '@/components/account/OrderList';
 import { vehicleLabel, vehicleParams } from '@/lib/vehicle';
@@ -8,7 +9,12 @@ import { listGarage } from '@/server/garage';
 import { listCustomerOrders } from '@/server/order-view';
 import { requireAccount } from '@/server/session';
 
-export const metadata: Metadata = { title: 'Your account' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Your account',
+  description: 'Your orders, cars and addresses at Shamim Autos.',
+  path: '/account',
+  index: false,
+});
 
 const LINK = 'w-fit font-medium text-accent-ink type-small hover:underline';
 const CARD = 'grid content-start gap-3 rounded-card border border-line bg-surface p-5';
@@ -24,7 +30,7 @@ export default async function AccountPage() {
     <div className="grid gap-8">
       <header className="grid gap-1">
         <h1 className="type-h1">Hello, {name.split(' ')[0]}</h1>
-        <p className="text-muted type-body">Your orders, cars and addresses in one place.</p>
+        <p className="text-muted type-body">Orders, cars and addresses. All here.</p>
       </header>
       <section aria-labelledby="recent" className="grid gap-4">
         <div className="flex items-baseline justify-between gap-4">
@@ -45,7 +51,7 @@ export default async function AccountPage() {
             <Car className="size-5 text-accent-ink" aria-hidden /> Your car
           </h2>
           <p className="text-muted type-body">
-            {car ? vehicleLabel(car) : 'Save your car to see which parts fit it.'}
+            {car ? vehicleLabel(car) : 'Save your car and see what fits.'}
           </p>
           <span className="flex flex-wrap gap-4">
             {car && (

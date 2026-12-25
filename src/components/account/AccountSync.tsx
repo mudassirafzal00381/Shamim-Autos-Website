@@ -3,11 +3,11 @@
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { mergeSavedLists, saveLists } from '@/actions/sync';
+import { isSignedIn } from '@/lib/signed-in';
 import { useCart } from '@/stores/cart';
 import { useWishlist } from '@/stores/lists';
 
 const SYNCED = 'sa-synced';
-const isSignedIn = () => document.cookie.split('; ').includes('sa-account=1');
 const current = () => ({ cart: useCart.getState().lines, wishlist: useWishlist.getState().ids });
 
 /** Call before signing out, so the next person on this device does not see the cart. */

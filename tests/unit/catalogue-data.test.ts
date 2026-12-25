@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEPARTMENTS } from '@/config/categories';
-import { FOOTER_COLUMNS, MAIN_LINKS, PLANNED_PAGES } from '@/config/navigation';
+import { FOOTER_COLUMNS, MAIN_LINKS } from '@/config/navigation';
 import { whatsappLink } from '@/config/site';
 import { VEHICLES } from '@/config/vehicles';
 import { slugify } from '@/lib/utils';
@@ -32,6 +32,8 @@ const BUILT_PAGES = new Set([
   '/services/decoration',
   '/lookbook',
   '/about',
+  '/gallery',
+  '/contact',
   '/faq',
   '/blog',
   '/policies/delivery',
@@ -41,8 +43,7 @@ const BUILT_PAGES = new Set([
   '/policies/terms',
   '/account',
 ]);
-const hasPage = (href: string) =>
-  BUILT_PAGES.has(href) || CATEGORY_PAGES.has(href) || PLANNED_PAGES.has(href);
+const hasPage = (href: string) => BUILT_PAGES.has(href) || CATEGORY_PAGES.has(href);
 
 describe('catalogue data', () => {
   it('has 40 demo parts and 20 demo decoration items with unique addresses', () => {
@@ -83,10 +84,6 @@ describe('links', () => {
   it('has a page behind every menu and footer link', () => {
     const links = [...MAIN_LINKS, ...FOOTER_COLUMNS.flatMap((column) => column.links)];
     for (const { href } of links) expect(hasPage(href), href).toBe(true);
-  });
-
-  it('keeps built pages out of the placeholder list', () => {
-    for (const href of [...BUILT_PAGES, ...CATEGORY_PAGES]) expect(PLANNED_PAGES.has(href), href).toBe(false);
   });
 
   it('builds a valid WhatsApp link', () => {

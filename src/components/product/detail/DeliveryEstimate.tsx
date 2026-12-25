@@ -8,9 +8,9 @@ type Estimates = Partial<Record<City, { minDays: number; maxDays: number }>>;
 
 /** Days come from the server with the page; picking a city needs no request. */
 export function DeliveryEstimate({ estimates }: { estimates: Estimates }) {
-  // The server knows no city, so it renders Lahore first. Checkout knows more cities than this short list.
+  // Until a city is picked the usual time is shown. Checkout knows more cities than this short list.
   const [saved, setCity] = useDeliveryCity();
-  const city: City = saved ? (CITIES.find((name) => name === saved) ?? 'Other city') : 'Lahore';
+  const city: City = saved ? (CITIES.find((name) => name === saved) ?? 'Other city') : 'Other city';
   const estimate = estimates[city];
   const days =
     estimate &&
@@ -28,21 +28,26 @@ export function DeliveryEstimate({ estimates }: { estimates: Estimates }) {
             {city === 'Other city' ? 'to most cities' : `to ${city}`}
           </>
         ) : (
-          'Ask us on WhatsApp for delivery time to your city'
+          'Ask on WhatsApp for delivery time to your city'
         )}
-        <span className="block text-muted">Cash on delivery available. Store pickup too.</span>
+        <span className="block text-muted">Cash on Delivery or store pickup.</span>
       </p>
       <label className="sr-only" htmlFor="delivery-city">
         Your city
       </label>
       <select
         id="delivery-city"
-        value={city}
+        value={saved ? city : ''}
         onChange={(event) => {
           setCity(event.target.value);
         }}
         className="h-11 rounded-pill border border-control bg-raised px-4 type-small focus-visible:border-accent-ink focus-visible:shadow-glow-md focus-visible:outline-none"
       >
+        {!saved && (
+          <option value="" disabled>
+            Your city
+          </option>
+        )}
         {CITIES.map((name) => (
           <option key={name} value={name}>
             {name}

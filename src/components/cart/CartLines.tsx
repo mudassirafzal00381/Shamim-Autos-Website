@@ -1,7 +1,8 @@
 'use client';
 
+import { RollingText } from '@/components/motion/RollingText';
 import { CircleAlert, Trash2 } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { QuantityStepper } from '@/components/ui/quantity-stepper';
 import { Skeleton } from '@/components/ui/states';
@@ -76,7 +77,7 @@ export function CartLines({ quote, onNavigate }: { quote: Quote | null; onNaviga
                     href={productHref(item.slug)}
                     prefetch={false}
                     onClick={onNavigate}
-                    className="font-display leading-snug font-bold hover:text-accent-ink"
+                    className="-my-2.5 flex min-h-11 items-center py-2.5 font-display leading-snug font-bold hover:text-accent-ink"
                   >
                     {item.name}
                   </Link>
@@ -104,7 +105,7 @@ export function CartLines({ quote, onNavigate }: { quote: Quote | null; onNaviga
                   onChange={(next) => setQuantity(variantId, next)}
                 />
                 <p className="font-display text-lg font-bold tabular-nums">
-                  {formatPaisa(item.unitPrice * Math.min(quantity, item.stock))}
+                  <RollingText>{formatPaisa(item.unitPrice * Math.min(quantity, item.stock))}</RollingText>
                 </p>
               </div>
             </div>

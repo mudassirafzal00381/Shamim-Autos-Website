@@ -1,0 +1,87 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push makes the checks of the older one pointless.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # A throwaway database inside each job. Nothing here is a real secret, and no real service is reached.
+  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shamim
+  DIRECT_URL: postgresql://postgres:postgres@localhost:5432/shamim
+  AUTH_SECRET: only-for-the-checks-on-github
+  CRON_SECRET: only-for-the-checks-on-github
+  ADMIN_NAME: Test Owner
+  ADMIN_EMAIL: owner@example.test
+  ADMIN_PASSWORD: only-for-the-checks-1
+  NEXT_PUBLIC_SITE_URL: http://localhost:3100
+  LOCAL_FILES_DIR: .local
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  checks:
+    name: Types, lint, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services: &services
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shamim
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm db:deploy
+      - run: pnpm db:seed
+      - run: pnpm test
+      # Pages are stored during the build, so it needs the filled database.
+      - run: pnpm build
+
+  browser:
+    name: Browser tests, ${{ matrix.width }} px
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [360, 768, 1024, 1440]
+    services: *services
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:deploy
+      - run: pnpm db:seed
+      # Built here and not handed over from the first job: stored pages hold the ids of this job's database.
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e --project w${{ matrix.width }} --workers 2 --retries 1
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-report-${{ matrix.width }}
+          path: test-results
+          retention-days: 7

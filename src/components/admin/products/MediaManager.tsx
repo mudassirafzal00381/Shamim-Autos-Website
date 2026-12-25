@@ -18,7 +18,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, ImagePlus, LoaderCircle, Star, Trash2 } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { controlClasses } from '@/components/ui/field';
@@ -48,10 +48,23 @@ async function measure(blob: Blob) {
   }
 }
 
+/** The words in a file's name. Empty for names a camera or WhatsApp made, like "IMG_2041.jpg". */
+const cameraFree = (name: string) => {
+  const words = name
+    .replace(/\.[a-z0-9]+$/i, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\bwhatsapp image\b.*$/i, '')
+    .replace(/\b(img|dsc|image|photo|screenshot)\s*\d*\b/gi, '')
+    .trim();
+  return /[a-z]{3}/i.test(words) ? words : '';
+};
+
 /** Uploads one picture, shrunk first so it is quick on 4G. */
 export async function upload(
   file: File,
   folder: string,
+  /** What it shows, for the file's name. Without it the file's own name is used, unless a camera made it. */
+  about = cameraFree(file.name),
 ): Promise<{ ok: true; item: Omit<MediaItem, 'id' | 'alt'> } | { ok: false; message: string }> {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type))
     return { ok: false, message: 'Use a JPG, PNG or WebP picture.' };
@@ -61,6 +74,7 @@ export async function upload(
   const body = new FormData();
   body.set('file', small, file.name);
   body.set('folder', folder);
+  body.set('about', about);
   body.set('width', String(size.width));
   body.set('height', String(size.height));
   try {
@@ -89,12 +103,8 @@ export async function upload(
 }
 
 const altFromName = (name: string, fallback: string) => {
-  const words = name
-    .replace(/\.[a-z0-9]+$/i, '')
-    .replace(/[-_]+/g, ' ')
-    .replace(/\b(img|dsc|image|photo)\s*\d+\b/gi, '')
-    .trim();
-  return words && !/^\d+$/.test(words) ? words.charAt(0).toUpperCase() + words.slice(1) : fallback;
+  const words = cameraFree(name);
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : fallback;
 };
 
 function Tile({
@@ -227,7 +237,11 @@ export function MediaManager({
     const queue = [...jobs];
     const worker = async () => {
       for (let job = queue.shift(); job; job = queue.shift()) {
-        const result = await upload(job.file, folder);
+        const result = await upload(
+          job.file,
+          folder,
+          name === 'Product' ? undefined : [name, cameraFree(job.name)].filter(Boolean).join(' '),
+        );
         if (result.ok) {
           const count = latest.current.length;
           onChange([

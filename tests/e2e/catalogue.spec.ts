@@ -27,7 +27,7 @@ test('choose a car, filter, open a product and see that it fits', async ({ page 
   await hero.getByLabel('Make').selectOption('Suzuki');
   await hero.getByLabel('Model').selectOption('Cultus');
   await hero.getByLabel('Year').selectOption('2018');
-  await hero.getByRole('button', { name: 'Find parts' }).click();
+  await hero.getByRole('button', { name: 'Find my parts' }).click();
 
   await expect(page).toHaveURL(/\/shop\?make=suzuki&model=cultus&year=2018/);
   await expect(page.getByText('Showing parts that fit your')).toBeVisible();
@@ -59,7 +59,7 @@ test('filters live in the address and can be removed as chips', async ({ page })
 
 test('an empty result offers WhatsApp with the search filled in', async ({ page }) => {
   await page.goto('/search?q=zzqqxx');
-  const link = page.getByRole('link', { name: 'Ask us on WhatsApp' });
+  const link = page.getByRole('link', { name: 'Ask on WhatsApp' });
   await expect(link).toBeVisible();
   expect(decodeURIComponent((await link.getAttribute('href'))!)).toContain('zzqqxx');
 });
@@ -87,7 +87,14 @@ test('wishlist and compare remember products', async ({ page }) => {
   const card = page.getByRole('article').first();
   const name = (await card.getByRole('heading').textContent())!;
   await card.getByRole('button', { name: `Save ${name} to wishlist` }).click();
-  await card.getByRole('button', { name: `Compare ${name}` }).click();
+  // Phone cards keep only the heart on the picture; there, Compare is on the product's own page.
+  const compare = card.getByRole('button', { name: `Compare ${name}` });
+  await card.hover();
+  if (await compare.isVisible()) await compare.click();
+  else {
+    await card.getByRole('heading').getByRole('link').click();
+    await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  }
 
   await page.goto('/wishlist');
   await expect(page.getByRole('article').filter({ hasText: name })).toBeVisible();
@@ -120,4 +127,47 @@ test('product pictures open full screen', async ({ page }) => {
 test('unknown products and categories are real 404s', async ({ request }) => {
   expect((await request.get('/product/no-such-product')).status()).toBe(404);
   expect((await request.get('/shop/spare-parts/no-such-category')).status()).toBe(404);
+});
+
+test('the first pictures do not wait behind the scripts', async ({ page }) => {
+  // The products are part of the page, not a piece that arrives later and is held back.
+  const answer = await page.goto('/shop');
+  const html = await answer!.text();
+  expect(html.indexOf('<article')).toBeGreaterThan(0);
+  expect(html.indexOf('<article')).toBeLessThan(html.indexOf('</main>'));
+  for (const path of ['/shop', '/product/rear-brake-shoe-set']) {
+    await page.goto(path);
+    await expect(page.locator('#content img[data-nimg]').first()).toHaveAttribute('fetchpriority', 'high');
+  }
+  // A blurred stand-in counts as a second picture that waits for the scripts: shop list 85 instead of 100.
+  for (const path of ['/shop', '/blog', '/gallery']) {
+    await page.goto(path);
+    await expect(page.locator('#content img[fetchpriority=high]').first()).toHaveCSS(
+      'background-image',
+      'none',
+    );
+  }
+});
+
+test('nothing jumps when the fonts arrive late', async ({ page }) => {
+  test.skip(isDesktop(page), 'a phone problem: headlines and labels broke in another place');
+  await page.setViewportSize({ width: 412, height: 823 });
+  await page.route('**/*.woff2', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const seen = window as unknown as { shift: number };
+    seen.shift = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) seen.shift += (entry as unknown as { value: number }).value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  for (const path of ['/', '/product/rear-brake-shoe-set', '/shop', '/services/oil-change', '/checkout']) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(500);
+    const shift = await page.evaluate(() => (window as unknown as { shift: number }).shift);
+    expect(shift, path).toBeLessThan(0.05);
+  }
 });

@@ -1,4 +1,14 @@
-import { BookOpen, FileText, HelpCircle, House, Images, Info, Wrench } from 'lucide-react';
+import {
+  BookOpen,
+  FileText,
+  Heading,
+  HelpCircle,
+  House,
+  Images,
+  Info,
+  SwatchBook,
+  Wrench,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/admin/ui';
@@ -21,7 +31,7 @@ const AREAS = [
   },
   {
     href: '/admin/content/lookbook',
-    icon: Images,
+    icon: SwatchBook,
     title: 'Lookbook',
     text: 'Finished cars with before and after pictures.',
   },
@@ -29,7 +39,19 @@ const AREAS = [
     href: '/admin/content/about',
     icon: Info,
     title: 'About page',
-    text: 'Your story, sections and timeline.',
+    text: 'Your story, timeline, values and team.',
+  },
+  {
+    href: '/admin/content/gallery',
+    icon: Images,
+    title: 'Gallery',
+    text: 'Pictures and short videos of the shop and workshop.',
+  },
+  {
+    href: '/admin/content/pages',
+    icon: Heading,
+    title: 'Page headings',
+    text: 'First words on the lookbook, gallery, contact, tips and “page not found” pages.',
   },
   {
     href: '/admin/content/faqs',
@@ -46,8 +68,8 @@ const AREAS = [
   {
     href: '/admin/content/blog',
     icon: BookOpen,
-    title: 'Blog',
-    text: 'Car care tips and news, with scheduling.',
+    title: 'Car care tips',
+    text: 'Posts with categories, products and scheduling.',
   },
 ];
 

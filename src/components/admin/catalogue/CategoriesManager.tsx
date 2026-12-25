@@ -39,6 +39,7 @@ function CategoryForm({
     setValue,
     handleSubmit,
     setError,
+    getValues,
     formState: { errors },
   } = useForm<CategoryInput>({ defaultValues: initial, resolver: zodResolver(categorySchema) as never });
   const parentId = useWatch({ control, name: 'parentId' });
@@ -121,10 +122,11 @@ function CategoryForm({
         render={({ field }) => (
           <PictureField
             label="Picture"
-            hint="Square, shown on category tiles."
+            hint="Upright, 4 to 5, shown on category tiles."
             value={field.value}
             onChange={field.onChange}
             folder="categories"
+            about={getValues('name')}
             error={errors.imageUrl?.message}
           />
         )}
@@ -139,6 +141,7 @@ function CategoryForm({
             value={field.value}
             onChange={field.onChange}
             folder="categories"
+            about={`${getValues('name')} banner`}
             wide
             error={errors.bannerUrl?.message}
           />

@@ -104,6 +104,13 @@ export function filtersToParams(filters: ShopFilters, { search = false } = {}): 
   return params;
 }
 
+/**
+ * The page number when nothing but the page was chosen, otherwise 1. Page 2 of a category is a page of its own
+ * for search engines; a filtered or sorted list is another view of the first one.
+ */
+export const plainPage = (filters: ShopFilters) =>
+  [...filtersToParams(filters).keys()].every((key) => key === 'page') ? filters.page : 1;
+
 /** A link to `path` with the filters changed. Any change other than the page starts again at page 1. */
 export function filterHref(
   path: string,

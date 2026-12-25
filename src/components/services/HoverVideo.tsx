@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { cloudinaryVideo } from '@/lib/cloudinary';
 
 /**
  * A muted loop that plays while the pointer is over the card, on desktops only. It is not loaded at all on
@@ -21,7 +22,7 @@ export function HoverVideo({ src }: { src: string }) {
       const element = video.current;
       if (!element) return;
       // The file is fetched on the first hover, never before.
-      if (!element.src) element.src = src;
+      if (!element.src) element.src = cloudinaryVideo(src, 640);
       void element.play().catch(() => undefined);
     };
     const pause = () => video.current?.pause();

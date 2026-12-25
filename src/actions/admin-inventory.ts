@@ -1,10 +1,10 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { fieldProblem, invalid, type ActionResult } from '@/lib/action-result';
 import { changeStock, setThreshold, StockChanged, STOCK_REASONS } from '@/server/admin/inventory';
 import { withAdmin } from '@/server/admin/session';
+import { refreshShop } from '@/server/refresh';
 
 const stockSchema = z.object({
   variantId: z.string().min(1).max(40),
@@ -40,7 +40,7 @@ export async function changeStockAction(input: unknown): Promise<ActionResult<{ 
         );
       throw error;
     }
-    revalidatePath('/', 'layout');
+    refreshShop();
     return { ok: true, stock: parsed.data.next };
   });
 }

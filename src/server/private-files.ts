@@ -1,10 +1,17 @@
 import 'server-only';
 import { createHash, randomUUID } from 'node:crypto';
+import { lookup } from 'node:dns/promises';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { isIP } from 'node:net';
 import path from 'node:path';
+import { MAX_PICTURE_BYTES } from '@/config/uploads';
+import { slugify } from '@/lib/utils';
 
 // Payment screenshots are private: in Cloudinary they are "authenticated" files, which have no public address.
 // LOCAL_FILES_DIR is for testing without a Cloudinary account.
+
+/** Bigger than any phone camera makes. Stops small files that unpack into huge pictures. */
+const MAX_PIXELS = 120_000_000;
 
 const TYPES = [
   {
@@ -25,8 +32,16 @@ const TYPES = [
   { ext: 'pdf', mime: 'application/pdf', test: (b: Buffer) => b.toString('latin1', 0, 5) === '%PDF-' },
 ];
 
-/** Looks at the bytes, not the file name, which anyone can change. */
+/** Looks at the bytes, not the file name, which anyone can change. For showing saved files: old receipts may be PDFs. */
 export const detectFileType = (bytes: Buffer) => TYPES.find((type) => type.test(bytes)) ?? null;
+
+/** For uploads: a JPG, PNG or WebP picture whose header also gives a believable size. Null for anything else. */
+export function detectPicture(bytes: Buffer) {
+  const type = detectFileType(bytes);
+  if (!type || type.ext === 'pdf') return null;
+  const size = imageSize(bytes);
+  return size && size.width > 0 && size.height > 0 && size.width * size.height <= MAX_PIXELS ? type : null;
+}
 
 const cloudinary = () => {
   const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
@@ -76,7 +91,7 @@ export function privateFileUrl(id: string, hours = 1): string {
 
 /** Saves a file and returns the id to keep in the database. */
 export async function storePrivateFile(folder: string, bytes: Buffer): Promise<string> {
-  const type = detectFileType(bytes);
+  const type = detectPicture(bytes);
   if (!type) throw new Error('Unsupported file type');
   const name = randomUUID();
   const config = cloudinary();
@@ -112,6 +127,10 @@ export async function storePrivateFile(folder: string, bytes: Buffer): Promise<s
   return `${saved.public_id}.${saved.format ?? type.ext}`;
 }
 
+/** "Fog Lamp (pair)" → "fog-lamp-pair-1f3a9c2e". The ending keeps two pictures of one thing apart. */
+export const pictureName = (about: string) =>
+  [slugify(about).slice(0, 80).replace(/-+$/, ''), randomUUID().slice(0, 8)].filter(Boolean).join('-');
+
 export type StoredImage = { url: string; cloudinaryId: string | null; width: number; height: number };
 
 /**
@@ -123,10 +142,12 @@ export async function storePublicImage(
   folder: string,
   bytes: Buffer,
   size: { width: number; height: number },
+  /** What the picture shows. Search engines read file names, so it becomes part of the address. */
+  about = '',
 ): Promise<StoredImage> {
-  const type = detectFileType(bytes);
-  if (!type || type.ext === 'pdf') throw new Error('Unsupported file type');
-  const name = randomUUID();
+  const type = detectPicture(bytes);
+  if (!type) throw new Error('Unsupported file type');
+  const name = pictureName(about);
   const config = cloudinary();
 
   if (!config) {
@@ -211,25 +232,70 @@ export function imageSize(bytes: Buffer): { width: number; height: number } | nu
   return null;
 }
 
-const PRIVATE_HOST =
-  /^(localhost|.*\.local|.*\.internal|0\.|10\.|127\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|\[?::1\]?|\[?f[cd][0-9a-f]{2}:)/i;
+/** Addresses inside a private network or on this computer. */
+export function isPrivateAddress(address: string): boolean {
+  const ip = address.toLowerCase().replace(/^\[|\]$/g, '');
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(ip)?.[1];
+  if (mapped) return isPrivateAddress(mapped);
+  if (isIP(ip) === 6) return !/^[23]/.test(ip);
+  const [a = 0, b = 0] = ip.split('.').map(Number);
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    a >= 224 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 198 && (b === 18 || b === 19))
+  );
+}
+
+/** Refuses links that lead anywhere but the public internet, whatever name they use for it. */
+async function checkPublic(address: URL) {
+  const refused = new Error('Only public https:// links can be used.');
+  if (address.protocol !== 'https:' || address.username || (address.port && address.port !== '443'))
+    throw refused;
+  const host = address.hostname.replace(/^\[|\]$/g, '');
+  const found = isIP(host) ? [{ address: host }] : await lookup(host, { all: true }).catch(() => []);
+  if (!found.length || found.some((item) => isPrivateAddress(item.address))) throw refused;
+}
+
+/** Reads an answer, giving up as soon as it is larger than allowed. */
+async function readUpTo(response: Response, limit: number): Promise<Buffer> {
+  const tooBig = new Error('The picture is over 5 MB.');
+  if (Number(response.headers.get('content-length') ?? 0) > limit) throw tooBig;
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for await (const chunk of response.body ?? []) {
+    total += chunk.length;
+    if (total > limit) throw tooBig;
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
 
 /** Downloads a picture named in an import file and saves it like an upload. */
-export async function storeImageFromUrl(folder: string, url: string): Promise<StoredImage> {
-  const address = new URL(url);
-  if (address.protocol !== 'https:' || PRIVATE_HOST.test(address.hostname))
-    throw new Error('Only public https:// links can be used.');
-  const response = await fetch(address, {
-    redirect: 'follow',
-    signal: AbortSignal.timeout(15_000),
-    headers: { Accept: 'image/*' },
-  });
+export async function storeImageFromUrl(folder: string, url: string, about = ''): Promise<StoredImage> {
+  let address = new URL(url);
+  let response: Response;
+  // Redirects are followed by hand, so each address on the way is checked too.
+  for (let hop = 0; ; hop++) {
+    await checkPublic(address);
+    response = await fetch(address, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15_000),
+      headers: { Accept: 'image/*' },
+    });
+    const next = response.status >= 300 && response.status < 400 && response.headers.get('location');
+    if (!next) break;
+    if (hop === 3) throw new Error('The link redirects too many times.');
+    address = new URL(next, address);
+  }
   if (!response.ok) throw new Error(`The link answered ${response.status}.`);
-  const declared = Number(response.headers.get('content-length') ?? 0);
-  if (declared > 8 * 1024 * 1024) throw new Error('The picture is over 8 MB.');
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length > 8 * 1024 * 1024) throw new Error('The picture is over 8 MB.');
-  const size = imageSize(bytes);
+  const bytes = await readUpTo(response, MAX_PICTURE_BYTES);
+  const size = detectPicture(bytes) && imageSize(bytes);
   if (!size) throw new Error('The link is not a JPG, PNG or WebP picture.');
-  return storePublicImage(folder, bytes, size);
+  return storePublicImage(folder, bytes, size, about);
 }

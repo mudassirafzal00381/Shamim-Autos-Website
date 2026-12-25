@@ -8,10 +8,11 @@ import { alertSettingsAction, storeSettingsAction, templatesAction } from '@/act
 import { useUnsavedGuard } from '@/components/admin/useUnsavedGuard';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/choice';
-import { Field, Textarea } from '@/components/ui/field';
+import { Field, Input, Textarea } from '@/components/ui/field';
 import { FormMessage } from '@/components/ui/form-message';
 import { TextField } from '@/components/ui/text-field';
 import { useActionForm } from '@/hooks/use-action-form';
+import { WEEKDAYS } from '@/lib/opening-hours';
 import { WHATSAPP_EVENTS, WHATSAPP_SERVICE } from '@/lib/order-messages';
 import { toast } from '@/lib/toast';
 import {
@@ -59,16 +60,58 @@ export function StoreForm({ initial }: { initial: StoreInput }) {
     <form noValidate onSubmit={submit} className="grid gap-6">
       <Group title="Shop" text="Shown in the footer, at checkout for store pickup and in booking emails.">
         <TextField form={form} name="address" label="Address" placeholder="Shop 12, Main Bazaar, Lahore" />
+        <div className="grid gap-4 sm:grid-cols-3">
+          <TextField form={form} name="city" label="City" hint="These three help Google place the shop." />
+          <TextField form={form} name="province" label="Province" />
+          <TextField form={form} name="postalCode" label="Postal code" inputMode="numeric" />
+        </div>
         <TextField
           form={form}
           name="mapUrl"
           label="Map link"
           hint="From Google Maps: Share, then Copy link. The address in the footer opens it."
         />
+        <TextField
+          form={form}
+          name="mapPlace"
+          label="Place on the map"
+          hint="For the map on the contact page, if the address alone is not found: a place name or coordinates like 31.5204, 74.3587."
+        />
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 font-medium type-small">Opening hours</legend>
+          <p className="text-muted type-small">
+            Shown in the footer and used for “Open now”. Leave both times empty on days you are closed.
+            One-off closed days are under Bookings.
+          </p>
+          {[1, 2, 3, 4, 5, 6, 0].map((day) => {
+            const problem = form.formState.errors.weekHours?.[day];
+            const note = problem?.open?.message ?? problem?.close?.message;
+            return (
+              <div key={day} className="grid grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2">
+                <span className="type-small">{WEEKDAYS[day]}</span>
+                {(['open', 'close'] as const).map((side) => (
+                  <Input
+                    key={side}
+                    type="time"
+                    aria-label={`${WEEKDAYS[day]}, ${side === 'open' ? 'opens' : 'closes'}`}
+                    aria-invalid={Boolean(problem?.[side]) || undefined}
+                    className="px-2"
+                    {...form.register(`weekHours.${day}.${side}`)}
+                  />
+                ))}
+                {note && (
+                  <p role="alert" className="col-span-3 text-danger-ink type-small">
+                    {WEEKDAYS[day]}: {note}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </fieldset>
         <Field
-          label="Opening hours"
+          label="Extra lines under the hours"
           htmlFor="store-hours"
-          hint="One line each, like “Mon to Sat: 10 am to 9 pm”."
+          hint="Optional, one per line, like “Friday break: 1 pm to 2:30 pm”."
           error={error('openingHours')}
         >
           <Textarea id="store-hours" rows={3} className="min-h-20" {...form.register('openingHours')} />
@@ -99,6 +142,38 @@ export function StoreForm({ initial }: { initial: StoreInput }) {
         </div>
       </Group>
 
+      <Group title="Home page facts" text="Shown on the home page. Empty ones are hidden.">
+        <TextField
+          form={form}
+          name="establishedYear"
+          label="Year the shop opened"
+          placeholder="1998"
+          inputMode="numeric"
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField
+            form={form}
+            name="googleRating"
+            label="Google rating"
+            placeholder="4.8"
+            hint="Copy it from your Google Business profile."
+          />
+          <TextField
+            form={form}
+            name="googleReviews"
+            label="Number of Google reviews"
+            placeholder="240"
+            inputMode="numeric"
+          />
+        </div>
+        <TextField
+          form={form}
+          name="googleUrl"
+          label="Link to your Google reviews"
+          placeholder="https://g.page/…"
+        />
+      </Group>
+
       <Group title="Search engines" text="Used on pages that do not set their own title and description.">
         <TextField form={form} name="seoTitle" label="Site title" hint="Up to 70 characters." />
         <Field
@@ -109,6 +184,13 @@ export function StoreForm({ initial }: { initial: StoreInput }) {
         >
           <Textarea id="store-seo" rows={3} className="min-h-20" {...form.register('seoDescription')} />
         </Field>
+        <TextField
+          form={form}
+          name="googleVerification"
+          label="Google Search Console code"
+          hint="In Search Console choose “HTML tag” and paste it here. It proves the website is yours."
+          spellCheck={false}
+        />
       </Group>
 
       <Group title="Analytics" text="Leave empty to load no tracking at all.">
@@ -173,6 +255,8 @@ const ALERTS: { name: Exclude<keyof AlertsInput, 'staffEmail'>; label: string }[
   { name: 'payment', label: 'Payment screenshot to check' },
   { name: 'booking', label: 'New, moved or cancelled booking' },
   { name: 'quote', label: 'New quote request' },
+  { name: 'message', label: 'New message from the contact page' },
+  { name: 'review', label: 'New review to check' },
   { name: 'lowStock', label: 'Item reaches its low-stock level' },
 ];
 

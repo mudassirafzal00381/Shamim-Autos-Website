@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { CategoryHero } from '@/components/shop/CategoryHero';
 import { CategorySeo } from '@/components/shop/CategorySeo';
+import { RelatedLinks } from '@/components/shop/RelatedLinks';
 import { DepartmentTabs } from '@/components/shop/DepartmentTabs';
 import { ShopView } from '@/components/shop/ShopView';
 import { fallbackDescription } from '@/config/category-content';
-import { parseFilters, type SearchParams } from '@/lib/shop-filters';
+import { clip, pageMetadata, shareCard } from '@/lib/seo';
+import { parseFilters, plainPage, type SearchParams } from '@/lib/shop-filters';
 import { vehicleParams } from '@/lib/vehicle';
 import { getCategory } from '@/server/catalogue';
 import { getSavedVehicle } from '@/server/vehicle';
@@ -15,18 +18,19 @@ type Props = { params: Promise<{ slug: string[] }>; searchParams: Promise<Search
 const pathOf = async (params: Props['params']) =>
   (await params).slug.map((part) => decodeURIComponent(part).toLowerCase()).join('/');
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const path = await pathOf(params);
   const category = await getCategory(path);
   if (!category) return { title: 'Page not found', robots: { index: false } };
-  const description =
-    category.description ?? fallbackDescription(category.name, category.parent?.name ?? null);
-  return {
-    title: category.parent ? `${category.name} | ${category.parent.name}` : category.name,
-    description,
-    alternates: { canonical: `/shop/${category.path}` },
-    openGraph: { title: category.name, description, url: `/shop/${category.path}` },
-  };
+  const page = plainPage(parseFilters(await searchParams));
+  const title =
+    category.seoTitle ?? (category.parent ? `${category.name} | ${category.parent.name}` : category.name);
+  return pageMetadata({
+    title: page > 1 ? `${title}, page ${page}` : title,
+    description: category.seoDescription ?? clip(category.description ?? fallbackDescription(category.name)),
+    path: `/shop/${category.path}${page > 1 ? `?page=${page}` : ''}`,
+    image: shareCard('category', category.path, category.name, category.updatedAt.getTime()),
+  });
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
@@ -45,13 +49,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const iconSlug = category.path.split('/')[1] ?? category.path;
 
   return (
-    <div className="container-page grid gap-8 py-8 sm:py-12">
+    <div className="container-page grid gap-4 py-4 sm:gap-8 sm:py-12">
       <CategoryHero
         title={category.name}
-        eyebrow={category.type === 'PARTS' ? 'Spare parts' : 'Decoration'}
-        description={
-          category.description ?? fallbackDescription(category.name, category.parent?.name ?? null)
-        }
+        description={category.description ?? fallbackDescription(category.name)}
+        compact={Boolean(filters.vehicle ?? savedVehicle)}
         crumbs={[
           { label: 'Home', href: '/' },
           { label: 'Shop', href: '/shop' },
@@ -59,7 +61,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           { label: category.name },
         ]}
         iconSlug={iconSlug}
-        imageUrl={category.imageUrl}
+        // Rims show the live 3D wheel until the shop uploads its own photo.
+        imageUrl={
+          category.bannerUrl ??
+          (iconSlug === 'wheels-and-rims' && category.imageUrl?.startsWith('/placeholders/')
+            ? null
+            : category.imageUrl)
+        }
         chips={category.children.map((child) => ({
           name: child.name,
           href: `/shop/${child.path}${carQuery ? `?${carQuery}` : ''}`,
@@ -73,6 +81,9 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         categoryName={category.name}
         savedVehicle={savedVehicle}
       />
+      <Suspense>
+        <RelatedLinks category={category} />
+      </Suspense>
       <CategorySeo title={`About ${category.name.toLowerCase()}`} text={category.seoText} />
     </div>
   );

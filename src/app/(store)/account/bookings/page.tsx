@@ -1,27 +1,42 @@
 import { CalendarDays, ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { BOOKING_STATUS, formatBookingTime } from '@/lib/booking-text';
+import { Pagination } from '@/components/ui/pagination';
+import { ACCOUNT_PAGE, pageNumber } from '@/lib/paging';
 import { db } from '@/server/db';
 import { requireAccount } from '@/server/session';
 
-export const metadata: Metadata = { title: 'Your bookings' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Your bookings',
+  description: 'Workshop bookings made with your account.',
+  path: '/account/bookings',
+  index: false,
+});
 
-export default async function BookingsPage() {
+export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const { customerId } = await requireAccount('/account/bookings');
-  const bookings = await db().booking.findMany({
-    where: { customerId },
-    orderBy: { startsAt: 'desc' },
-    select: {
-      id: true,
-      reference: true,
-      startsAt: true,
-      status: true,
-      vehicle: true,
-      service: { select: { name: true } },
-    },
-  });
+  const page = pageNumber((await searchParams).page);
+  const [bookings, total] = await Promise.all([
+    db().booking.findMany({
+      where: { customerId },
+      orderBy: { startsAt: 'desc' },
+      take: ACCOUNT_PAGE,
+      skip: (page - 1) * ACCOUNT_PAGE,
+      select: {
+        id: true,
+        reference: true,
+        startsAt: true,
+        status: true,
+        vehicle: true,
+        service: { select: { name: true } },
+      },
+    }),
+    db().booking.count({ where: { customerId } }),
+  ]);
+  const pages = Math.ceil(total / ACCOUNT_PAGE);
   return (
     <div className="grid gap-6">
       <h1 className="type-h1">Your bookings</h1>
@@ -63,13 +78,18 @@ export default async function BookingsPage() {
           <CalendarDays className="size-8 text-accent-ink" aria-hidden />
           <h2 className="type-h3">No bookings yet</h2>
           <p className="max-w-md text-muted type-body">
-            Book an oil change, turning work or an installation at our workshop.
+            Book an oil change or an installation at our workshop.
           </p>
           <Button asChild>
             <Link href="/services">See our services</Link>
           </Button>
         </div>
       )}
+      <Pagination
+        page={page}
+        total={pages}
+        hrefFor={(to) => (to === 1 ? '/account/bookings' : `/account/bookings?page=${to}`)}
+      />
     </div>
   );
 }

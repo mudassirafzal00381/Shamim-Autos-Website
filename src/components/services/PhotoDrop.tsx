@@ -13,6 +13,8 @@ type Props = {
   max: number;
   error?: string;
   disabled?: boolean;
+  /** For photos that everyone will see: takes out the place where they were taken. */
+  redraw?: boolean;
 };
 
 const ACCEPT = 'image/jpeg,image/png,image/webp';
@@ -20,7 +22,7 @@ const ACCEPT = 'image/jpeg,image/png,image/webp';
 const MAX_EACH = 850_000;
 
 /** Drop, choose or take up to `max` photos. Each one is made smaller on the phone before it is sent. */
-export function PhotoDrop({ photos, onChange, max, error, disabled }: Props) {
+export function PhotoDrop({ photos, onChange, max, error, disabled, redraw }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -35,20 +37,23 @@ export function PhotoDrop({ photos, onChange, max, error, disabled }: Props) {
   useEffect(() => () => latest.current.forEach((photo) => URL.revokeObjectURL(photo.url)), []);
 
   async function add(files: File[]) {
+    // Photos dropped while others are being prepared would be counted wrong.
+    if (busy) return;
     setNote(undefined);
     const pictures = files.filter((file) => ACCEPT.split(',').includes(file.type));
     if (pictures.length < files.length) setNote('Only JPG, PNG or WebP pictures can be added.');
-    const room = max - photos.length;
+    const room = max - latest.current.length;
     if (pictures.length > room) setNote(`You can add up to ${max} photos.`);
     const chosen = pictures.slice(0, Math.max(0, room));
     if (!chosen.length) return;
     setBusy(true);
     const added: Photo[] = [];
     for (const file of chosen) {
-      let blob = await shrinkImage(file, { maxSide: 1600, quality: 0.8, minBytes: 300_000 });
-      if (blob.size > MAX_EACH) blob = await shrinkImage(file, { maxSide: 1200, quality: 0.72, minBytes: 0 });
+      let blob = await shrinkImage(file, { maxSide: 1600, quality: 0.8, minBytes: 300_000, redraw });
+      if (blob.size > MAX_EACH)
+        blob = await shrinkImage(file, { maxSide: 1200, quality: 0.72, minBytes: 0, redraw });
       if (blob.size > MAX_EACH) {
-        setNote(`${file.name} is too large. Please choose a smaller photo.`);
+        setNote(`${file.name} is too large. Choose a smaller photo.`);
         continue;
       }
       added.push({ id: crypto.randomUUID(), blob, url: URL.createObjectURL(blob), name: file.name });
@@ -104,7 +109,7 @@ export function PhotoDrop({ photos, onChange, max, error, disabled }: Props) {
                   onClick={() => remove(photo)}
                   disabled={disabled}
                   aria-label={`Remove photo ${index + 1}`}
-                  className="absolute top-1 right-1 grid size-9 place-items-center rounded-pill bg-void/80 text-white backdrop-blur transition-colors hover:bg-void"
+                  className="absolute top-1 right-1 grid size-11 place-items-center rounded-pill bg-void/80 text-white backdrop-blur transition-colors hover:bg-void"
                 >
                   <X className="size-4" aria-hidden />
                 </button>

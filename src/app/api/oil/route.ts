@@ -15,10 +15,7 @@ export async function GET(request: Request) {
   if (!vehicle)
     return NextResponse.json({ advice: null, message: 'Choose your car first.' }, { status: 400 });
   if (!(await allowRequest('oil-finder')))
-    return NextResponse.json(
-      { advice: null, message: 'Too many requests. Please wait a minute.' },
-      { status: 429 },
-    );
+    return NextResponse.json({ advice: null, message: 'Too many requests. Wait a minute.' }, { status: 429 });
   return NextResponse.json(
     { advice: await oilAdvice(vehicle) },
     { headers: { 'Cache-Control': 'private, no-store' } },

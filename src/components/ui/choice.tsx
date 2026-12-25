@@ -27,7 +27,10 @@ function Row({
   return (
     <div className="flex min-h-11 items-center gap-3">
       {children}
-      <label htmlFor={id} className={cn('select-none type-body', disabled && 'opacity-45')}>
+      <label
+        htmlFor={id}
+        className={cn('flex min-h-11 items-center select-none type-body', disabled && 'opacity-45')}
+      >
         {label}
       </label>
     </div>

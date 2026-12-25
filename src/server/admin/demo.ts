@@ -1,4 +1,5 @@
 import 'server-only';
+import type { Prisma } from '@/generated/prisma/client';
 import { db } from '../db';
 import type { Tx } from '../orders';
 import { logActivity } from './activity';
@@ -6,21 +7,54 @@ import { logActivity } from './activity';
 // Sample records from the seed carry isDemo. "Remove demo data" deletes them in one go, once the owner has
 // added real products. Orders keep their own copy of names, SKUs and prices, so their history is safe.
 
+type AboutData = Record<'timeline' | 'team', { sample?: boolean }[] | undefined>;
+const sampleEntries = (data: unknown) => {
+  const about = (data ?? {}) as AboutData;
+  return [...(about.timeline ?? []), ...(about.team ?? [])].filter((item) => item.sample);
+};
+
 export async function demoCounts() {
-  const [products, brands, customers, coupons, packages, addons, gallery, lookbook, oil, reviews] =
-    await Promise.all([
-      db().product.count({ where: { isDemo: true } }),
-      db().brand.count({ where: { isDemo: true } }),
-      db().customer.count({ where: { isDemo: true } }),
-      db().coupon.count({ where: { isDemo: true } }),
-      db().servicePackage.count({ where: { isDemo: true } }),
-      db().serviceAddon.count({ where: { isDemo: true } }),
-      db().serviceGalleryItem.count({ where: { isDemo: true } }),
-      db().lookbookItem.count({ where: { isDemo: true } }),
-      db().oilRecommendation.count({ where: { isDemo: true } }),
-      db().review.count({ where: { OR: [{ product: { isDemo: true } }, { customer: { isDemo: true } }] } }),
-    ]);
-  return { products, brands, customers, coupons, packages, addons, gallery, lookbook, oil, reviews };
+  const [
+    products,
+    brands,
+    customers,
+    coupons,
+    packages,
+    addons,
+    gallery,
+    lookbook,
+    oil,
+    reviews,
+    photos,
+    about,
+  ] = await Promise.all([
+    db().product.count({ where: { isDemo: true } }),
+    db().brand.count({ where: { isDemo: true } }),
+    db().customer.count({ where: { isDemo: true } }),
+    db().coupon.count({ where: { isDemo: true } }),
+    db().servicePackage.count({ where: { isDemo: true } }),
+    db().serviceAddon.count({ where: { isDemo: true } }),
+    db().serviceGalleryItem.count({ where: { isDemo: true } }),
+    db().lookbookItem.count({ where: { isDemo: true } }),
+    db().oilRecommendation.count({ where: { isDemo: true } }),
+    db().review.count({ where: { OR: [{ product: { isDemo: true } }, { customer: { isDemo: true } }] } }),
+    db().galleryItem.count({ where: { isDemo: true } }),
+    db().contentBlock.findUnique({ where: { key: 'about' } }),
+  ]);
+  return {
+    products,
+    brands,
+    customers,
+    coupons,
+    packages,
+    addons,
+    gallery,
+    lookbook,
+    photos,
+    about: sampleEntries(about?.data).length,
+    oil,
+    reviews,
+  };
 }
 export type DemoCounts = Awaited<ReturnType<typeof demoCounts>>;
 
@@ -28,6 +62,19 @@ export type DemoCounts = Awaited<ReturnType<typeof demoCounts>>;
 export async function removeDemoData(userId: string, outer?: Tx) {
   const run = async (tx: Tx) => {
     const lookbook = await tx.lookbookItem.deleteMany({ where: { isDemo: true } });
+    const photos = await tx.galleryItem.deleteMany({ where: { isDemo: true } });
+    const about = await tx.contentBlock.findUnique({ where: { key: 'about' } });
+    const samples = sampleEntries(about?.data).length;
+    if (about && samples) {
+      const data = about.data as AboutData;
+      const real = (items: { sample?: boolean }[] = []) => items.filter((item) => !item.sample);
+      await tx.contentBlock.update({
+        where: { key: 'about' },
+        data: {
+          data: { ...data, timeline: real(data.timeline), team: real(data.team) } as Prisma.InputJsonValue,
+        },
+      });
+    }
     const oil = await tx.oilRecommendation.deleteMany({ where: { isDemo: true } });
     const gallery = await tx.serviceGalleryItem.deleteMany({ where: { isDemo: true } });
     const packages = await tx.servicePackage.deleteMany({ where: { isDemo: true } });
@@ -52,6 +99,8 @@ export async function removeDemoData(userId: string, outer?: Tx) {
       addons: addons.count,
       gallery: gallery.count,
       lookbook: lookbook.count,
+      photos: photos.count,
+      about: samples,
       oil: oil.count,
     };
     await logActivity({ userId, action: 'remove-demo', entity: 'demo', details: counts }, tx);

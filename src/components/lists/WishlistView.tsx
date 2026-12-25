@@ -19,7 +19,7 @@ export function WishlistView() {
       <ListEmpty
         Icon={Heart}
         title="Nothing saved yet"
-        text="Tap the heart on any product to keep it here for later."
+        text="Tap the heart on any product to save it here."
       />
     );
 

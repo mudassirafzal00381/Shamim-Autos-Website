@@ -38,6 +38,7 @@ export default async function PolicyPage({ params }: PageProps<'/admin/content/p
             title,
             body: (row?.data as { body?: unknown } | undefined)?.body ?? null,
             isPublished: row?.isPublished ?? false,
+            needsReview: Boolean((row?.data as { needsReview?: boolean } | undefined)?.needsReview),
           }}
         />
       </Panel>

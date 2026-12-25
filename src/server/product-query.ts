@@ -34,19 +34,39 @@ export function searchTokens(q: string): { required: string[]; optional: string[
  */
 export const typoThreshold = (token: string) => (token.length === 4 ? 0.4 : 0.5);
 
-function tokenMatch(token: string) {
-  const contains = Prisma.sql`p."searchText" LIKE ${`%${token}%`}`;
+type Alias = 'p' | 'exact' | 'close';
+const text = (alias: Alias) => Prisma.raw(`${alias}."searchText"`);
+
+const contains = (token: string, alias: Alias) => Prisma.sql`${text(alias)} LIKE ${`%${token}%`}`;
+
+function almost(token: string, alias: Alias) {
   // Short words, numbers and codes must match exactly: "0014" should not find "0015".
-  if (token.length < 4 || /\d/.test(token)) return contains;
-  return Prisma.sql`(${contains} OR word_similarity(${token}, p."searchText") >= ${typoThreshold(token)})`;
+  if (token.length < 4 || /\d/.test(token)) return contains(token, alias);
+  return Prisma.sql`(${contains(token, alias)} OR word_similarity(${token}, ${text(alias)}) >= ${typoThreshold(token)})`;
 }
 
+/**
+ * Finds products by their words. Exact matches come from the two text indexes. Comparing misspelt words means
+ * reading every product, so the database does it only when nothing in the shop matches as typed.
+ */
 export function searchCondition(q: string) {
   const { required } = searchTokens(q);
   if (!required.length) return null;
-  const allWords = Prisma.join(required.map(tokenMatch), ' AND ');
-  const words = Prisma.sql`to_tsvector('english', p."searchText") @@ plainto_tsquery('english', ${q})`;
-  return Prisma.sql`(${words} OR (${allWords}))`;
+  const asTyped = Prisma.sql`exact."status" = 'ACTIVE' AND exact."deletedAt" IS NULL AND (
+    to_tsvector('english', exact."searchText") @@ plainto_tsquery('english', ${q})
+    OR (${Prisma.join(
+      required.map((token) => contains(token, 'exact')),
+      ' AND ',
+    )}))`;
+  return Prisma.sql`p."id" IN (
+    SELECT exact."id" FROM "Product" exact WHERE ${asTyped}
+    UNION ALL
+    SELECT close."id" FROM "Product" close
+    WHERE NOT EXISTS (SELECT 1 FROM "Product" exact WHERE ${asTyped})
+      AND ${Prisma.join(
+        required.map((token) => almost(token, 'close')),
+        ' AND ',
+      )})`;
 }
 
 /** The car is on the product's list. `variant` is checked only when both sides name one. */
@@ -118,12 +138,13 @@ const FROM = Prisma.sql`
   FROM "Product" p
   JOIN "Category" c ON c."id" = p."categoryId"
   LEFT JOIN "Brand" b ON b."id" = p."brandId"
-  JOIN LATERAL (
-    SELECT min(v."pricePaisa") AS price,
+  JOIN (
+    SELECT v."productId",
+           min(v."pricePaisa") AS price,
            bool_or(v."stock" > 0) AS in_stock,
            bool_or(v."compareAtPaisa" > v."pricePaisa") AS on_sale
-    FROM "ProductVariant" v WHERE v."productId" = p."id" AND v."isActive"
-  ) o ON o.price IS NOT NULL`;
+    FROM "ProductVariant" v WHERE v."isActive" GROUP BY v."productId"
+  ) o ON o."productId" = p."id"`;
 
 const where = (conditions: Prisma.Sql[]) => Prisma.sql`WHERE ${Prisma.join(conditions, ' AND ')}`;
 

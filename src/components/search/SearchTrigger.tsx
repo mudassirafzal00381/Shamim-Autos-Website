@@ -2,13 +2,14 @@
 
 import { Search } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useSearchPanel } from '@/stores/search';
 
 const SearchPalette = dynamic(() => import('./SearchPalette'), { ssr: false });
 
 /** The header search button. Also opens on Ctrl+K, ⌘K or "/". */
 export function SearchTrigger({ className }: { className?: string }) {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen } = useSearchPanel();
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -25,7 +26,7 @@ export function SearchTrigger({ className }: { className?: string }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [setOpen]);
 
   return (
     <>

@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers';
 import { parseVehicleCookie, VEHICLE_COOKIE } from '@/lib/vehicle';
 import { type SavedLists, syncSchema } from '@/schemas/account';
+import { onceMore } from '@/server/unique';
 import { db } from '@/server/db';
 import { addGarageCar } from '@/server/garage';
 import { getAccount } from '@/server/session';
@@ -25,12 +26,14 @@ async function known({ cart, wishlist }: SavedLists): Promise<SavedLists> {
 }
 
 async function save(customerId: string, lists: SavedLists) {
-  const { id: cartId } = await db().cart.upsert({
-    where: { customerId },
-    create: { customerId },
-    update: {},
-    select: { id: true },
-  });
+  const { id: cartId } = await onceMore(() =>
+    db().cart.upsert({
+      where: { customerId },
+      create: { customerId },
+      update: {},
+      select: { id: true },
+    }),
+  );
   await db().$transaction([
     db().cartItem.deleteMany({ where: { cartId } }),
     db().cartItem.createMany({ data: lists.cart.map((line) => ({ cartId, ...line })), skipDuplicates: true }),

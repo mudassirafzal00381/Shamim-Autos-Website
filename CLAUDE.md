@@ -61,7 +61,7 @@ Contrast rules (measured):
 ### Themes
 
 - Dark is the default and the hero of the brand. Light exists as an option.
-- Neon is unreadable as text on white (1.4:1). In the light theme, green text and icons use `neon-ink` `#2F7D0A` (4.8:1 on `#F6F7F8`). Neon stays as a button fill with `void` text.
+- Neon is unreadable as text on white (1.4:1). In the light theme, green text and icons use `neon-ink` `#2C770A` (at least 4.8:1 on every light surface). Neon stays as a button fill with `void` text.
 - The header and footer stay dark in both themes, because the logo must always sit on a dark background.
 
 ### Typography
@@ -69,6 +69,7 @@ Contrast rules (measured):
 - **Display headings:** Saira variable font, weights 700–900, italic for hero headlines. A heavy, wide, slightly italic sans that echoes the logo.
 - **Body:** Inter
 - **Technical micro-labels and part numbers:** JetBrains Mono
+- Each font has a stand-in of the same width (`src/app/fonts.ts`, `SairaStandIn` in `typography.css`), so nothing moves when the font arrives. Changing a font means measuring its stand-in again.
 - Load all fonts with `next/font/local` from `src/fonts`. These files are trimmed to the weights and widths the type scale uses (Saira upright 600–800 at 100–108% width, Saira italic 800–900 at 100–112%, Inter and JetBrains Mono 400–700). To use a weight or width outside those ranges, widen it in `scripts/trim-fonts.py`, then run `pnpm fonts:trim`. The untrimmed sources are in `scripts/fonts`.
 
 ### Signature visual motifs
@@ -119,16 +120,21 @@ External services are limited to **Vercel, Neon, Cloudinary and Resend**. Rate l
 - Categories, vehicles, navigation and contact details live in `src/config`. Menus, placeholder pages and the seed all read from there.
 - The chosen car is stored in the `sa-car` cookie (JSON of make, model, year, variant), so the server can filter on the first load. A car in the URL wins over the cookie. Use `useVehicle` / `useChooseVehicle` from `src/stores/vehicle.ts`, never read the cookie directly.
 - Wishlist, compare, recently viewed and recent searches are zustand stores in `src/stores/lists.ts` that keep product ids only. Cards come from `/api/products?ids=`.
-- The bottom nav is hidden on product pages, where the sticky buy bar takes its place, and at checkout.
+- The bottom nav is hidden on product pages, where the sticky buy bar takes its place, and at checkout. Its Search opens the panel from `src/stores/search.ts`. The WhatsApp float shows on phones only while scrolling up, never on the first screen.
+- On phones the products, the price and "Add to cart" belong on the first screen: keep what stands above them short (`compact` on `CategoryHero`, `short` on `Breadcrumbs`). Anything that arrives with the cart prices goes below the items, so they never jump. Extras a package already covers are never offered (`splitAddons`). Findings are in [PHONE-WALKTHROUGH.md](PHONE-WALKTHROUGH.md).
 - Add to the cart with `addToCart` from `src/components/product/add-to-cart.ts`, so the picture flies and the drawer opens. The cart keeps variant ids and quantities only; prices always come from `buildQuote` on the server.
 - Orders change only through `src/server/orders.ts` (`placeOrder`, `changeOrderStatus`, `verifyPayment`, `rejectPayment`): it keeps stock, coupons and history right. Money rules are pure functions in `src/lib/pricing.ts`.
 - `getAccount()` / `requireAccount(next)` from `src/server/session.ts` give the signed-in customer. Never call them in the store layout: it would make every page dynamic.
 - Every public action or route calls `allowRequest(name, subject?)`. The limits are in one table in `src/server/rate-limit.ts`.
 - Forms with a server action use `useActionForm` + `TextField` + `FormMessage`; actions answer with `ActionResult`.
 - Guests open orders with a signed key (`src/server/signed-keys.ts`). Order numbers can be guessed, so a number alone never shows personal details.
+- Customers review parts from a delivered order only (`src/server/reviews.ts`, `POST /api/reviews`), with the order's private link or their account. One review per product and customer, always `PENDING` until staff approve it. Photos everyone will see use `PhotoDrop` with `redraw`, which removes the place they were taken.
 - A new payment gateway is a new `PaymentProvider` in `src/server/payments`.
 - Free times come from the pure functions in `src/lib/slots.ts` (working hours, capacity, blocked dates, notice). Bookings are saved only inside `withSlot` from `src/server/bookings.ts`, which re-checks the slot while holding a lock, so a place is never given twice. References come from `nextReference` (`BK-2026-000001`, `QT-…`).
 - Guests open a booking with a signed `booking` key; the customer who made it can open it while signed in. A booking moved or made less than a day ahead is marked as reminded, so the daily reminder job skips it.
+- Design rules from [DESIGN-REVIEW.md](DESIGN-REVIEW.md): no small label above headings, no decorative numbers, no boxed icon cards, no grids with an empty cell. Neon is for the one main action, service prices and small accents; repeated buttons, stars, tabs and stock labels stay neutral. Never enlarge an interface icon as a picture.
+- Sample pictures are renders of the 3D parts in `scripts/studio` (`parts.js`, listed in `shots.mjs`): `pnpm demo:pictures [name]`. `prisma/demo-pictures.ts` says which product shows which. Changing a picture under the same name needs `.next/cache/images` cleared.
+- Pages without a hero start with the `page-top` utility. Picture walls get their uneven rows from `src/lib/wall.ts`.
 - Admin pages call `requireAdmin(area, path)` and admin actions wrap their body in `withAdmin(area, admin => …)`, both from `src/server/admin/session.ts`. Areas and roles are one table in `src/lib/admin-roles.ts`. Admin sessions are separate from customer sign-in.
 - Every create, update and delete in the admin calls `logActivity` (`src/server/admin/activity.ts`) inside the same transaction; for updates pass `before` and `after` and only the changed fields are kept. Staff alerts go through `notifyStaff`.
 - Variants keep `regularPaisa`, `salePaisa` and the sale dates as staff enter them. `pricePaisa` and `compareAtPaisa` are derived by `refreshSalePrices` (`src/server/admin/prices.ts`) on save and from the scheduled job; never write them directly.
@@ -138,20 +144,51 @@ External services are limited to **Vercel, Neon, Cloudinary and Resend**. Rate l
 - Import `toast` from `@/lib/toast`, never from `sonner`: it loads sonner only when the page is idle or a toast is shown.
 - Code that only matters after a tap (dialogs, sheets, viewers) goes in its own file, loaded with `next/dynamic` and `ssr: false` on first open. Plain choices use a native `<select>`; the radix Select is for cases a native one can't handle.
 - Catalogue links use `prefetch={false}`. Listing pages query the database, and prefetching every visible link floods it.
-- Unbuilt pages are served by `src/app/(store)/[...slug]` from the `PLANNED_PAGES` list. Build the real route, then remove its entry.
+- `src/app/(store)/[...slug]` only answers unknown addresses with the 404 page inside the shop's layout. Error pages are `RoadScene`; the 404 words come from the CMS, the 500 words stay in `src/lib/error-copy.ts` because the database may be down.
+- The voice of every text is in [COPY-REVIEW.md](COPY-REVIEW.md): short, confident, plain words, no promises the shop has not confirmed, "Ask on WhatsApp" as the one WhatsApp label.
+- First copy lives in `prisma/content-seed.ts`: it only fills what is missing, so text staff have changed is never overwritten. Page headings (lookbook, gallery, contact, questions, tips, 404) are the `pages` content block, edited under Content → Page headings. Policy drafts carry `needsReview`, shown only in the admin.
+- Opening hours are `weekHours` in the `store` setting (Sunday first); the pure rules are in `src/lib/opening-hours.ts`. "Open now" is worked out in the browser, because pages are stored.
+- Articles and policies go through `prepareArticle` (`src/lib/article.ts`) for heading ids, contents and reading time. Walls of pictures or videos use `MediaWall`, which opens the shared `Lightbox`.
+- Every page's metadata comes from `pageMetadata` (`src/lib/seo.ts`): title without the shop's name, description, path, and `index: false` for private pages. Never write `openGraph` by hand: it would drop the shop's defaults. Share pictures are `/og/<kind>/<slug>` (`shareCard`), drawn in `src/server/share-card.tsx` with the fonts in `src/server/og-fonts`.
+- Structured data is built by pure functions in `src/lib/structured-data.ts` and leaves out whatever the shop has not supplied. `Breadcrumbs` (items from `trail()`) adds its own. A new public page also goes in `sitemapEntries` (`src/server/seo.ts`); demo products and sample looks stay out of it and are `noindex`.
+- Product picture text passes `pictureAlt` on the server, which adds the name and cars. Uploads take an `about` text that becomes the file name.
+- Statistics go through `track()` in `src/lib/analytics.ts`, with prices in paisa and never a name, phone number or key. Pages that open with a signed key (`/order`, `/bookings`, `/reset-password`) are never measured: go to them with `window.location`, not the router, so their address stays private.
 - Settings live in the `Setting` table as typed groups in `src/server/settings.ts`: read with `getSetting(key)` (defaults fill gaps), write with `saveSetting(key, value, tx)` inside the admin action's transaction. Store details, SEO and analytics come from `getStoreInfo()` (`src/server/store-info.ts`); the main phone and WhatsApp stay in `src/config/site.ts`.
+- Home page sections are in `src/components/home`, their queries in `src/server/home.ts`, their motion in `src/styles/home.css`. Wrap an element in `Reveal` to fade it in on scroll (never one with its own hover movement); the store layout holds the one `RevealObserver`. Never use it on the first screen: it would delay the page. Ask `src/lib/motion.ts` before running a heavy effect. The `pinned:` variant is the scroll story's large-screen layout. New fields in `homeSchema` need a default, or saved content fails to parse and the page falls back to the standard text.
+- Motion is one system, listed in [MOTION.md](MOTION.md): add every new animation there. Durations and easings are tokens in `tokens.css`, repeated in `src/lib/motion/tokens.ts` (a unit test compares them). CSS animations go in `motion.css`; script movements are variants in `src/lib/motion/variants.ts`, started with `play()`, which respects reduced motion. Building blocks: `card-motion`, `sweep` and `skeleton` utilities, and `Reveal`, `RollingText`, `Magnetic` (main buttons only), `CheckDraw`, `CopyIcon` in `src/components/motion`.
+- Move to another page from a script with `useNavRouter`, so the progress bar shows. A link that opens something here instead of leaving needs `data-stays`.
+- Labels float in the shop and sit above in the admin (`data-admin`). It needs the control to be a direct child of `Field` and to use `Input`, `Textarea` or `controlClasses`.
+- No `loading.tsx` on public pages: Next would answer 200 for pages that don't exist.
+- 3D is React Three Fiber without Drei, only through `RimArt`-style wrappers: picture first, `allows3D()`, loaded after the page, paused off screen, off when slow. `public/brand/rim.webp` is a render of `RimScene`.
+- GSAP and Lenis are imported only inside effects, on computers that allow motion. Motion (Framer Motion) is approved but not installed: CSS has covered everything so far.
 - CMS content is read through `src/server/content.ts`. Public content pages are static with `revalidate`, and every admin content action calls `revalidatePath` for the pages it changes (`revalidatePath('/', 'layout')` for anything in the store layout), so edits show without a redeploy.
+- Import `Image` from `@/components/ui/image`, never `next/image`: uploads then come straight from Cloudinary at the right width and format. Other Cloudinary pictures and videos go through `src/lib/cloudinary.ts`.
+- Product, service, blog and lookbook pages are stored (ISR), so they never read cookies or `searchParams`. What depends on the visitor is worked out in the browser: cards made with `getCards(ids, 'browser')` carry `fitRows`, shown by `LiveFitBadge` and `RailItem`; booking forms fill themselves in through `useBookingPrefill`.
+- Anything that changes products, prices, categories, brands, reviews or store settings calls `refreshShop()`; a stock change from an order calls `refreshStock(variantIds)` inside `after()` (both in `src/server/refresh.ts`). Common listings and facets are stored with `unstable_cache` under the `CATALOGUE` tag.
+- Pictures on the first screen take `priority`. `Image` then marks them important and leaves out the blurred stand-in, which counts as a picture that waits for the scripts. `ListFrame` sends product lists together with the page on a full load and shows a placeholder only when filters change.
+- `isPhone()` (`src/server/device.ts`) leaves large desktop-only parts out of dynamic pages for phones. Never use it on a stored page.
+- Zod stays out of files that every page loads: schemas live in `src/schemas`, plain types and constants in `src/lib` and `src/config`. `useActionForm` takes the schema, or a function that imports it for a form below a busy page.
+- Lists are paged: admin lists with `paged()` (`src/server/admin/lists.ts`), account lists with `ACCOUNT_PAGE`. Never order or show a list by Prisma's `_count` on orders: it counts the whole table first.
+- Search reads exact matches from the text indexes; misspelt words are compared only when nothing matches as typed (`searchCondition`).
+- Accessibility: everything that can be tapped is at least 44 px, reading text 16 px, labels 12 px or more. Dialogs with their own `Content` spread `useFocusReturn()`. After a failed form call `showErrors()`, which goes to the first wrong field. Scroll from scripts with `scrollBehavior()`. `CartAnnouncer` tells screen readers about cart changes. `tests/e2e/accessibility.spec.ts` checks all of this.
+- `src/instrumentation-client.ts` tells Zod not to generate code in the browser, which the security headers forbid. Keep it.
+- Security headers are in `src/config/security.ts`. The shop's policy goes out from `next.config.ts` and allows inline scripts, because stored pages cannot carry a nonce; the admin's comes from `src/proxy.ts` with a nonce per request. A new outside address (script, picture, video, frame) must be added there, or browsers block it. `admin-flows.spec.ts` fails when one is blocked.
+- Uploads are recognised by their contents with `detectPicture` (`src/server/private-files.ts`), never by name or type. Types and size limits are in `src/config/uploads.ts`. Anything the server downloads from a link goes through `storeImageFromUrl`, which refuses private addresses.
+- "Make it if it is not there yet" (`upsert` outside a transaction) goes through `onceMore` (`src/server/unique.ts`): two requests at the same moment otherwise crash.
+- Browser tests listen with `listenToConsole` (`tests/e2e/console.ts`). A new admin page goes in the list in `console.spec.ts`; awkward situations go in `edge-cases.spec.ts`.
+- A new file of admin actions must be added to the table in `tests/unit/permissions-db.test.ts`: the test calls every action as each role. A new public page must be reachable by a link or in the sitemap, so the crawler (`tests/e2e/links.spec.ts`) visits it.
 - New public actions that create orders or bookings check `getStoreInfo().maintenance` and answer `MAINTENANCE_REFUSAL`.
 - Staff alerts go through `alertStaff(kind, notice, lines)` and `alertLowStock` (`src/server/staff-alerts.ts`): bell plus email, each kind switchable in Settings → Alerts. Call them inside `after()`.
 - Order lines copy the variant's cost into `unitCostPaisa` when the order is placed; reports use it, falling back to today's cost.
 - `TextField` registers its field last, so an `onChange` passed to it is ignored: react to changes with `useWatch` + an effect. The Tiptap editor (`RichTextEditor`) is only loaded with `ssr: false` and uses `immediatelyRender: true`; without it the editor stays blank.
 - Products and orders are soft-deleted: every query filters on `deletedAt`. Stock changes always write a `StockMovement`.
 - Tests that need a database (`orders-db.test.ts`, all of `tests/e2e`) place real orders: use a test database, never the live one. The browser tests stop unless `DATABASE_URL` points to this computer. Set `LOCAL_FILES_DIR=.local` to read emails and uploads as files.
+- Bundle sizes: `pnpm analyze` (Next's own analyser; `@next/bundle-analyzer` needs webpack). Results and budgets are in [PERFORMANCE.md](PERFORMANCE.md).
 - Lighthouse on the owner's laptop: add `--throttling.cpuSlowdownMultiplier=1`. Its CPU scores about 250, so the default 4× slowdown gives misleading results.
 
 ### Commands
 
-`pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm build` · `pnpm test:e2e` (after a build) · `pnpm db:migrate` · `pnpm db:deploy` · `pnpm db:seed` · `pnpm order <number> [verify|reject|status]` (staff tool until the admin exists) · `pnpm brand:assets` · `pnpm demo:pictures` · `pnpm fonts:trim` (needs Python with fonttools and brotli)
+`pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm build` · `pnpm test:e2e` (after a build) · `pnpm analyze` · `pnpm db:migrate` · `pnpm db:deploy` · `pnpm db:seed` · `pnpm check:live` (is the live site ready? see [DEPLOYMENT.md](DEPLOYMENT.md)) · `pnpm db:backup` · `pnpm db:restore <file>` (into an empty database, see [BACKUPS.md](BACKUPS.md)) · `pnpm order <number> [verify|reject|status]` (staff tool until the admin exists) · `pnpm brand:assets` · `pnpm demo:pictures` · `pnpm fonts:trim` (needs Python with fonttools and brotli)
 
 ## Golden rules
 

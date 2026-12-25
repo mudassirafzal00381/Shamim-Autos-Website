@@ -1,11 +1,18 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 
 // Renders the description saved by the admin's rich text editor (Tiptap JSON) without
 // shipping the editor. Unknown node types are skipped, so nothing unsafe reaches the page.
 
 type Mark = { type: string; attrs?: { href?: string } };
-type Node = { type: string; text?: string; marks?: Mark[]; attrs?: { level?: number }; content?: Node[] };
+type Node = {
+  type: string;
+  text?: string;
+  marks?: Mark[];
+  attrs?: { level?: number; id?: string };
+  content?: Node[];
+};
 
 const isNode = (value: unknown): value is Node =>
   typeof value === 'object' && value !== null && typeof (value as Node).type === 'string';
@@ -48,6 +55,22 @@ function renderNodes(nodes: Node[] | undefined): ReactNode[] {
       case 'paragraph':
         return <p key={key}>{renderNodes(node.content)}</p>;
       case 'heading':
+        // With an id it belongs to an article under the page's h1, so it keeps its own level.
+        if (node.attrs?.id) {
+          const Tag = node.attrs.level === 3 ? 'h3' : 'h2';
+          return (
+            <Tag
+              key={key}
+              id={node.attrs.id}
+              className={cn(
+                'scroll-mt-24 text-fg',
+                Tag === 'h2' ? 'mt-6 type-h3 first:mt-0' : 'mt-2 type-h4',
+              )}
+            >
+              {renderNodes(node.content)}
+            </Tag>
+          );
+        }
         // The description sits under an h2, so every heading in it is an h3: levels never skip.
         return (
           <h3 key={key} className={node.attrs?.level === 2 ? 'type-h4' : 'font-display font-bold'}>

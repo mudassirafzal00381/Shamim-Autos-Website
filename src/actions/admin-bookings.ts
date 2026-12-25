@@ -34,6 +34,11 @@ import { getSetting, saveSetting } from '@/server/settings';
 
 const id = z.string().min(1).max(40);
 const refresh = () => revalidatePath('/admin', 'layout');
+/** The contact page's "Open now" badge knows the closed days. */
+const refreshClosedDays = () => {
+  revalidatePath('/contact');
+  refresh();
+};
 
 export async function bookingStatusAction(
   bookingId: string,
@@ -162,7 +167,7 @@ export async function blockDateAction(
     const parsed = blockSchema.safeParse(input);
     if (!parsed.success) return invalid(parsed.error);
     const affected = await blockDate(parsed.data.day, parsed.data.reason, admin);
-    refresh();
+    refreshClosedDays();
     return { ok: true, affected };
   });
 }
@@ -171,7 +176,7 @@ export async function unblockDateAction(blockedId: string): Promise<ActionResult
   return withAdmin('bookings', async (admin) => {
     if (!id.safeParse(blockedId).success) return { ok: false, message: 'That day was not found.' };
     await unblockDate(blockedId, admin);
-    refresh();
+    refreshClosedDays();
     return { ok: true };
   });
 }

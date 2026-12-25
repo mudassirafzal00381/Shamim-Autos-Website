@@ -1,6 +1,6 @@
 import { Heart, Wrench } from 'lucide-react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import type { ReactNode } from 'react';
 import { CarLine } from '@/components/brand/CarLine';
 import { Badge, type BadgeStatus } from '@/components/ui/badge';

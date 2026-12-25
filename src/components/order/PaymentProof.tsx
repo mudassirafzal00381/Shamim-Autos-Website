@@ -1,6 +1,7 @@
 'use client';
 
-import { CircleAlert, CircleCheck } from 'lucide-react';
+import { CheckDraw } from '@/components/motion/CheckDraw';
+import { CircleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { type SubmitEvent, useState } from 'react';
 import { Button, WhatsAppButton } from '@/components/ui/button';
@@ -56,7 +57,7 @@ export function PaymentProof({
         role="status"
         className="flex items-start gap-3 rounded-card border border-line-strong bg-surface p-5 type-body"
       >
-        <CircleCheck className="mt-0.5 size-5 shrink-0 text-accent-ink" aria-hidden />
+        <CheckDraw className="mt-0.5 size-5 shrink-0 text-accent-ink" />
         We have your screenshot. We will check it and confirm your order.
       </p>
     );
@@ -73,13 +74,12 @@ export function PaymentProof({
         {rejectReason !== undefined && rejectReason !== null && (
           <p className="flex items-start gap-2 text-danger-ink type-body">
             <CircleAlert className="mt-1 size-4 shrink-0" aria-hidden />
-            We could not match your last payment{rejectReason && `: ${rejectReason}`}. Please send the correct
+            We could not match your last payment{rejectReason && `: ${rejectReason}`}. Send the correct
             screenshot.
           </p>
         )}
         <p className="text-muted type-body">
-          Pay to this account, then upload the screenshot here. We start on your order once we have checked
-          it.
+          Pay to this account, then upload the screenshot here. We start once it is checked.
         </p>
       </div>
       <PaymentAccounts accounts={accounts} />

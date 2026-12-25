@@ -1,7 +1,7 @@
 'use client';
 
 import { MoveHorizontal } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import { type PointerEvent, useRef, useState } from 'react';
 
 type Props = { title: string; before: string; after: string; sizes: string };

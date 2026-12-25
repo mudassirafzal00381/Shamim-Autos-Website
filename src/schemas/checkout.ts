@@ -81,7 +81,7 @@ export const checkoutSchema = withAddressRules(
     payment: z.enum(['COD', 'JAZZCASH', 'EASYPAISA', 'BANK_TRANSFER'], {
       error: 'Choose how you want to pay.',
     }),
-    terms: z.boolean().refine((value) => value, 'Please accept the terms to place your order.'),
+    terms: z.boolean().refine((value) => value, 'Accept the terms to place your order.'),
   }),
 );
 

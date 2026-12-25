@@ -13,6 +13,10 @@ import { signKey } from './signed-keys';
 export const orderLink = (order: { id: string; number: string }) =>
   `${site.url}/order/${order.number}?key=${signKey('order', order.id)}`;
 
+/** Where a message sends the customer: after delivery straight to "How are your parts?". */
+const eventLink = (order: { id: string; number: string }, event: OrderEvent) =>
+  orderLink(order) + (event === 'delivered' ? '#review' : '');
+
 /** The message a new status calls for. Steps such as "packed" are only shown on the timeline. */
 export const eventForStatus = (status: OrderStatus): OrderEvent | null =>
   (
@@ -43,7 +47,7 @@ export async function emailOrderUpdate(orderId: string, event: OrderEvent): Prom
     return await sendEmail({
       to: order.contactEmail,
       subject: orderEmailSubject(event, order.number),
-      body: OrderEmail({ event, order, link: orderLink(order), rejectReason }),
+      body: OrderEmail({ event, order, link: eventLink(order, event), rejectReason }),
     });
   } catch (error) {
     console.error(`Order email "${event}" failed`, error);
@@ -63,7 +67,7 @@ export async function whatsappUpdateLink(orderId: string, event: OrderEvent): Pr
     courier: order.courier ?? 'our courier',
     tracking: order.trackingNumber ?? '',
     refund: formatPaisa(order.refundedPaisa),
-    link: orderLink(order),
+    link: eventLink(order, event),
   });
   return customerWhatsappLink(order.contactPhone, message);
 }

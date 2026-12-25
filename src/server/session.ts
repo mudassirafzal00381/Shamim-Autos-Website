@@ -2,6 +2,7 @@ import 'server-only';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { auth } from './auth';
+import { onceMore } from './unique';
 import { db } from './db';
 
 const accountSelect = {
@@ -29,12 +30,19 @@ export const getAccount = cache(async () => {
   // Staff accounts have no customer record until they open the shop's account pages.
   const customer =
     user.customer ??
-    (await db().customer.upsert({
-      where: { userId: user.id },
-      create: { userId: user.id, name: user.name ?? 'Customer', phone: user.phone ?? '', email: user.email },
-      update: {},
-      select: { id: true },
-    }));
+    (await onceMore(() =>
+      db().customer.upsert({
+        where: { userId: user.id },
+        create: {
+          userId: user.id,
+          name: user.name ?? 'Customer',
+          phone: user.phone ?? '',
+          email: user.email,
+        },
+        update: {},
+        select: { id: true },
+      }),
+    ));
   return {
     userId: user.id,
     customerId: customer.id,

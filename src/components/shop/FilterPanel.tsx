@@ -175,7 +175,7 @@ function CategoryList({
             prefetch={false}
             href={hrefFor(null)}
             aria-current={active === null ? 'page' : undefined}
-            className="flex min-h-10 items-center type-small hover:text-accent-ink aria-[current=page]:font-bold aria-[current=page]:text-accent-ink"
+            className="flex min-h-11 items-center type-small hover:text-accent-ink aria-[current=page]:font-bold aria-[current=page]:text-accent-ink"
           >
             Everything
           </Link>
@@ -190,7 +190,7 @@ function CategoryList({
               href={hrefFor(node.path)}
               aria-current={active === node.path ? 'page' : undefined}
               className={cn(
-                'flex min-h-10 items-center type-small hover:text-accent-ink aria-[current=page]:font-bold aria-[current=page]:text-accent-ink',
+                'flex min-h-11 items-center type-small hover:text-accent-ink aria-[current=page]:font-bold aria-[current=page]:text-accent-ink',
                 depth === 0 && 'font-medium',
                 open && 'text-fg',
                 !open && depth > 0 && 'text-muted',

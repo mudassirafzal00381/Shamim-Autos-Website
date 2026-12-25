@@ -86,11 +86,12 @@ export async function getCustomerOrder(number: string, customerId: string): Prom
   return row && toView(row);
 }
 
-export async function listCustomerOrders(customerId: string, take?: number) {
+export async function listCustomerOrders(customerId: string, take: number, skip = 0) {
   return db().order.findMany({
     where: { customerId, deletedAt: null },
     orderBy: { createdAt: 'desc' },
     take,
+    skip,
     select: {
       number: true,
       status: true,

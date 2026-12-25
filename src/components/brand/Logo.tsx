@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { site } from '@/config/site';
 import { cn } from '@/lib/utils';
@@ -15,7 +15,11 @@ export function Logo({
   lazy?: boolean;
 }) {
   return (
-    <Link href="/" aria-label={`${site.name}, home`} className={cn('block shrink-0', className)}>
+    <Link
+      href="/"
+      aria-label={`${site.name}, home`}
+      className={cn('flex min-h-11 shrink-0 items-center', className)}
+    >
       <Image
         src="/brand/logo-full.png"
         alt=""

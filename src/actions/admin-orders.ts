@@ -11,6 +11,7 @@ import { emailOrderUpdate, whatsappUpdateLink } from '@/server/order-notify';
 import { addOrderNote, refundOrder, updateTracking } from '@/server/admin/orders';
 import { eventForStatus } from '@/server/order-notify';
 import { changeOrderStatus, rejectPayment, verifyPayment } from '@/server/orders';
+import { refreshStock } from '@/server/refresh';
 import type { OrderStatus } from '@/generated/prisma/enums';
 import { fieldProblem, invalid } from '@/lib/action-result';
 import { parseRupees } from '@/lib/money';
@@ -96,7 +97,7 @@ export async function changeStatusAction(orderId: string, input: unknown): Promi
     if (!parsed.success) return invalid(parsed.error);
     const before = await db().order.findUnique({
       where: { id: orderId },
-      select: { number: true, status: true },
+      select: { number: true, status: true, items: { select: { variantId: true } } },
     });
     const result = await changeOrderStatus(orderId, {
       ...parsed.data,
@@ -113,6 +114,9 @@ export async function changeStatusAction(orderId: string, input: unknown): Promi
       after: { status: parsed.data.to },
       details: { name: before?.number },
     });
+    // A cancelled or returned order puts its stock back on sale.
+    if (before && (parsed.data.to === 'CANCELLED' || parsed.data.to === 'RETURNED'))
+      after(() => refreshStock(before.items.flatMap(({ variantId }) => variantId ?? [])));
     const event = eventForStatus(parsed.data.to);
     if (event) after(() => emailOrderUpdate(orderId, event));
     revalidatePath('/admin', 'layout');

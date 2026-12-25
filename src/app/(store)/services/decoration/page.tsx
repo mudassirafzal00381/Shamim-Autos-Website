@@ -1,8 +1,11 @@
 import { ArrowRight, CalendarCheck, Camera } from 'lucide-react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { pageMetadata } from '@/lib/seo';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/content/JsonLd';
+import { serviceLd } from '@/lib/structured-data';
 import { ServiceFaqs } from '@/components/services/ServiceFaqs';
 import { BookingForm } from '@/components/services/BookingForm';
 import { PickButton } from '@/components/services/PickButton';
@@ -10,30 +13,26 @@ import { QuoteForm } from '@/components/services/QuoteForm';
 import { Block, FormPanel, OfferingGrid, ServiceHero } from '@/components/services/ServiceParts';
 import { Button, WhatsAppButton } from '@/components/ui/button';
 import { whatsappLink } from '@/config/site';
-import { bookingPrefill, getLookbookTeaser, getService } from '@/server/services';
+import { getLookbookTeaser, getService } from '@/server/services';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Decoration and installation',
   description:
     'LED and ambient lights, seat covers, wraps and vinyl, body kits, Android panels and cameras fitted at our workshop. Book a time or get a custom quote.',
-  alternates: { canonical: '/services/decoration' },
-};
+  path: '/services/decoration',
+});
 
-type Props = { searchParams: Promise<{ product?: string }> };
+// The same page for everyone; the forms fill in a known customer's details in the browser.
+export const revalidate = 3600;
 
-export default async function DecorationPage({ searchParams }: Props) {
-  const [service, prefill, lookbook, { product }] = await Promise.all([
-    getService('decoration'),
-    bookingPrefill(),
-    getLookbookTeaser(),
-    searchParams,
-  ]);
+export default async function DecorationPage() {
+  const [service, lookbook] = await Promise.all([getService('decoration'), getLookbookTeaser()]);
   if (!service) notFound();
 
   return (
     <>
+      <JsonLd data={serviceLd(service)} />
       <ServiceHero
-        eyebrow="Fitted at our workshop"
         title={service.name}
         description={service.summary}
         imageUrl={service.imageUrl}
@@ -47,7 +46,7 @@ export default async function DecorationPage({ searchParams }: Props) {
             <Button asChild variant="secondary" size="lg">
               <Link href="#custom">
                 <Camera aria-hidden />
-                Get a custom quote
+                Get a quote
               </Link>
             </Button>
           </>
@@ -56,7 +55,7 @@ export default async function DecorationPage({ searchParams }: Props) {
 
       <div className="container-page grid gap-section py-section">
         {service.offerings.length > 0 && (
-          <Block id="services" eyebrow="What we fit" title="Our decoration services">
+          <Block id="services" title="What we fit">
             <OfferingGrid
               items={service.offerings}
               action={(item) => (
@@ -76,7 +75,7 @@ export default async function DecorationPage({ searchParams }: Props) {
         )}
 
         {lookbook.length > 0 && (
-          <Block id="lookbook" eyebrow="Lookbook" title="Cars we have finished">
+          <Block id="lookbook" title="Fresh from the workshop">
             <ul className="grid gap-4 sm:grid-cols-3">
               {lookbook.map((item, index) => (
                 <li
@@ -110,14 +109,13 @@ export default async function DecorationPage({ searchParams }: Props) {
           </Block>
         )}
 
-        <Block id="book" eyebrow="Book online" title="Book an installation">
+        <Block id="book" title="Book an installation">
           <FormPanel
             aside={
               <div className="grid gap-3 rounded-card border border-line bg-surface p-6">
                 <h3 className="type-h4">Bought the parts elsewhere?</h3>
                 <p className="text-muted type-body">
-                  We fit those too. Tell us what you have under products, and we will check it fits before you
-                  come.
+                  We fit those too. Tell us what you have, and we check it before you come.
                 </p>
                 <WhatsAppButton href={whatsappLink('Hi Shamim Autos, I want to book a decoration fitting.')}>
                   Ask on WhatsApp
@@ -131,21 +129,18 @@ export default async function DecorationPage({ searchParams }: Props) {
               oilBrands={[]}
               addons={service.addons.map(({ id, name, pricePaisa }) => ({ id, name, pricePaisa }))}
               offerings={service.offerings.map(({ id, name }) => ({ id, name }))}
-              prefill={{ ...prefill, products: product?.slice(0, 200) ?? '' }}
             />
           </FormPanel>
         </Block>
 
         <Block
           id="custom"
-          eyebrow="Something special?"
-          title="Get a custom quote"
-          description="Full wraps, custom lighting or a complete styling job: send photos of your car and what you have in mind."
+          title="Get a quote"
+          description="Full wraps, custom lighting, a complete restyle. Send photos of your car and tell us the idea."
         >
           <FormPanel>
             <QuoteForm
               service="decoration"
-              prefill={prefill}
               descriptionHint="What you want done, and any colours, brands or ideas you have."
             />
           </FormPanel>

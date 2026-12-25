@@ -147,9 +147,24 @@ export const ALL_CITIES: readonly string[] = Object.values(PROVINCES)
 export const provinceOf = (city: string): string | null =>
   Object.entries(PROVINCES).find(([, cities]) => (cities as readonly string[]).includes(city))?.[0] ?? null;
 
-/** For the city box: every city, then a way out for smaller towns. */
+/** Most orders go to these, so the list starts with them. */
+const BIG_CITIES = [
+  'Karachi',
+  'Lahore',
+  'Islamabad',
+  'Rawalpindi',
+  'Faisalabad',
+  'Multan',
+  'Gujranwala',
+  'Peshawar',
+];
+
+/** For the city box: the big cities, all others by name, then a way out for smaller towns. */
 export const CITY_OPTIONS = [
-  ...ALL_CITIES.map((name) => ({ value: name, label: name })),
+  ...[...BIG_CITIES, ...ALL_CITIES.filter((name) => !BIG_CITIES.includes(name))].map((name) => ({
+    value: name,
+    label: name,
+  })),
   { value: OTHER_CITY, label: 'Other city or town' },
 ];
 

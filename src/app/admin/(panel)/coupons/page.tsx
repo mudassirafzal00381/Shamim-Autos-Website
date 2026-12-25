@@ -3,18 +3,25 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Empty, PageHeader, Panel, TableWrap, Tag, tableClasses } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
+import { Pagination } from '@/components/ui/pagination';
 import { formatDate } from '@/lib/admin-format';
 import { COUPON_STATE_LABEL, couponState, couponSummary } from '@/lib/coupon-text';
 import { listCoupons } from '@/server/admin/money';
+import { hrefWith } from '@/server/admin/lists';
 import { requireAdmin } from '@/server/admin/session';
 
 export const metadata: Metadata = { title: 'Coupons' };
 
 const TONE = { on: 'good', off: 'muted', scheduled: 'info', ended: 'muted', 'used-up': 'warn' } as const;
 
-export default async function CouponsPage() {
+export default async function CouponsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireAdmin('money', '/admin/coupons');
-  const coupons = await listCoupons();
+  const params = await searchParams;
+  const { rows: coupons, page, pages } = await listCoupons(params);
   const now = new Date();
 
   return (
@@ -92,6 +99,11 @@ export default async function CouponsPage() {
             }
           />
         )}
+        <Pagination
+          page={page}
+          total={pages}
+          hrefFor={(to) => hrefWith('/admin/coupons', params, { page: String(to) })}
+        />
       </Panel>
     </>
   );

@@ -32,7 +32,7 @@ const COPY: Record<OrderEvent, { subject: string; title: string; text: string; b
   placed: {
     subject: 'We have your order',
     title: 'Thank you for your order',
-    text: 'We have received your order and will confirm it soon.',
+    text: 'Your order is with us. We confirm it soon.',
     button: 'View your order',
   },
   paymentVerified: {
@@ -74,7 +74,7 @@ const COPY: Record<OrderEvent, { subject: string; title: string; text: string; b
   delivered: {
     subject: 'Delivered: order',
     title: 'Your order was delivered',
-    text: 'We hope everything fits and looks great. How did we do? Your review helps other drivers choose the right part.',
+    text: 'How did we do? Your review helps other drivers choose the right part.',
     button: 'Tell us how we did',
   },
   cancelled: {

@@ -1,7 +1,7 @@
 'use client';
 
 import { GitCompareArrows, X } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { FitBadge } from '@/components/product/FitBadge';
 import { QuickAddButton } from '@/components/product/CardActions';
@@ -68,7 +68,7 @@ export function CompareView() {
       <ListEmpty
         Icon={GitCompareArrows}
         title="Nothing to compare yet"
-        text="Tap the compare button on up to four products, then come back here to see them side by side."
+        text="Tap the compare button on up to four products to line them up here."
       />
     );
 
@@ -100,7 +100,7 @@ export function CompareView() {
         tabIndex={0}
         role="region"
         aria-label="Comparison table"
-        className="overflow-x-auto rounded-card border border-line focus-visible:shadow-glow-md focus-visible:outline-none"
+        className="overflow-x-auto rounded-card border border-line"
       >
         <table
           className="w-full table-fixed border-collapse text-left type-small"
@@ -133,7 +133,7 @@ export function CompareView() {
                         type="button"
                         onClick={() => toggle(card.id)}
                         aria-label={`Remove ${card.name} from compare`}
-                        className="absolute top-2 right-2 grid size-10 place-items-center rounded-pill bg-void/80 text-white backdrop-blur hover:text-neon"
+                        className="absolute top-2 right-2 grid size-11 place-items-center rounded-pill bg-void/80 text-white backdrop-blur hover:text-neon"
                       >
                         <X className="size-4" aria-hidden />
                       </button>

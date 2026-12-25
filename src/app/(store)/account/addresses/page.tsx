@@ -1,9 +1,15 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { AddressBook } from '@/components/account/AddressBook';
 import { db } from '@/server/db';
 import { requireAccount } from '@/server/session';
 
-export const metadata: Metadata = { title: 'Your addresses' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Your addresses',
+  description: 'Delivery addresses saved in your account.',
+  path: '/account/addresses',
+  index: false,
+});
 
 export default async function AddressesPage() {
   const { customerId, name, phone } = await requireAccount('/account/addresses');

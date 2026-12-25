@@ -1,25 +1,32 @@
 import { BadgeCheck, MessageSquareText } from 'lucide-react';
-import Image from 'next/image';
-import { WhatsAppButton } from '@/components/ui/button';
+import Image from '@/components/ui/image';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import { Rating } from '@/components/ui/rating';
-import { whatsappLink } from '@/config/site';
 import type { ReviewSummary } from '@/server/product';
 import { HelpfulButton } from './HelpfulButton';
 
 const dateFormat = new Intl.DateTimeFormat('en-PK', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export function Reviews({ summary, productName }: { summary: ReviewSummary; productName: string }) {
+/** Reviews are written on the order, which guests open from the link we sent them. */
+const WriteReview = () => (
+  <Button asChild variant="secondary" size="sm" className="justify-self-start">
+    <Link href="/account/orders" prefetch={false}>
+      Open your orders
+    </Link>
+  </Button>
+);
+
+export function Reviews({ summary }: { summary: ReviewSummary }) {
   if (summary.count === 0)
     return (
       <div className="grid justify-items-start gap-4 rounded-card border border-line bg-surface p-6">
         <MessageSquareText className="size-8 text-accent-ink" aria-hidden />
         <p className="type-body">
-          No reviews yet. Bought this from us? Send us your photos and a few words on WhatsApp and we will add
-          your review.
+          No reviews yet. Bought it here? After delivery, write the first one from your order: use the link we
+          sent you, or sign in.
         </p>
-        <WhatsAppButton href={whatsappLink(`Hi Shamim Autos, I want to review ${productName}.`)} size="sm">
-          Send a review
-        </WhatsAppButton>
+        <WriteReview />
       </div>
     );
 
@@ -48,6 +55,10 @@ export function Reviews({ summary, productName }: { summary: ReviewSummary; prod
             );
           })}
         </dl>
+        <p className="text-muted type-small">
+          Bought it here? Write your review from your order: use the link we sent you, or sign in.
+        </p>
+        <WriteReview />
       </div>
       <ul className="grid gap-4">
         {summary.reviews.map((review) => (

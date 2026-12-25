@@ -29,7 +29,7 @@ export function DepartmentTabs({
           aria-current={active === key ? 'page' : undefined}
           className={cn(
             'flex h-11 items-center justify-center gap-2 rounded-pill px-2 font-display text-sm font-bold whitespace-nowrap transition-[background-color,color,box-shadow] duration-base sm:h-12 sm:px-6 sm:text-base',
-            active === key ? 'bg-neon text-void shadow-glow-sm' : 'text-muted hover:text-fg',
+            active === key ? 'bg-fg text-bg' : 'text-muted hover:text-fg',
           )}
         >
           <Icon className="size-4 max-sm:hidden" aria-hidden />

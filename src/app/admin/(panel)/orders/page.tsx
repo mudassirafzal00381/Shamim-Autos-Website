@@ -142,7 +142,7 @@ export default async function OrdersPage({ searchParams }: PageProps<'/admin/ord
                         </span>
                       </td>
                       <td className="tabular-nums">
-                        {order._count.items}
+                        {order.itemCount}
                         <span className="block type-mono-label text-muted">
                           {order.deliveryMethod === 'PICKUP' ? 'Pickup' : 'Courier'}
                         </span>

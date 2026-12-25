@@ -13,10 +13,7 @@ export default function VehicleDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent
-        title="Your car"
-        description="Tell us once. The shop then shows the parts that fit it, on this device."
-      >
+      <DialogContent title="Your car" description="Tell us once. The shop shows what fits.">
         {vehicle && (
           <div className="flex items-center gap-3 rounded-card border border-neon/40 bg-surface p-4 shadow-glow-sm">
             <CarFront className="size-6 shrink-0 text-accent-ink" aria-hidden />

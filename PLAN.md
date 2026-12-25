@@ -52,7 +52,7 @@ The schema is [prisma/schema.prisma](prisma/schema.prisma), which is the only so
 - **Catalogue:** category tree, brands, products, variants, images, specs, vehicle compatibility, stock log, reviews, wishlist
 - **Sales:** carts, orders, order items, status history, payments with proof, payment accounts, shipping zones and rates, coupons
 - **Services:** services, packages, bookings, slot rules, blocked dates, quote requests with images, oil recommendations
-- **Content:** content blocks, blog, FAQs, lookbook, testimonials, newsletter subscribers
+- **Content:** content blocks, blog, FAQs, lookbook, gallery, contact messages, testimonials, newsletter subscribers
 - **System:** settings, notifications, activity log, rate limits
 
 The first migration also adds checks Prisma cannot express: stock and prices never negative, order totals that add up, ratings from 1 to 5, years in order, and one default shipping zone.
@@ -78,9 +78,11 @@ The first migration also adds checks Prisma cannot express: stock and prices nev
 | `/services/oil-change`, `/services/turning`, `/services/decoration` | Each service, with its booking or quote form (Oil Finder on the oil change page) |
 | `/bookings/[reference]` | A booking: confirmation, add to calendar, move or cancel. Opened with a signed link or by the signed-in customer. `/calendar` is the .ics file. |
 | `/lookbook`, `/lookbook/[slug]` | Finished cars, with the products used |
-| `/blog`, `/blog/[slug]` | Articles |
+| `/og/product/…`, `/og/category/…`, `/og/tip/…` | Share pictures, drawn on request |
+| `/sitemap.xml`, `/robots.txt` | For search engines |
+| `/blog`, `/blog/category/[category]`, `/blog/[slug]` | Articles |
 | `/wishlist` | Saved products |
-| `/about`, `/contact`, `/faq` | Information |
+| `/about`, `/gallery`, `/contact`, `/faq` | Information |
 | `/policies/[slug]` | Shipping, returns, privacy, terms |
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | Auth |
 | `/account` | Overview, with `/orders`, `/addresses`, `/garage`, `/wishlist`, `/bookings`, `/profile` |
@@ -104,7 +106,8 @@ The first migration also adds checks Prisma cannot express: stock and prices nev
 | `/admin/coupons`, `/new`, `/[id]` | Coupons |
 | `/admin/shipping`, `/admin/payment-settings` | Delivery zones and rates; payment methods and accounts |
 | `/admin/reviews` | Review approval |
-| `/admin/content/…` | Home, services, lookbook, about, FAQs, policies and blog |
+| `/admin/content/…` | Home, services, lookbook, about, gallery, page headings, FAQs, policies and blog |
+| `/admin/messages` | Messages from the contact page |
 | `/admin/reports` | Sales, categories, payment methods, top products, profit, bookings; `/admin/reports-file` gives CSVs |
 | `/admin/staff` | Staff accounts and roles (owner) |
 | `/admin/settings` | Store details, SEO, analytics, maintenance, alerts, WhatsApp messages (owner) |
@@ -117,7 +120,7 @@ Roles: Owner has everything. Manager has the catalogue, orders, bookings, custom
 
 ### API
 
-`/api/auth/[...nextauth]`, `/api/search/suggest`, `/api/cron/hourly` (sale prices, booking reminders), `/api/files/...` (local pictures in development). Admin only: `/admin/upload` (catalogue pictures), `/admin/products-file` (template and export), `/admin/inventory-file` (stock export), `/admin/files/payment/[orderId]` (payment screenshots).
+`/api/auth/[...nextauth]`, `/api/search/suggest`, `/api/reviews` (a review of a delivered part, with photos), `/api/cron/hourly` (sale prices, booking reminders), `/api/files/...` (local pictures in development). Admin only: `/admin/upload` (catalogue pictures), `/admin/products-file` (template and export), `/admin/inventory-file` (stock export), `/admin/files/payment/[orderId]` (payment screenshots).
 
 ## 5. Risks
 

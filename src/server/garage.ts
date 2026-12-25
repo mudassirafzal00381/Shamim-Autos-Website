@@ -14,7 +14,7 @@ export async function addGarageCar(
     select: { id: true, variants: { where: { name: variant ?? '' }, select: { id: true } } },
   });
   if (!known)
-    return { ok: false, message: 'We do not have this car in our list yet. Please message us on WhatsApp.' };
+    return { ok: false, message: 'We do not have this car in our list yet. Message us on WhatsApp.' };
   const car = { modelId: known.id, variantId: known.variants[0]?.id ?? null, year };
 
   const cars = await db().garageVehicle.findMany({ where: { customerId } });

@@ -616,7 +616,7 @@ export async function duplicateProduct(id: string, userId: string) {
     const slug = await freeSlug(`${source.slug}-copy`, tx);
     const skus = new Set(
       (
-        await tx.productVariant.findMany({ where: { sku: { startsWith: 'COPY-' } }, select: { sku: true } })
+        await tx.productVariant.findMany({ where: { sku: { startsWith: 'COPY' } }, select: { sku: true } })
       ).map((row) => row.sku),
     );
     const copySku = (sku: string) => {

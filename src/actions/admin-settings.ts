@@ -12,6 +12,7 @@ import {
 } from '@/schemas/admin-settings';
 import { withAdmin } from '@/server/admin/session';
 import { saveAlertSettings, saveStoreSettings, saveTemplates } from '@/server/admin/settings';
+import { refreshShop } from '@/server/refresh';
 
 export async function storeSettingsAction(input: StoreInput): Promise<ActionResult> {
   return withAdmin('settings', async (admin) => {
@@ -19,7 +20,7 @@ export async function storeSettingsAction(input: StoreInput): Promise<ActionResu
     if (!parsed.success) return invalid(parsed.error);
     await saveStoreSettings(parsed.data, admin);
     // The footer, page titles and maintenance mode are on every store page.
-    revalidatePath('/', 'layout');
+    refreshShop();
     return { ok: true };
   });
 }

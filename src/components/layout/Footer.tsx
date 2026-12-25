@@ -1,4 +1,4 @@
-import { Banknote, Clock, Landmark, Mail, MapPin, Phone, Smartphone } from 'lucide-react';
+import { Banknote, ChevronDown, Clock, Landmark, Mail, MapPin, Phone, Smartphone } from 'lucide-react';
 import Link from 'next/link';
 import { BrandIcon } from '@/components/brand/BrandIcon';
 import { Logo } from '@/components/brand/Logo';
@@ -15,7 +15,7 @@ const PAYMENTS = [
   { label: 'Bank transfer', Icon: Landmark },
 ];
 
-const contactRow = 'type-small flex min-h-10 items-center gap-3 text-muted';
+const contactRow = 'type-small flex min-h-11 items-center gap-3 text-muted';
 const contactLink = `${contactRow} transition-colors hover:text-neon`;
 const icon = 'size-4 shrink-0 text-neon';
 
@@ -101,24 +101,31 @@ export async function Footer() {
 
         <nav
           aria-label="Footer"
-          className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-10 md:grid-cols-3 lg:grid-cols-5"
+          className="border-t border-line max-md:divide-y max-md:divide-line md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-10 md:pt-10 lg:grid-cols-5"
         >
           {FOOTER_COLUMNS.map((column) => (
-            <div key={column.title}>
-              <h2 className="mb-2 type-mono-label text-fg">{column.title}</h2>
-              <ul>
+            // Folded on phones, always open from tablets up (see footer-group in the stylesheet).
+            <details key={column.title} className="footer-group group">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between type-mono-label text-fg md:min-h-11 [&::-webkit-details-marker]:hidden">
+                <h2>{column.title}</h2>
+                <ChevronDown
+                  aria-hidden
+                  className="size-5 text-muted transition-transform duration-base group-open:rotate-180 md:hidden"
+                />
+              </summary>
+              <ul className="max-md:pb-4">
                 {column.links.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="flex min-h-10 items-center text-muted transition-colors type-small hover:text-neon"
+                      className="flex min-h-11 items-center text-muted transition-colors type-small hover:text-neon"
                     >
                       {link.label}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           ))}
         </nav>
 

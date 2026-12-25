@@ -92,7 +92,8 @@ export async function listAdminOrders(params: Params) {
         address: true,
         totalPaisa: true,
         createdAt: true,
-        _count: { select: { items: true } },
+        // Not `_count`: Prisma would count the lines of every order in the shop first.
+        items: { select: { id: true } },
       },
     }),
     db().order.count({ where }),
@@ -105,7 +106,11 @@ export async function listAdminOrders(params: Params) {
     Record<OrderStatus, number>
   >;
   return {
-    rows: rows.map((row) => ({ ...row, city: (row.address as { city?: string } | null)?.city ?? null })),
+    rows: rows.map(({ items, ...row }) => ({
+      ...row,
+      itemCount: items.length,
+      city: (row.address as { city?: string } | null)?.city ?? null,
+    })),
     total,
     page,
     pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),

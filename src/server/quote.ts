@@ -7,7 +7,8 @@ import {
   quoteShipping,
   reserve,
 } from '@/lib/pricing';
-import type { Quote, QuoteLine, quoteRequestSchema } from '@/lib/quote';
+import type { Quote, QuoteLine } from '@/lib/quote';
+import type { quoteRequestSchema } from '@/schemas/quote';
 import type { z } from 'zod';
 import { db } from './db';
 import { paymentProviders } from './payments';

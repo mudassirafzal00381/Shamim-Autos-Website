@@ -4,6 +4,7 @@ import { House, LayoutGrid, Search, ShoppingCart, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { useSearchPanel } from '@/stores/search';
 import { CartCount } from './CartLink';
 
 const ITEMS = [
@@ -42,14 +43,28 @@ export function BottomNav() {
           <li key={href}>
             <Link
               href={href}
+              // Search opens over this page with the box ready to type in, instead of loading a page first.
+              data-stays={href === '/search' ? '' : undefined}
+              onClick={(event) => {
+                if (href !== '/search' || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                event.preventDefault();
+                useSearchPanel.getState().setOpen(true);
+              }}
+              // Every page has this bar: fetching these ahead would cost each visitor about 80 KB.
+              prefetch={href === '/' ? undefined : false}
               aria-current={index === active ? 'page' : undefined}
               className={cn(
-                'flex h-full flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium transition-colors duration-base focus-visible:-outline-offset-2',
+                'flex h-full flex-col items-center justify-center gap-1 text-xs font-medium transition-[color,transform] duration-base ease-out-expo focus-visible:-outline-offset-2 active:scale-90 active:duration-fast',
                 index === active ? 'text-neon' : 'text-muted',
               )}
             >
               <span className="relative" data-cart-icon={href === '/cart' ? true : undefined}>
-                <Icon className="size-5" aria-hidden />
+                <Icon
+                  // The key replays the pop when the item becomes the current one.
+                  key={String(index === active)}
+                  className={cn('size-5', index === active && 'animate-heart-pop')}
+                  aria-hidden
+                />
                 {href === '/cart' && (
                   <span className="absolute -top-1 -right-1">
                     <CartCount />

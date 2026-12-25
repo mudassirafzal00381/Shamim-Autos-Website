@@ -43,11 +43,11 @@ export function VehicleBanner({ vehicle, ownCar, allParts, toggleHref }: Vehicle
   return (
     <div
       role="status"
-      className="relative flex flex-wrap items-center gap-x-4 gap-y-3 overflow-hidden rounded-card border border-neon/40 bg-surface p-4 shadow-glow-sm"
+      className="relative flex flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden rounded-card border border-neon/40 bg-surface py-2 pr-2 pl-4 sm:gap-x-4 sm:gap-y-3 sm:p-4"
     >
       <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-neon" />
-      <CarFront className="size-6 shrink-0 text-accent-ink" aria-hidden />
-      <p className="grow type-body">
+      <CarFront className="size-6 shrink-0 text-accent-ink max-sm:size-5" aria-hidden />
+      <p className="min-w-0 grow basis-0 type-body max-sm:type-small">
         {allParts ? (
           <>
             Showing all parts. Badges show what fits {ownCar ? 'your' : ''}{' '}
@@ -59,7 +59,7 @@ export function VehicleBanner({ vehicle, ownCar, allParts, toggleHref }: Vehicle
           </>
         )}
       </p>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-between">
         <Button asChild variant="secondary" size="sm">
           <Link prefetch={false} href={toggleHref} scroll={false}>
             {allParts ? 'Only parts that fit' : 'Show all parts'}

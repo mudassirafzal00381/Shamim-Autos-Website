@@ -1,12 +1,13 @@
 'use client';
 
-import { Plus, Trash2 } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useState, useTransition } from 'react';
-import { Controller, type FieldArrayPath, useFieldArray } from 'react-hook-form';
-import { aboutAction, blogAction, deleteBlogAction, policyAction } from '@/actions/admin-content';
+import { Controller } from 'react-hook-form';
+import { blogAction, deleteBlogAction, policyAction } from '@/actions/admin-content';
 import { PictureField } from '@/components/admin/PictureField';
+import { type PickableProduct, ProductPicker } from '@/components/admin/ProductPicker';
 import { useUnsavedGuard } from '@/components/admin/useUnsavedGuard';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/choice';
@@ -15,137 +16,15 @@ import { FormMessage } from '@/components/ui/form-message';
 import { Skeleton } from '@/components/ui/states';
 import { TextField } from '@/components/ui/text-field';
 import { useActionForm } from '@/hooks/use-action-form';
-import { aboutSchema, slugify } from '@/lib/content';
+import { BLOG_CATEGORIES, slugify } from '@/lib/content';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { type BlogInput, blogSchema, type PolicyInput, policySchema } from '@/schemas/admin-content';
-import type { z } from 'zod';
 
 const RichTextEditor = dynamic(() => import('../products/RichTextEditor'), {
   ssr: false,
   loading: () => <Skeleton className="h-60 w-full" />,
 });
-
-type AboutInput = z.input<typeof aboutSchema>;
-
-export function AboutEditor({ initial }: { initial: AboutInput }) {
-  const router = useRouter();
-  const { form, submit, message, pending } = useActionForm({
-    schema: aboutSchema,
-    defaultValues: initial,
-    action: aboutAction,
-    onDone: (current) => {
-      current.reset(current.getValues());
-      toast.success('About page saved.');
-      router.refresh();
-    },
-  });
-  useUnsavedGuard(form.formState.isDirty && !pending);
-  const sections = useFieldArray({ control: form.control, name: 'sections' as FieldArrayPath<AboutInput> });
-  const timeline = useFieldArray({ control: form.control, name: 'timeline' as FieldArrayPath<AboutInput> });
-
-  return (
-    <form noValidate onSubmit={submit} className="grid gap-6">
-      <Field label="Introduction" htmlFor="about-intro" error={form.formState.errors.intro?.message}>
-        <Textarea id="about-intro" rows={3} className="min-h-24" {...form.register('intro')} />
-      </Field>
-
-      <fieldset className="grid gap-4">
-        <legend className="mb-2 type-h4">Sections</legend>
-        {sections.fields.map((field, index) => (
-          <div key={field.id} className="grid gap-3 rounded-control border border-line p-3">
-            <div className="flex items-end gap-2">
-              <TextField
-                form={form}
-                name={`sections.${index}.title`}
-                label={`Section ${index + 1} heading`}
-                className="flex-1"
-              />
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                aria-label={`Remove section ${index + 1}`}
-                onClick={() => sections.remove(index)}
-              >
-                <Trash2 aria-hidden />
-              </Button>
-            </div>
-            <Field
-              label="Text"
-              htmlFor={`section-${index}`}
-              hint="Leave an empty line between paragraphs."
-              error={form.formState.errors.sections?.[index]?.body?.message}
-            >
-              <Textarea
-                id={`section-${index}`}
-                rows={5}
-                className="min-h-32"
-                {...form.register(`sections.${index}.body`)}
-              />
-            </Field>
-          </div>
-        ))}
-        {sections.fields.length < 8 && (
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            className="justify-self-start"
-            onClick={() => sections.append({ title: '', body: '' })}
-          >
-            <Plus aria-hidden /> Add a section
-          </Button>
-        )}
-      </fieldset>
-
-      <fieldset className="grid gap-4">
-        <legend className="mb-2 type-h4">Timeline</legend>
-        {timeline.fields.map((field, index) => (
-          <div
-            key={field.id}
-            className="grid gap-3 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,2fr)_auto] sm:items-start"
-          >
-            <TextField form={form} name={`timeline.${index}.year`} label="Year" inputMode="numeric" />
-            <TextField form={form} name={`timeline.${index}.title`} label="What happened" />
-            <TextField form={form} name={`timeline.${index}.text`} label="More detail" />
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              aria-label={`Remove timeline entry ${index + 1}`}
-              className="sm:mt-7"
-              onClick={() => timeline.remove(index)}
-            >
-              <Trash2 aria-hidden />
-            </Button>
-          </div>
-        ))}
-        {timeline.fields.length < 20 && (
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            className="justify-self-start"
-            onClick={() => timeline.append({ year: '', title: '', text: '' })}
-          >
-            <Plus aria-hidden /> Add a year
-          </Button>
-        )}
-      </fieldset>
-
-      {message && <FormMessage>{message}</FormMessage>}
-      <Button
-        type="submit"
-        loading={pending}
-        disabled={!form.formState.isDirty}
-        className="justify-self-start"
-      >
-        Save and publish
-      </Button>
-    </form>
-  );
-}
 
 export function PolicyEditor({ slug, initial }: { slug: string; initial: PolicyInput }) {
   const router = useRouter();
@@ -163,6 +42,18 @@ export function PolicyEditor({ slug, initial }: { slug: string; initial: PolicyI
   useUnsavedGuard(form.formState.isDirty && !pending);
   return (
     <form noValidate onSubmit={submit} className="grid gap-5">
+      {initial.needsReview && (
+        <div className="flex items-start gap-3 rounded-control border border-warn-ink/50 p-4">
+          <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-warn-ink" />
+          <div className="grid gap-1">
+            <p className="font-medium text-warn-ink">Draft — please review</p>
+            <p className="text-muted type-small">
+              This is a first draft. Check every promise, day count and cost against how the shop really
+              works, change what is wrong, then switch on “I have reviewed this page”.
+            </p>
+          </div>
+        </div>
+      )}
       <TextField form={form} name="title" label="Title" />
       <div className="grid gap-2">
         <span id={`${bodyId}-label`} className="font-medium type-small">
@@ -191,6 +82,19 @@ export function PolicyEditor({ slug, initial }: { slug: string; initial: PolicyI
           </div>
         )}
       />
+      {initial.needsReview && (
+        <Controller
+          control={form.control}
+          name="needsReview"
+          render={({ field }) => (
+            <Switch
+              label="I have reviewed this page"
+              checked={!field.value}
+              onCheckedChange={(reviewed) => field.onChange(!reviewed)}
+            />
+          )}
+        />
+      )}
       {message && <FormMessage>{message}</FormMessage>}
       <Button
         type="submit"
@@ -204,7 +108,15 @@ export function PolicyEditor({ slug, initial }: { slug: string; initial: PolicyI
   );
 }
 
-export function BlogForm({ postId, initial }: { postId: string | null; initial: BlogInput }) {
+export function BlogForm({
+  postId,
+  initial,
+  products,
+}: {
+  postId: string | null;
+  initial: BlogInput;
+  products: PickableProduct[];
+}) {
   const router = useRouter();
   const bodyId = useId();
   const [slugTouched, setSlugTouched] = useState(Boolean(postId));
@@ -281,9 +193,36 @@ export function BlogForm({ postId, initial }: { postId: string | null; initial: 
             )}
           />
         </div>
+        <Controller
+          control={form.control}
+          name="productIds"
+          render={({ field }) => (
+            <ProductPicker
+              label="Products in this post"
+              hint="Shown as a block inside the article. Up to 8."
+              products={products}
+              value={field.value}
+              onChange={field.onChange}
+              max={8}
+            />
+          )}
+        />
       </div>
 
       <aside className="grid gap-5 xl:sticky xl:top-20">
+        <Field label="Category" htmlFor="blog-category" error={form.formState.errors.category?.message}>
+          <select
+            id="blog-category"
+            className={cn(controlClasses, 'h-12 px-3 type-body')}
+            {...form.register('category')}
+          >
+            {BLOG_CATEGORIES.map((category) => (
+              <option key={category.key} value={category.key}>
+                {category.label}
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field label="Status" htmlFor="blog-status">
           <select
             id="blog-status"

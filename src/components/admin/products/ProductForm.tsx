@@ -1,9 +1,10 @@
 'use client';
 
+import { scrollBehavior } from '@/lib/motion';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Copy, ExternalLink, Plus, Trash2, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useId, useState, useTransition } from 'react';
 import { Controller, type FieldErrors, useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -147,7 +148,8 @@ export function ProductForm({
       toast.error('Please check the marked fields.');
       const first = document.querySelector<HTMLElement>('[aria-invalid="true"]');
       first?.focus();
-      if (problems.images && !first) document.getElementById('media')?.scrollIntoView({ behavior: 'smooth' });
+      if (problems.images && !first)
+        document.getElementById('media')?.scrollIntoView({ behavior: scrollBehavior() });
     },
   );
 

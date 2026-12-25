@@ -76,9 +76,26 @@
   z-index: var(--z-tooltip);
 }
 
+/* The space above a page that opens with its breadcrumbs. Sections further down use py-section. */
+@utility page-top {
+  padding-top: clamp(1.5rem, 3vw, 3rem);
+}
+
 @utility container-page {
   width: 100%;
   max-width: 1440px;
   margin-inline: auto;
   padding-inline: var(--space-gutter);
+}
+
+/* Footer links: folded on phones; from tablets up every group is open and its heading is only a heading. */
+@media (min-width: 768px) {
+  @supports selector(::details-content) {
+    .footer-group::details-content {
+      content-visibility: visible;
+    }
+    .footer-group > summary {
+      pointer-events: none;
+    }
+  }
 }

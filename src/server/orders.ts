@@ -1,5 +1,5 @@
 import 'server-only';
-import { Prisma } from '@/generated/prisma/client';
+import type { Prisma } from '@/generated/prisma/client';
 import { OTHER_CITY, provinceOf } from '@/config/cities';
 import {
   isManualPayment,
@@ -8,17 +8,16 @@ import {
   type OrderStatus,
   pakistanYear,
 } from '@/lib/order-status';
-import { formatPaisa } from '@/lib/money';
-import { hasIssues, type Quote, type quoteRequestSchema } from '@/lib/quote';
+import { formatPaisa, MAX_AMOUNT } from '@/lib/money';
+import { hasIssues, type Quote } from '@/lib/quote';
+import type { quoteRequestSchema } from '@/schemas/quote';
 import type { CheckoutData } from '@/schemas/checkout';
 import type { z } from 'zod';
 import { db } from './db';
 import { buildQuote } from './quote';
+import { isUniqueClash } from './unique';
 
 export type Tx = Prisma.TransactionClient;
-
-export const isUniqueClash = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 
 /** Stops the order when something ran out between pricing it and saving it. */
 class OrderConflict extends Error {}
@@ -44,33 +43,39 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   const existing = await findByKey(idempotencyKey);
   if (existing) return { ok: true, order: existing, isNew: false };
 
-  const { quote, couponId } = await buildQuote(
-    { ...input.cart, city: details.city, delivery: details.delivery, payment: details.payment },
-    { phone: details.phone },
-  );
-  const reject = (message: string): PlaceOrderResult => ({ ok: false, message, quote });
+  const price = () =>
+    buildQuote(
+      { ...input.cart, city: details.city, delivery: details.delivery, payment: details.payment },
+      { phone: details.phone },
+    );
+  const { quote, couponId } = await price();
+  /** Of two taps, the second may find the last item or the code already used, by the first one's own order. */
+  const reject = async (message: string, latest = quote): Promise<PlaceOrderResult> => {
+    const winner = await findByKey(idempotencyKey);
+    return winner ? { ok: true, order: winner, isNew: false } : { ok: false, message, quote: latest };
+  };
 
   if (!quote.lines.some((line) => line.quantity > 0))
     return reject('Your cart is empty or everything in it has sold out.');
-  if (hasIssues(quote))
-    return reject('Some items changed while you were shopping. Please check your cart below.');
-  if (quote.couponError) return reject(quote.couponError);
+  if (hasIssues(quote)) return reject('Some items changed while you were shopping. Check your cart below.');
+  if (quote.couponError)
+    return reject(`${quote.couponError} To order without the code, remove it from your order.`);
+  if (quote.total > MAX_AMOUNT)
+    return reject('This order is too large to place online. Call or message us and we will arrange it.');
   if (details.delivery === 'PICKUP' && !quote.pickupEnabled)
     return reject('Store pickup is not available right now.');
   if (details.delivery === 'COURIER' && !quote.shipping)
-    return reject('We need to arrange delivery for this order by hand. Please message us on WhatsApp.');
+    return reject('We need to arrange delivery for this order by hand. Message us on WhatsApp.');
   const payment = quote.payments.find((item) => item.method === details.payment);
-  if (!payment) return reject('That payment method is not available right now. Please choose another.');
+  if (!payment) return reject('That payment method is not available right now. Choose another.');
   if (payment.problem) return reject(payment.problem);
   if (quote.total !== input.expectedTotal)
-    return reject(
-      `The total is now ${formatPaisa(quote.total)}. Please check it and place your order again.`,
-    );
+    return reject(`The total is now ${formatPaisa(quote.total)}. Check it and place your order again.`);
 
   const customerId = input.customerId ?? (await guestCustomer(details));
   const customer = await db().customer.findUnique({ where: { id: customerId }, select: { isBlocked: true } });
   if (customer?.isBlocked)
-    return { ok: false, message: 'We cannot take this order online. Please call or message us.' };
+    return { ok: false, message: 'We cannot take this order online. Call or message us.' };
 
   try {
     const order = await db().$transaction(
@@ -78,7 +83,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
         // Always in the same sequence, so two orders with the same items wait instead of deadlocking.
         const lines = [...quote.lines].sort((a, b) => a.variantId.localeCompare(b.variantId));
         for (const line of lines) await takeStock(tx, line);
-        if (couponId) await useCoupon(tx, couponId);
+        if (couponId) await useCoupon(tx, couponId, details.phone);
         // Cost is copied onto the order, so profit reports stay right when a cost price changes later.
         const costs = new Map(
           (
@@ -163,7 +168,8 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     );
     return { ok: true, order, isNew: true };
   } catch (error) {
-    if (error instanceof OrderConflict) return { ok: false, message: error.message };
+    // With the new stock, so the customer sees what changed and can fix the cart.
+    if (error instanceof OrderConflict) return reject(error.message, (await price()).quote);
     // Two taps arrived together: the other one won, so show that order.
     if (isUniqueClash(error)) {
       const winner = await findByKey(idempotencyKey);
@@ -214,14 +220,22 @@ async function takeStock(tx: Tx, line: { variantId: string; quantity: number; na
     where: { id: line.variantId, isActive: true, stock: { gte: line.quantity } },
     data: { stock: { decrement: line.quantity } },
   });
-  if (!count) throw new OrderConflict(`Someone just bought the last ${line.name}. Please check your cart.`);
+  if (!count) throw new OrderConflict(`Someone just bought the last ${line.name}. Check your cart.`);
 }
 
-async function useCoupon(tx: Tx, couponId: string) {
-  const changed = await tx.$executeRaw`
+async function useCoupon(tx: Tx, couponId: string, phone: string) {
+  const [coupon] = await tx.$queryRaw<{ perCustomerLimit: number | null }[]>`
     UPDATE "Coupon" SET "usedCount" = "usedCount" + 1
-    WHERE "id" = ${couponId} AND "isActive" AND ("usageLimit" IS NULL OR "usedCount" < "usageLimit")`;
-  if (!changed) throw new OrderConflict('This code has just been used up. Remove it to continue.');
+    WHERE "id" = ${couponId} AND "isActive" AND ("usageLimit" IS NULL OR "usedCount" < "usageLimit")
+    RETURNING "perCustomerLimit"`;
+  if (!coupon) throw new OrderConflict('This code has just been used up. Remove it to continue.');
+  if (coupon.perCustomerLimit === null) return;
+  // The update holds the coupon until this order is saved, so an order sent at the same moment is counted here.
+  const used = await tx.order.count({
+    where: { couponId, contactPhone: phone, status: { not: 'CANCELLED' }, deletedAt: null },
+  });
+  if (used >= coupon.perCustomerLimit)
+    throw new OrderConflict('You have already used this code. Remove it to continue.');
 }
 
 async function countSales(

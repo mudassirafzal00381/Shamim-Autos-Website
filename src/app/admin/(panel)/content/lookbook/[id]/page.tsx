@@ -25,6 +25,7 @@ export default async function LookPage({ params }: PageProps<'/admin/content/loo
             slug: item.slug,
             description: item.description ?? '',
             vehicle: item.vehicle ?? '',
+            category: item.category,
             coverUrl: item.coverUrl,
             beforeUrl: item.beforeUrl ?? '',
             mediaUrls: item.mediaUrls,

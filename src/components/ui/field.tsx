@@ -3,7 +3,7 @@ import { type ComponentProps, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export const controlClasses =
-  'w-full rounded-control border border-control bg-surface text-fg transition-[border-color,box-shadow,background-color] duration-fast placeholder:text-muted hover:border-fg focus-visible:border-accent-ink focus-visible:shadow-glow-sm focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-danger-ink';
+  'control w-full rounded-control border border-control bg-surface text-fg transition-[border-color,box-shadow,background-color] duration-fast placeholder:text-muted hover:border-fg focus-visible:border-accent-ink focus-visible:shadow-glow-sm focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-danger-ink';
 
 type FieldProps = {
   label: string;
@@ -17,7 +17,7 @@ type FieldProps = {
 /** Label, hint and error for one control. Point the control's aria-describedby at `${htmlFor}-note`. */
 export function Field({ label, htmlFor, hint, error, className, children }: FieldProps) {
   return (
-    <div className={cn('grid content-start gap-2', className)}>
+    <div className={cn('field grid content-start gap-2', className)}>
       <label htmlFor={htmlFor} className="font-medium text-fg type-small">
         {label}
       </label>
@@ -36,10 +36,19 @@ export function Field({ label, htmlFor, hint, error, className, children }: Fiel
   );
 }
 
-export const Input = ({ className, ...props }: ComponentProps<'input'>) => (
-  <input className={cn(controlClasses, 'h-12 px-4 type-body', className)} {...props} />
+export const Input = ({ className, placeholder = ' ', ...props }: ComponentProps<'input'>) => (
+  // Never without a placeholder: the floating label asks CSS whether it shows, to know if the field is empty.
+  <input
+    placeholder={placeholder}
+    className={cn(controlClasses, 'h-12 px-4 type-body', className)}
+    {...props}
+  />
 );
 
-export const Textarea = ({ className, ...props }: ComponentProps<'textarea'>) => (
-  <textarea className={cn(controlClasses, 'min-h-32 resize-y px-4 py-3 type-body', className)} {...props} />
+export const Textarea = ({ className, placeholder = ' ', ...props }: ComponentProps<'textarea'>) => (
+  <textarea
+    placeholder={placeholder}
+    className={cn(controlClasses, 'min-h-32 resize-y px-4 py-3 type-body', className)}
+    {...props}
+  />
 );

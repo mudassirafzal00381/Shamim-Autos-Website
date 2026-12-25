@@ -53,7 +53,7 @@ export function CompatibilityTable({ rows }: { rows: Row[] }) {
         tabIndex={0}
         role="region"
         aria-label="Compatible cars table"
-        className="overflow-x-auto rounded-card border border-line focus-visible:shadow-glow-md focus-visible:outline-none"
+        className="overflow-x-auto rounded-card border border-line"
       >
         <table className="w-full min-w-[32rem] text-left type-small">
           <caption className="sr-only">Cars this part is listed for</caption>

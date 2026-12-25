@@ -15,9 +15,9 @@ import {
   type BulkOperation,
 } from '@/server/admin/products';
 import { withAdmin } from '@/server/admin/session';
+import { refreshShop } from '@/server/refresh';
 
 /** Product pages and listings read the database on each visit; this refreshes the few pages built ahead. */
-const refreshShop = () => revalidatePath('/', 'layout');
 
 export async function saveProductAction(
   input: ProductInput,

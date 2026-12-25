@@ -1,19 +1,23 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { CategoryHero } from '@/components/shop/CategoryHero';
 import { DepartmentTabs } from '@/components/shop/DepartmentTabs';
 import { ShopView } from '@/components/shop/ShopView';
-import { parseFilters, type SearchParams } from '@/lib/shop-filters';
+import { parseFilters, plainPage, type SearchParams } from '@/lib/shop-filters';
 import { vehicleLabel, vehicleParams } from '@/lib/vehicle';
 import { getSavedVehicle } from '@/server/vehicle';
 
 type Props = { searchParams: Promise<SearchParams> };
 
-export const metadata: Metadata = {
-  title: 'Shop car parts and decoration',
-  description:
-    'Spare parts, oils, lighting, interior and exterior styling for cars in Pakistan. Choose your car to see what fits. Delivery across Pakistan.',
-  alternates: { canonical: '/shop' },
-};
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const page = plainPage(parseFilters(await searchParams));
+  return pageMetadata({
+    title: `Shop car parts and decoration${page > 1 ? `, page ${page}` : ''}`,
+    description:
+      'Spare parts, oils, lighting, interior and exterior styling for cars in Pakistan. Choose your car to see what fits. Delivery across Pakistan.',
+    path: page > 1 ? `/shop?page=${page}` : '/shop',
+  });
+}
 
 export default async function ShopPage({ searchParams }: Props) {
   const [params, savedVehicle] = await Promise.all([searchParams, getSavedVehicle()]);
@@ -22,11 +26,11 @@ export default async function ShopPage({ searchParams }: Props) {
   const vehicle = filters.vehicle ?? savedVehicle;
 
   return (
-    <div className="container-page grid gap-8 py-8 sm:py-12">
+    <div className="container-page grid gap-4 py-4 sm:gap-8 sm:py-12">
       <CategoryHero
-        title={vehicle ? `Parts for the ${vehicleLabel(vehicle)}` : 'Shop everything'}
-        eyebrow="The full catalogue"
-        description="Spare parts for servicing and repairs, and decoration to make your car your own. Choose your car and we show only what fits."
+        title={vehicle ? `For your ${vehicleLabel(vehicle)}` : 'Shop everything'}
+        description={`Parts to keep it running. Styling to make it yours.${vehicle ? '' : ' Choose your car and see only what fits.'}`}
+        compact={Boolean(vehicle)}
         crumbs={[{ label: 'Home', href: '/' }, { label: 'Shop' }]}
         iconSlug="exterior-styling"
       />

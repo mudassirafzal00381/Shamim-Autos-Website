@@ -8,10 +8,18 @@ import { PictureField } from '@/components/admin/PictureField';
 import { useUnsavedGuard } from '@/components/admin/useUnsavedGuard';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/choice';
+import { Field } from '@/components/ui/field';
 import { FormMessage } from '@/components/ui/form-message';
 import { TextField } from '@/components/ui/text-field';
 import { useActionForm } from '@/hooks/use-action-form';
-import { type HomeInput, homeSchema } from '@/lib/content';
+import {
+  HOME_SECTIONS,
+  type HomeInput,
+  type HomeSectionKey,
+  homeSchema,
+  TRUST_ICONS,
+  type TrustIconName,
+} from '@/lib/content';
 import { toast } from '@/lib/toast';
 
 type Category = { id: string; name: string; depth: number };
@@ -61,7 +69,7 @@ export function HomeEditor({ initial, categories }: { initial: HomeInput; catego
       <Section title="Hero" text="The first thing visitors see.">
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField form={form} name="hero.line1" label="Headline, first line" />
-          <TextField form={form} name="hero.line2" label="Headline, second line (glowing)" />
+          <TextField form={form} name="hero.line2" label="Headline, second line" />
         </div>
         <TextField form={form} name="hero.text" label="Sub-headline" />
         <div className="grid gap-4 sm:grid-cols-3">
@@ -88,8 +96,15 @@ export function HomeEditor({ initial, categories }: { initial: HomeInput; catego
           form={form}
           name="hero.videoUrl"
           label="Background video address"
-          hint="Optional. A short silent MP4 from Cloudinary, under 4 MB. Plays on large screens only."
+          hint="Optional. A short silent MP4 from Cloudinary, under 3 MB. Plays on large screens only."
           placeholder="https://res.cloudinary.com/…/hero.mp4"
+        />
+        <TextField
+          form={form}
+          name="hero.webmUrl"
+          label="The same video as WebM"
+          hint="Optional and smaller. On Cloudinary, change the end of the address from .mp4 to .webm."
+          placeholder="https://res.cloudinary.com/…/hero.webm"
         />
       </Section>
 
@@ -97,19 +112,94 @@ export function HomeEditor({ initial, categories }: { initial: HomeInput; catego
         {trust.fields.map((field, index) => (
           <div
             key={field.id}
-            className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] sm:items-start"
+            className="grid gap-3 sm:grid-cols-[9rem_minmax(0,1fr)_minmax(0,2fr)_auto] sm:items-start"
           >
+            <Field label="Icon" htmlFor={`trust-icon-${index}`}>
+              <select
+                id={`trust-icon-${index}`}
+                className="h-12 w-full rounded-control border border-control bg-surface px-3 type-body"
+                {...form.register(`trust.${index}.icon`)}
+              >
+                {(Object.keys(TRUST_ICONS) as TrustIconName[]).map((name) => (
+                  <option key={name} value={name}>
+                    {TRUST_ICONS[name]}
+                  </option>
+                ))}
+              </select>
+            </Field>
             <TextField form={form} name={`trust.${index}.title`} label={`Item ${index + 1}`} />
             <TextField form={form} name={`trust.${index}.text`} label="Text" />
             <RemoveButton label={`Remove item ${index + 1}`} onClick={() => trust.remove(index)} />
           </div>
         ))}
         {trust.fields.length < 6 && (
-          <AddButton onClick={() => trust.append({ title: '', text: '' })}>Add an item</AddButton>
+          <AddButton onClick={() => trust.append({ icon: 'genuine', title: '', text: '' })}>
+            Add an item
+          </AddButton>
         )}
       </Section>
 
-      <Section title="Featured categories" text="Tick the categories to show, then put them in order.">
+      <Section
+        title="Shop by world"
+        text="The two big panels. Without a picture they show a drawing. Best at 1600 px wide or more."
+      >
+        {(['parts', 'decoration'] as const).map((key) => (
+          <div key={key} className="grid gap-3 rounded-control border border-line p-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField
+                form={form}
+                name={`worlds.${key}.title`}
+                label={key === 'parts' ? 'Spare parts panel, title' : 'Decoration panel, title'}
+              />
+              <TextField form={form} name={`worlds.${key}.text`} label="Text" />
+            </div>
+            <Controller
+              control={form.control}
+              name={`worlds.${key}.imageUrl`}
+              render={({ field, fieldState }) => (
+                <PictureField
+                  label="Picture"
+                  folder="content"
+                  wide
+                  value={field.value}
+                  onChange={(url) => field.onChange(url ?? '')}
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
+          </div>
+        ))}
+      </Section>
+
+      <Section
+        title="Section headings"
+        text="Rewrite a heading or switch a section off. A section with nothing in it stays hidden by itself."
+      >
+        {(Object.keys(HOME_SECTIONS) as HomeSectionKey[]).map((key) => (
+          <div key={key} className="grid gap-3 border-b border-line pb-4 last:border-0">
+            <Controller
+              control={form.control}
+              name={`sections.${key}.show`}
+              render={({ field }) => (
+                <Checkbox
+                  label={`Show “${HOME_SECTIONS[key].label}”`}
+                  checked={field.value}
+                  onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+                />
+              )}
+            />
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+              <TextField form={form} name={`sections.${key}.title`} label="Heading" />
+              <TextField form={form} name={`sections.${key}.text`} label="Text (optional)" />
+            </div>
+          </div>
+        ))}
+      </Section>
+
+      <Section
+        title="Featured categories"
+        text="Tick the categories to show, then put them in order. With none ticked, a balanced eight are shown."
+      >
         {featured.length > 0 && (
           <ol className="grid gap-2">
             {featured.map((id, index) => (
@@ -164,9 +254,16 @@ export function HomeEditor({ initial, categories }: { initial: HomeInput; catego
         </div>
       </Section>
 
+      <Section title="Why Shamim Autos" text="The short story next to the counters. Up to three lines.">
+        <TextField form={form} name="story.title" label="Heading" hint="Empty hides the story." />
+        {[0, 1, 2].map((index) => (
+          <TextField key={index} form={form} name={`story.lines.${index}`} label={`Line ${index + 1}`} />
+        ))}
+      </Section>
+
       <Section
         title="Counters"
-        text="Numbers that count up, like 15,000 parts in stock. Up to 4; none hides the row."
+        text="Real numbers that count up, like years in business or cars served. Up to 4. Without any, the car drawing takes their place."
       >
         {counters.fields.map((field, index) => (
           <div
@@ -193,7 +290,7 @@ export function HomeEditor({ initial, categories }: { initial: HomeInput; catego
 
       <Section
         title="Brand logos"
-        text="The moving row of brands you stock. Logos look best as white on transparent PNG."
+        text="The second moving row, under the car makes. Without any here, it lists the brands of your products. Logos look best as one colour on transparent PNG."
       >
         {brands.fields.map((field, index) => (
           <div

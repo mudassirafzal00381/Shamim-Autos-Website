@@ -24,7 +24,7 @@ const COPY: Record<BookingEvent, { subject: string; title: string; text: string 
   booked: {
     subject: 'Booked:',
     title: 'Your booking is confirmed',
-    text: 'Thank you for booking with us. Your time is reserved. Please arrive a few minutes early.',
+    text: 'Your time is reserved. Please arrive a few minutes early.',
   },
   reminder: {
     subject: 'See you tomorrow:',
@@ -39,7 +39,7 @@ const COPY: Record<BookingEvent, { subject: string; title: string; text: string 
   cancelled: {
     subject: 'Cancelled:',
     title: 'Your booking is cancelled',
-    text: 'Your booking is cancelled and the time is free again. We hope to see you another time.',
+    text: 'Your booking is cancelled. Book again whenever you are ready.',
   },
 };
 

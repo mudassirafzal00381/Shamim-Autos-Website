@@ -3,15 +3,22 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Empty, PageHeader, Panel, TableWrap, Tag, tableClasses } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
+import { Pagination } from '@/components/ui/pagination';
 import { formatDate, formatDateTime } from '@/lib/admin-format';
 import { listBlogAdmin } from '@/server/admin/content';
+import { hrefWith } from '@/server/admin/lists';
 import { requireAdmin } from '@/server/admin/session';
 
 export const metadata: Metadata = { title: 'Blog' };
 
-export default async function BlogAdminPage() {
+export default async function BlogAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireAdmin('content', '/admin/content/blog');
-  const posts = await listBlogAdmin();
+  const params = await searchParams;
+  const { rows: posts, page, pages } = await listBlogAdmin(params);
   const now = new Date();
   const add = (
     <Button asChild size="sm">
@@ -64,6 +71,11 @@ export default async function BlogAdminPage() {
         ) : (
           <Empty title="No posts yet" text="Car care tips bring visitors from Google." action={add} />
         )}
+        <Pagination
+          page={page}
+          total={pages}
+          hrefFor={(to) => hrefWith('/admin/content/blog', params, { page: String(to) })}
+        />
       </Panel>
     </>
   );

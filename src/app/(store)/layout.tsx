@@ -1,7 +1,12 @@
+import { RevealObserver } from '@/components/motion/RevealObserver';
+import { PageMotion } from '@/components/motion/PageMotion';
+import { NavProgress } from '@/components/motion/NavProgress';
+import { Intro } from '@/components/motion/Intro';
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { AccountSync } from '@/components/account/AccountSync';
-import { CartDrawer } from '@/components/cart/CartDrawer';
+import { CartAnnouncer, CartDrawer } from '@/components/cart/CartDrawer';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { PlannedNotice } from '@/components/content/PlannedNotice';
 import { Analytics } from '@/components/layout/Analytics';
@@ -18,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: store.seoTitle, template: `%s | ${site.shortName}` },
     description: store.seoDescription,
+    ...(store.googleVerification && { verification: { google: store.googleVerification } }),
   };
 }
 
@@ -25,6 +31,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
   const store = await getStoreInfo();
   return (
     <>
+      <Intro />
       <a
         href="#content"
         className="sr-only z-tooltip rounded-pill bg-neon px-6 py-3 font-bold text-void focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
@@ -33,7 +40,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       </a>
       <TopBar />
       <Header />
-      <main id="content" tabIndex={-1} className="min-h-[60dvh] outline-none">
+      <main id="content" tabIndex={-1} className="min-h-svh outline-none">
         {store.maintenance ? (
           <PlannedNotice title="Back soon" eyebrow="Maintenance" description={store.maintenanceMessage} />
         ) : (
@@ -44,8 +51,14 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       <BottomNav />
       <WhatsAppFloat />
       <CartDrawer />
+      <CartAnnouncer />
       <AccountSync />
       <ToastArea />
+      <Suspense>
+        <NavProgress />
+      </Suspense>
+      <PageMotion />
+      <RevealObserver />
       <Analytics ga4Id={store.ga4Id} metaPixelId={store.metaPixelId} />
     </>
   );

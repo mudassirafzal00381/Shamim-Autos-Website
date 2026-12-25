@@ -119,4 +119,4 @@ await sharp(Buffer.from(backdrop))
   .png({ compressionLevel: 9 })
   .toFile('src/app/opengraph-image.png');
 
-// Demo product pictures are drawn by scripts/demo-pictures.mjs.
+// Demo product pictures are taken by scripts/studio-pictures.mjs.

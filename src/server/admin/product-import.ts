@@ -136,7 +136,7 @@ export async function importRows(
       if (links) {
         pictures = [];
         for (const url of links) {
-          if (!pictureCache.has(url)) pictureCache.set(url, storeImageFromUrl('products', url));
+          if (!pictureCache.has(url)) pictureCache.set(url, storeImageFromUrl('products', url, head.name));
           try {
             pictures.push(await pictureCache.get(url)!);
           } catch (error) {
@@ -324,20 +324,37 @@ const rupees = (paisa: number | null) =>
   paisa === null ? '' : formatPaisa(paisa).replace(/^Rs /, '').replace(/,/g, '');
 const STATUS_TEXT = { ACTIVE: 'published', DRAFT: 'draft', ARCHIVED: 'archived' } as const;
 
+const EXPORT_BATCH = 500;
+
+/** Every matching product, read a part at a time so a large shop never asks the database for it all at once. */
+async function exportProducts(where: Prisma.ProductWhereInput) {
+  const read = (after?: string) =>
+    db().product.findMany({
+      where,
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      take: EXPORT_BATCH,
+      ...(after ? { cursor: { id: after }, skip: 1 } : {}),
+      include: {
+        category: { select: { path: true } },
+        brand: { select: { name: true } },
+        variants: { orderBy: { sortOrder: 'asc' } },
+        images: { orderBy: { sortOrder: 'asc' }, select: { url: true } },
+        specs: { orderBy: { sortOrder: 'asc' } },
+        compatibility: { include: { model: { select: { name: true, make: { select: { name: true } } } } } },
+      },
+    });
+  const all = await read();
+  let batch = all;
+  while (batch.length === EXPORT_BATCH) {
+    batch = await read(batch.at(-1)!.id);
+    all.push(...batch);
+  }
+  return all;
+}
+
 /** Products as import rows, so an export can be edited and imported again. */
 export async function exportRows(where: Prisma.ProductWhereInput, withCost: boolean) {
-  const products = await db().product.findMany({
-    where,
-    orderBy: { name: 'asc' },
-    include: {
-      category: { select: { path: true } },
-      brand: { select: { name: true } },
-      variants: { orderBy: { sortOrder: 'asc' } },
-      images: { orderBy: { sortOrder: 'asc' }, select: { url: true } },
-      specs: { orderBy: { sortOrder: 'asc' } },
-      compatibility: { include: { model: { select: { name: true, make: { select: { name: true } } } } } },
-    },
-  });
+  const products = await exportProducts(where);
   const site = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '');
   const header = IMPORT_FIELDS.filter((field) => withCost || field.key !== 'cost').map(
     (field) => field.label,

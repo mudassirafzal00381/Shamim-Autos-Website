@@ -1,5 +1,6 @@
 'use client';
 
+import { scrollBehavior } from '@/lib/motion';
 import { create } from 'zustand';
 
 type Pick = { packageId?: string; offeringId?: string; vehicle?: string };
@@ -21,8 +22,7 @@ export function chooseAndBook(pick: Pick, formId = 'book') {
   useBookingPick.getState().pick(pick);
   const form = document.getElementById(formId);
   if (!form) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  form.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   form
     .querySelector<HTMLElement>('input:not([type=hidden]), select, textarea')
     ?.focus({ preventScroll: true });

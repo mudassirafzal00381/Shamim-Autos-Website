@@ -1,6 +1,7 @@
 'use client';
 
 import { ShoppingCart } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { CartFailed } from '@/components/cart/CartFailed';
 import { useQuote } from '@/components/cart/use-quote';
 import { ListEmpty } from '@/components/lists/ListStates';
@@ -9,8 +10,13 @@ import { useDeliveryCity } from '@/hooks/use-delivery-city';
 import { useHydrated } from '@/hooks/use-hydrated';
 import type { AccountInfo } from '@/server/order-view';
 import { useCart } from '@/stores/cart';
-import { useState } from 'react';
-import { CheckoutForm, type Selection } from './CheckoutForm';
+import { useEffect, useRef, useState } from 'react';
+import { track } from '@/lib/analytics';
+import { quoteItems } from '@/lib/quote';
+import type { Selection } from './CheckoutForm';
+
+const loadForm = () => import('./CheckoutForm').then((file) => file.CheckoutForm);
+const CheckoutForm = dynamic(loadForm, { ssr: false, loading: () => <CheckoutLoading /> });
 
 export type SavedAddress = {
   id: string;
@@ -46,6 +52,21 @@ export function CheckoutView(props: CheckoutViewProps) {
       : null,
   );
 
+  // Fetched beside the prices, not after them. An empty cart never needs it.
+  const hasCart = hydrated && lines.length > 0;
+  useEffect(() => {
+    if (hasCart) void loadForm();
+  }, [hasCart]);
+
+  // One checkout is one event, however often the prices are worked out again.
+  const begun = useRef(false);
+  const { quote } = result;
+  useEffect(() => {
+    if (begun.current || !quote?.lines.length) return;
+    begun.current = true;
+    track('begin_checkout', { items: quoteItems(quote), coupon: quote.coupon?.code });
+  }, [quote]);
+
   if (placed)
     return (
       <p role="status" className="py-24 text-center type-h3">
@@ -57,21 +78,11 @@ export function CheckoutView(props: CheckoutViewProps) {
       <ListEmpty
         Icon={ShoppingCart}
         title="Your cart is empty"
-        text="Add something to your cart first, then come back here to order."
+        text="Add a part first, then check out here."
       />
     );
   if (result.failed && !result.quote) return <CartFailed onRetry={result.retry} />;
-  if (!result.quote)
-    return (
-      <div
-        role="status"
-        aria-label="Loading checkout"
-        className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]"
-      >
-        <Skeleton className="h-[640px]" />
-        <Skeleton className="h-96" />
-      </div>
-    );
+  if (!result.quote) return <CheckoutLoading />;
   return (
     <CheckoutForm
       {...props}
@@ -82,5 +93,18 @@ export function CheckoutView(props: CheckoutViewProps) {
       onQuote={result.replace}
       onPlaced={() => setPlaced(true)}
     />
+  );
+}
+
+function CheckoutLoading() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading checkout"
+      className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]"
+    >
+      <Skeleton className="h-[640px]" />
+      <Skeleton className="h-96" />
+    </div>
   );
 }

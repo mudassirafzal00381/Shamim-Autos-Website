@@ -10,23 +10,23 @@ export const fieldErrors = (error: z.ZodError): Record<string, string> =>
   Object.fromEntries([...error.issues].reverse().map((issue) => [issue.path.join('.'), issue.message]));
 
 export const invalid = (error: z.ZodError) =>
-  ({ ok: false, message: 'Please check the marked fields.', fields: fieldErrors(error) }) as const;
+  ({ ok: false, message: 'Check the marked fields.', fields: fieldErrors(error) }) as const;
 
 /** A failed action with one message next to one field. */
 export const fieldProblem = (field: string, message: string) =>
   ({
     ok: false,
-    message: 'Please check the marked fields.',
+    message: 'Check the marked fields.',
     fields: { [field]: message } as Record<string, string>,
   }) as const;
 
 export const TOO_MANY = {
   ok: false,
-  message: 'Too many tries. Please wait a few minutes and try again.',
+  message: 'Too many tries. Wait a few minutes and try again.',
 } as const;
 export const SERVER_PROBLEM = {
   ok: false,
-  message: 'Something went wrong on our side. Please try again.',
+  message: 'Something went wrong on our side. Try again.',
 } as const;
 export const OFFLINE = 'You seem to be offline. Check your connection and try again.';
 

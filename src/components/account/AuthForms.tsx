@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useNavRouter } from '@/hooks/use-nav-router';
 import { requestPasswordReset, resetPassword, signInAction, signUpAction } from '@/actions/auth';
 import { Button } from '@/components/ui/button';
 import { FormMessage } from '@/components/ui/form-message';
@@ -11,7 +11,7 @@ import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signUpSchema }
 import { AUTH_LINK } from './AuthCard';
 
 export function SignInForm({ next }: { next: string }) {
-  const router = useRouter();
+  const router = useNavRouter();
   const { form, submit, message, pending, done } = useActionForm({
     schema: signInSchema,
     defaultValues: { login: '', password: '' },
@@ -46,7 +46,7 @@ export function SignInForm({ next }: { next: string }) {
 }
 
 export function SignUpForm({ next }: { next: string }) {
-  const router = useRouter();
+  const router = useNavRouter();
   const { form, submit, message, pending, done } = useActionForm({
     schema: signUpSchema,
     defaultValues: { name: '', phone: '', email: '', password: '' },
@@ -98,8 +98,8 @@ export function ForgotPasswordForm() {
   if (done)
     return (
       <FormMessage tone="success">
-        If that account has an email, a link to set a new password is on its way. It works for one hour.
-        Please check your spam folder too.
+        If that account has an email, a link to set a new password is on its way. It works for one hour. Check
+        your spam folder too.
       </FormMessage>
     );
   return (

@@ -6,6 +6,7 @@ export type AdminIcon =
   | 'payments'
   | 'bookings'
   | 'quotes'
+  | 'messages'
   | 'customers'
   | 'coupons'
   | 'shipping'
@@ -40,6 +41,7 @@ export const ADMIN_NAV: { title: string; links: AdminLink[] }[] = [
       { href: '/admin/payments', label: 'Payment checks', icon: 'payments', area: 'orders' },
       { href: '/admin/bookings', label: 'Bookings', icon: 'bookings', area: 'bookings' },
       { href: '/admin/quotes', label: 'Quote requests', icon: 'quotes', area: 'bookings' },
+      { href: '/admin/messages', label: 'Messages', icon: 'messages', area: 'bookings' },
       { href: '/admin/customers', label: 'Customers', icon: 'customers', area: 'customers' },
     ],
   },

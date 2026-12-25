@@ -4,7 +4,6 @@ import { vehicleLabel } from '@/lib/vehicle';
 import { db } from './db';
 import { listGarage } from './garage';
 import { getAccount } from './session';
-import { getSavedVehicle } from './vehicle';
 
 export const getServices = cache(() =>
   db().service.findMany({
@@ -17,6 +16,7 @@ export const getServices = cache(() =>
       imageUrl: true,
       videoUrl: true,
       fromPricePaisa: true,
+      bookable: true,
     },
   }),
 );
@@ -43,20 +43,18 @@ export const getLookbookTeaser = () =>
     select: { slug: true, title: true, vehicle: true, coverUrl: true },
   });
 
-/** What the booking and quote forms start with: the signed-in customer's details and cars, or the saved car. */
+/** What the booking and quote forms start with: the signed-in customer's details and cars. Null for guests. */
 export async function bookingPrefill() {
-  const [account, saved] = await Promise.all([getAccount(), getSavedVehicle()]);
-  const cars = account ? await listGarage(account.customerId) : [];
-  const garage = cars.map((car) => vehicleLabel(car));
-  const vehicle = garage[0] ?? (saved ? vehicleLabel(saved) : '');
+  const account = await getAccount();
+  if (!account) return null;
+  const garage = (await listGarage(account.customerId)).map((car) => vehicleLabel(car));
   return {
-    name: account?.name ?? '',
-    phone: account?.phone ?? '',
-    email: account?.email ?? '',
-    vehicle,
+    name: account.name,
+    phone: account.phone ?? '',
+    email: account.email ?? '',
+    vehicle: garage[0] ?? '',
     garage,
-    signedIn: Boolean(account),
   };
 }
 
-export type BookingPrefill = Awaited<ReturnType<typeof bookingPrefill>>;
+export type BookingPrefill = NonNullable<Awaited<ReturnType<typeof bookingPrefill>>>;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isCommonPassword } from './account';
 
 export const staffRole = z.enum(['STAFF', 'MANAGER', 'OWNER'], 'Choose a role.');
 
@@ -15,7 +16,8 @@ export const passwordSchema = z
     next: z
       .string()
       .min(10, 'Use at least 10 characters.')
-      .max(128)
+      .refine((value) => new TextEncoder().encode(value).length <= 72, 'That password is too long.')
+      .refine((value) => !isCommonPassword(value), 'That password is too easy to guess. Try another one.')
       .regex(/[a-z]/i, 'Mix letters and numbers.')
       .regex(/\d/, 'Mix letters and numbers.'),
     repeat: z.string(),

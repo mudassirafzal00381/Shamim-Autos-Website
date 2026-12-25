@@ -3,10 +3,21 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { type ActionResult, fieldProblem, invalid } from '@/lib/action-result';
-import { aboutSchema, faqSchema, type FaqInput, homeSchema, isPolicySlug } from '@/lib/content';
+import {
+  aboutSchema,
+  BLOG_CATEGORIES,
+  type FaqInput,
+  faqSchema,
+  homeSchema,
+  isPolicySlug,
+  type PagesInput,
+  pagesSchema,
+} from '@/lib/content';
 import {
   type BlogInput,
   blogSchema,
+  type GalleryInput,
+  gallerySchema,
   type LookbookInput,
   lookbookSchema,
   type OfferingInput,
@@ -25,6 +36,7 @@ import {
 import {
   deleteBlogPost,
   deleteFaq,
+  deleteGalleryItem,
   deleteLookbook,
   deleteOffering,
   deletePackage,
@@ -33,10 +45,12 @@ import {
   saveAbout,
   saveBlogPost,
   saveFaq,
+  saveGalleryItem,
   saveHome,
   saveLookbook,
   saveOffering,
   savePackage,
+  savePages,
   savePolicy,
   savePromo,
   saveService,
@@ -61,7 +75,8 @@ export async function homeAction(input: z.input<typeof homeSchema>): Promise<Act
     const parsed = homeSchema.safeParse(input);
     if (!parsed.success) return invalid(parsed.error);
     await saveHome(parsed.data, admin);
-    refresh('/');
+    // The About page shows the same counters.
+    refresh('/', '/about');
     return { ok: true };
   });
 }
@@ -119,6 +134,37 @@ export async function aboutAction(input: z.input<typeof aboutSchema>): Promise<A
   });
 }
 
+export async function pagesAction(input: PagesInput): Promise<ActionResult> {
+  return withAdmin('content', async (admin) => {
+    const parsed = pagesSchema.safeParse(input);
+    if (!parsed.success) return invalid(parsed.error);
+    await savePages(parsed.data, admin);
+    // The "page not found" words can show at any address.
+    revalidatePath('/', 'layout');
+    return { ok: true };
+  });
+}
+
+export async function galleryAction(itemId: string | null, input: GalleryInput): Promise<ActionResult> {
+  return withAdmin('content', async (admin) => {
+    const parsed = gallerySchema.safeParse(input);
+    if (!parsed.success) return invalid(parsed.error);
+    if (!optionalId.safeParse(itemId).success) return missing;
+    await saveGalleryItem(itemId, parsed.data, admin);
+    refresh('/gallery', '/about');
+    return { ok: true };
+  });
+}
+
+export async function deleteGalleryAction(itemId: string): Promise<ActionResult> {
+  return withAdmin('content', async (admin) => {
+    if (!id.safeParse(itemId).success) return missing;
+    await deleteGalleryItem(itemId, admin);
+    refresh('/gallery', '/about');
+    return { ok: true };
+  });
+}
+
 export async function policyAction(slug: string, input: PolicyInput): Promise<ActionResult> {
   return withAdmin('content', async (admin) => {
     if (!isPolicySlug(slug)) return missing;
@@ -170,6 +216,7 @@ export async function lookbookAction(
       '/lookbook',
       `/lookbook/${saved.slug}`,
       '/services',
+      '/',
       ...(before ? [`/lookbook/${before.slug}`] : []),
     );
     return { ok: true, id: saved.id };
@@ -180,10 +227,12 @@ export async function deleteLookbookAction(itemId: string): Promise<ActionResult
   return withAdmin('content', async (admin) => {
     if (!id.safeParse(itemId).success) return missing;
     const slug = await deleteLookbook(itemId, admin);
-    refresh('/lookbook', `/lookbook/${slug}`, '/services');
+    refresh('/lookbook', `/lookbook/${slug}`, '/services', '/');
     return { ok: true };
   });
 }
+
+const blogLists = ['/', '/blog', ...BLOG_CATEGORIES.map(({ key }) => `/blog/category/${key}`)];
 
 export async function blogAction(
   postId: string | null,
@@ -198,7 +247,7 @@ export async function blogAction(
       : null;
     const saved = await saveBlogPost(postId, parsed.data, admin);
     if (!saved) return fieldProblem('slug', 'Another post already uses this address.');
-    refresh('/blog', `/blog/${saved.slug}`, ...(before ? [`/blog/${before.slug}`] : []));
+    refresh(...blogLists, `/blog/${saved.slug}`, ...(before ? [`/blog/${before.slug}`] : []));
     return { ok: true, id: saved.id };
   });
 }
@@ -207,7 +256,7 @@ export async function deleteBlogAction(postId: string): Promise<ActionResult> {
   return withAdmin('content', async (admin) => {
     if (!id.safeParse(postId).success) return missing;
     const slug = await deleteBlogPost(postId, admin);
-    refresh('/blog', `/blog/${slug}`);
+    refresh(...blogLists, `/blog/${slug}`);
     return { ok: true };
   });
 }

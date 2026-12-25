@@ -1,6 +1,9 @@
 /** All money in the app is an integer number of paisa. Rs 1 = 100 paisa. */
 export type Paisa = number;
 
+/** Rs 1 crore. The database holds about Rs 2.1 crore in one amount; more than this is a typing mistake. */
+export const MAX_AMOUNT: Paisa = 1_000_000_000;
+
 export function rupees(amount: number): Paisa {
   const paisa = Math.round(amount * 100);
   if (!Number.isSafeInteger(paisa)) throw new RangeError(`Invalid amount: ${amount}`);
@@ -26,7 +29,7 @@ export function discountPercent(price: Paisa, compareAt?: Paisa | null): number 
 
 /**
  * What staff type into a price box: "12500", "12,500", "Rs 12,500.50". Returns paisa, or null when it is
- * not a price. Never goes through floating-point sums: the rupees and paisa are read as two whole numbers.
+ * not a price or more than Rs 1 crore. Never goes through floating-point sums: the rupees and paisa are read as two whole numbers.
  */
 export function parseRupees(text: string): Paisa | null {
   const clean = text
@@ -35,7 +38,8 @@ export function parseRupees(text: string): Paisa | null {
     .replace(/,/g, '');
   const match = /^(\d{1,9})(?:\.(\d{1,2}))?$/.exec(clean);
   if (!match) return null;
-  return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
+  const paisa = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
+  return paisa > MAX_AMOUNT ? null : paisa;
 }
 
 /** Paisa back to what goes in a price box: 1250050 → "12500.50", 1250000 → "12500". */

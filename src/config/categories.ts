@@ -15,7 +15,7 @@ export const DEPARTMENTS: Department[] = [
     type: 'PARTS',
     name: 'Spare Parts',
     slug: 'spare-parts',
-    tagline: 'Keep it running right',
+    tagline: 'Keep it running',
     children: [
       'Engine Parts',
       'Oils & Lubricants',

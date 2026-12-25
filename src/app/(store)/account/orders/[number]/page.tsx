@@ -1,10 +1,19 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { OrderDetail } from '@/components/order/OrderDetail';
 import { getCustomerOrder } from '@/server/order-view';
 import { requireAccount } from '@/server/session';
 
-export const metadata: Metadata = { title: 'Your order' };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { number } = await params;
+  return pageMetadata({
+    title: `Your order ${number}`,
+    description: 'One of the orders in your account.',
+    path: `/account/orders/${number}`,
+    index: false,
+  });
+}
 
 type Props = { params: Promise<{ number: string }> };
 

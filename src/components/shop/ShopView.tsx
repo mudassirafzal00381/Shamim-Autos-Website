@@ -17,9 +17,11 @@ import {
 import { cn } from '@/lib/utils';
 import { sameVehicle, type Vehicle } from '@/lib/vehicle';
 import { type Facets, getCategoryTree, getFacets, listProducts } from '@/server/catalogue';
+import { isPageLoad, isPhone } from '@/server/device';
 import { VehicleBanner } from '../vehicle/VehicleBanner';
 import { FilterPanel } from './FilterPanel';
 import { KeepVehicleInUrl } from './KeepVehicleInUrl';
+import { ListFrame } from './ListFrame';
 import { LoadMore } from './LoadMore';
 import { MobileFilters } from './MobileFilters';
 import { Toolbar } from './Toolbar';
@@ -34,7 +36,7 @@ type ShopViewProps = {
 };
 
 /** Filters, toolbar and results, shared by /shop, every category page and /search. */
-export function ShopView({
+export async function ShopView({
   filters: urlFilters,
   basePath,
   search = false,
@@ -46,6 +48,8 @@ export function ShopView({
   const vehicle = urlFilters.vehicle ?? savedVehicle;
   const filters: ShopFilters = { ...urlFilters, vehicle };
   const ownCar = !urlFilters.vehicle || !savedVehicle || sameVehicle(urlFilters.vehicle, savedVehicle);
+  // Phones only ever show the filters in a sheet, so they are spared the sidebar.
+  const phone = await isPhone();
   const scope = { filters, categoryPath: search ? filters.category : categoryPath, vehicle };
   const facets = getFacets(scope);
   const tree = getCategoryTree();
@@ -62,7 +66,7 @@ export function ShopView({
     Number(filters.onSale);
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-4 sm:gap-6">
       {vehicle && !urlFilters.vehicle && <KeepVehicleInUrl vehicle={vehicle} />}
       <VehicleBanner
         vehicle={vehicle}
@@ -70,18 +74,20 @@ export function ShopView({
         allParts={filters.allParts}
         toggleHref={filterHref(basePath, filters, { allParts: !filters.allParts }, { search })}
       />
-      <div className="grid gap-8 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
-        <aside aria-labelledby="filters-title" className="max-lg:hidden">
-          <h2 id="filters-title" className="sr-only">
-            Filters
-          </h2>
-          <div className="sticky top-[calc(var(--header-height)+16px)] max-h-[calc(100dvh-var(--header-height)-32px)] overflow-y-auto pr-2 pb-8">
-            <Suspense fallback={<FiltersSkeleton />}>
-              <Filters facets={facets} tree={tree} activeCategory={activeCategory} nav={nav} />
-            </Suspense>
-          </div>
-        </aside>
-        <section aria-labelledby="products-title" className="grid content-start gap-6">
+      <div className={cn('grid gap-8', !phone && 'lg:grid-cols-[17.5rem_minmax(0,1fr)]')}>
+        {!phone && (
+          <aside aria-labelledby="filters-title" className="max-lg:hidden">
+            <h2 id="filters-title" className="sr-only">
+              Filters
+            </h2>
+            <div className="sticky top-[calc(var(--header-height)+16px)] max-h-[calc(100dvh-var(--header-height)-32px)] overflow-y-auto pr-2 pb-8">
+              <Suspense fallback={<FiltersSkeleton />}>
+                <Filters facets={facets} tree={tree} activeCategory={activeCategory} nav={nav} />
+              </Suspense>
+            </div>
+          </aside>
+        )}
+        <section aria-labelledby="products-title" className="grid content-start gap-4 sm:gap-6">
           <h2 id="products-title" className="sr-only">
             Products
           </h2>
@@ -93,10 +99,15 @@ export function ShopView({
                 activeCategory={activeCategory}
                 nav={nav}
                 activeCount={activeCount}
+                always={phone}
               />
             </Suspense>
           </Toolbar>
-          <Suspense key={resultsKey} fallback={<ResultsSkeleton view={filters.view} />}>
+          <ListFrame
+            key={resultsKey}
+            whole={await isPageLoad()}
+            fallback={<ResultsSkeleton view={filters.view} />}
+          >
             <Results
               filters={filters}
               scope={scope}
@@ -106,7 +117,7 @@ export function ShopView({
               ownCar={ownCar}
               categoryName={categoryName}
             />
-          </Suspense>
+          </ListFrame>
         </section>
       </div>
     </div>
@@ -130,7 +141,8 @@ async function MobileFiltersLoader({
   activeCategory,
   nav,
   activeCount,
-}: FiltersProps & { activeCount: number }) {
+  always,
+}: FiltersProps & { activeCount: number; always: boolean }) {
   return (
     <MobileFilters
       {...nav}
@@ -138,6 +150,7 @@ async function MobileFiltersLoader({
       tree={await tree}
       activeCategory={activeCategory}
       activeCount={activeCount}
+      always={always}
     />
   );
 }
@@ -166,7 +179,7 @@ async function Results({ filters, scope, facets, basePath, search, ownCar, categ
             href={filterHref(basePath, filters, chip.patch, { search })}
             scroll={false}
             aria-label={`Remove filter: ${chip.label}`}
-            className="inline-flex h-9 items-center gap-2 rounded-pill border border-line-strong bg-surface px-3 transition-colors type-small hover:border-fg"
+            className="inline-flex h-11 items-center gap-2 rounded-pill border border-line-strong bg-surface px-3 transition-colors type-small hover:border-fg"
           >
             {chip.label}
             <span aria-hidden className="text-muted">
@@ -187,12 +200,12 @@ async function Results({ filters, scope, facets, basePath, search, ownCar, categ
           <span className="grid size-16 place-items-center rounded-pill border border-line-strong bg-raised text-accent-ink">
             <SearchX className="size-7" aria-hidden />
           </span>
-          <h2 className="type-h3">No parts found for these filters</h2>
+          <h2 className="type-h3">Nothing matches these filters</h2>
           <p className="max-w-md text-muted type-body">
-            We may still have it, or can get it. Ask us on WhatsApp: your search is already in the message.
+            Not listed does not mean not available. Ask on WhatsApp: your search is already in the message.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <WhatsAppButton href={whatsappLink(message)}>Ask us on WhatsApp</WhatsAppButton>
+            <WhatsAppButton href={whatsappLink(message)}>Ask on WhatsApp</WhatsAppButton>
             {chips.length > 0 && (
               <Button asChild variant="secondary">
                 <Link
@@ -227,7 +240,7 @@ async function Results({ filters, scope, facets, basePath, search, ownCar, categ
   const canLoadMore = shown < total && filters.page < MAX_PAGE;
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-4 sm:gap-6">
       <p aria-live="polite" className="text-muted type-small">
         Showing <span className="text-fg tabular-nums">{shown}</span> of{' '}
         <span className="text-fg tabular-nums">{total}</span> {total === 1 ? 'product' : 'products'}
@@ -287,7 +300,7 @@ function FiltersSkeleton() {
 
 export function ResultsSkeleton({ view = 'grid' }: { view?: 'grid' | 'list' }) {
   return (
-    <div className="grid gap-6" role="status" aria-label="Loading products">
+    <div className="grid gap-4 sm:gap-6" role="status" aria-label="Loading products">
       <Skeleton className="h-5 w-48 rounded-pill" />
       <div
         className={cn(

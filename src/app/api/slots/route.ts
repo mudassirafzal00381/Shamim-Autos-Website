@@ -17,10 +17,7 @@ export async function GET(request: Request) {
   const slug = params.get('service') ?? '';
   if (!SLUG.test(slug)) return NextResponse.json({ days: [] }, { status: 400, headers: noStore });
   if (!(await allowRequest('slots')))
-    return NextResponse.json(
-      { days: [], message: 'Too many requests. Please wait a minute.' },
-      { status: 429 },
-    );
+    return NextResponse.json({ days: [], message: 'Too many requests. Wait a minute.' }, { status: 429 });
 
   const service = await db().service.findFirst({
     where: { slug, isActive: true, bookable: true },

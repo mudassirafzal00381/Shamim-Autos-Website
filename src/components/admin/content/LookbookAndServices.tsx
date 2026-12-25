@@ -22,7 +22,7 @@ import { controlClasses, Field, Textarea } from '@/components/ui/field';
 import { FormMessage } from '@/components/ui/form-message';
 import { TextField } from '@/components/ui/text-field';
 import { useActionForm } from '@/hooks/use-action-form';
-import { slugify } from '@/lib/content';
+import { LOOK_CATEGORIES, slugify } from '@/lib/content';
 import { formatPaisa } from '@/lib/money';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
@@ -96,6 +96,19 @@ export function LookbookForm({
           onInput={() => setSlugTouched(true)}
         />
         <TextField form={form} name="vehicle" label="Car" placeholder="Honda Civic 2020" />
+        <Field label="Category" htmlFor="look-category" error={form.formState.errors.category?.message}>
+          <select
+            id="look-category"
+            className={cn(controlClasses, 'h-12 px-3 type-body')}
+            {...form.register('category')}
+          >
+            {LOOK_CATEGORIES.map((category) => (
+              <option key={category.key} value={category.key}>
+                {category.label}
+              </option>
+            ))}
+          </select>
+        </Field>
         <TextField form={form} name="sortOrder" inputMode="numeric" label="Order" hint="Lower first." />
       </div>
       <Field

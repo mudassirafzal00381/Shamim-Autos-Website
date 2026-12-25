@@ -1,16 +1,6 @@
-import { z } from 'zod';
+import type { TrackedItem } from './analytics';
 import type { DeliveryMethod, PaymentMethod } from './order-status';
 import type { ShippingQuote } from './pricing';
-
-/** What the browser asks to have priced. Prices always come back from the server. */
-export const quoteRequestSchema = z.object({
-  lines: z.array(z.object({ variantId: z.cuid(), quantity: z.int().min(1).max(999) })).max(60),
-  coupon: z.string().trim().toUpperCase().max(40).optional(),
-  city: z.string().trim().max(60).optional(),
-  delivery: z.enum(['COURIER', 'PICKUP']).default('COURIER'),
-  payment: z.enum(['COD', 'JAZZCASH', 'EASYPAISA', 'BANK_TRANSFER']).optional(),
-});
-export type QuoteRequest = z.input<typeof quoteRequestSchema>;
 
 export type QuoteLine = {
   variantId: string;
@@ -51,6 +41,18 @@ export type Quote = {
   }[];
   pickupEnabled: boolean;
 };
+
+/** The cart as the shop's statistics count it. */
+export const quoteItems = (quote: Quote): TrackedItem[] =>
+  quote.lines
+    .filter((line) => line.quantity > 0)
+    .map((line) => ({
+      sku: line.sku,
+      name: line.name,
+      variant: line.variantName,
+      price: line.unitPrice,
+      quantity: line.quantity,
+    }));
 
 /** True when the cart changed under the customer and they should look at it before paying. */
 export const hasIssues = (quote: Quote) =>

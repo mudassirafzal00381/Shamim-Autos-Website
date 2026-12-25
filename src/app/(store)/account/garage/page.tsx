@@ -1,9 +1,15 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { Garage } from '@/components/account/Garage';
 import { listGarage } from '@/server/garage';
 import { requireAccount } from '@/server/session';
 
-export const metadata: Metadata = { title: 'My garage' };
+export const metadata: Metadata = pageMetadata({
+  title: 'My garage',
+  description: 'The cars saved in your account.',
+  path: '/account/garage',
+  index: false,
+});
 
 export default async function GaragePage() {
   const { customerId } = await requireAccount('/account/garage');

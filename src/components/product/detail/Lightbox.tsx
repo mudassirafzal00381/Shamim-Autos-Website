@@ -1,20 +1,32 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/image';
+import Link from 'next/link';
 import { type PointerEvent as ReactPointerEvent, useRef, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { cloudinaryImage, videoSources } from '@/lib/cloudinary';
 import { cn } from '@/lib/utils';
-import type { GalleryImage } from './Gallery';
 
-/** Full-screen pictures with pinch and tap zoom. Loaded on first open by Gallery. */
+export type LightboxItem = {
+  url: string;
+  alt: string;
+  /** Plays instead of the picture, which becomes its still. */
+  videoUrl?: string | null;
+  caption?: string;
+  /** Where the picture leads, such as the look it belongs to. */
+  href?: string;
+  linkLabel?: string;
+};
+
+/** Full-screen pictures with pinch and tap zoom. Loaded on first open by Gallery and MediaWall. */
 export default function Lightbox({
   images,
   start,
   name,
   onClose,
 }: {
-  images: GalleryImage[];
+  images: LightboxItem[];
   start: number;
   name: string;
   onClose: (index: number) => void;
@@ -27,14 +39,51 @@ export default function Lightbox({
     <Dialog open onOpenChange={(open) => !open && onClose(index)}>
       <DialogContent
         title={name}
-        description={`Picture ${index + 1} of ${images.length}. Pinch, or tap the picture, to zoom.`}
+        description={
+          image.videoUrl
+            ? `Video, ${index + 1} of ${images.length}.`
+            : `Picture ${index + 1} of ${images.length}. Pinch, or tap the picture, to zoom.`
+        }
         className="surface-dark flex h-full w-full max-w-none flex-col gap-4 border-0 bg-void/95 p-4 sm:p-6"
         onKeyDown={(event) => {
           if (event.key === 'ArrowRight') go(1);
           if (event.key === 'ArrowLeft') go(-1);
         }}
       >
-        <PinchZoom key={image.url} image={image} onSwipe={go} />
+        {image.videoUrl ? (
+          <div className="relative min-h-0 grow">
+            <video
+              key={image.videoUrl}
+              poster={cloudinaryImage(image.url, 1080)}
+              controls
+              autoPlay
+              playsInline
+              aria-label={image.alt}
+              className="absolute inset-0 size-full object-contain"
+            >
+              {videoSources(image.videoUrl).map((source) => (
+                <source key={source.src} {...source} />
+              ))}
+              <track kind="captions" />
+            </video>
+          </div>
+        ) : (
+          <PinchZoom key={image.url} image={image} onSwipe={go} />
+        )}
+        {(image.caption || image.href) && (
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center">
+            {image.caption && <p className="text-white type-small">{image.caption}</p>}
+            {image.href && (
+              <Link
+                href={image.href}
+                prefetch={false}
+                className="inline-flex min-h-11 items-center font-medium text-neon type-small hover:underline"
+              >
+                {image.linkLabel}
+              </Link>
+            )}
+          </div>
+        )}
         {images.length > 1 && (
           <div className="flex items-center justify-center gap-4">
             <button
@@ -66,7 +115,7 @@ export default function Lightbox({
 type View = { scale: number; x: number; y: number };
 
 /** Two fingers pinch, one finger pans when zoomed or swipes when not, a tap toggles 2.5×. */
-function PinchZoom({ image, onSwipe }: { image: GalleryImage; onSwipe: (step: number) => void }) {
+function PinchZoom({ image, onSwipe }: { image: LightboxItem; onSwipe: (step: number) => void }) {
   const [view, setView] = useState<View>({ scale: 1, x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());

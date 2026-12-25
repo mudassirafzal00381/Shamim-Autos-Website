@@ -1,5 +1,6 @@
 'use client';
 
+import { RollingText } from '@/components/motion/RollingText';
 import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -42,7 +43,7 @@ export function QuantityStepper({
         <Minus className="size-4" aria-hidden />
       </button>
       <output aria-live="polite" className="min-w-8 text-center tabular-nums type-h4">
-        {value}
+        <RollingText>{String(value)}</RollingText>
       </output>
       <button
         type="button"

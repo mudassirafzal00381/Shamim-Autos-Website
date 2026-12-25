@@ -1,8 +1,14 @@
-/* Transform and opacity only. */
+/*
+ * The motion of the whole site. Durations and easings come from tokens.css; movements started from a script are
+ * in src/lib/motion. Transform and opacity only, except drawn lines (dash offset) and the focus ring.
+ * MOTION.md lists every animation.
+ */
 @theme {
   --animate-fade-in: fade-in var(--duration-base) var(--ease-out-expo) both;
   --animate-fade-out: fade-out var(--duration-fast) var(--ease-out-expo) both;
   --animate-pop-in: pop-in var(--duration-base) var(--ease-out-expo) both;
+  --animate-morph-in: morph-in var(--duration-base) var(--ease-out-expo) both;
+  --animate-flip-in: flip-in var(--duration-slow) var(--ease-out-expo) both;
   --animate-rise-in: rise-in var(--duration-slower) var(--ease-out-expo) both;
   --animate-slide-in: slide-in var(--duration-slow) var(--ease-out-expo) both;
   --animate-slide-out: slide-out var(--duration-base) var(--ease-in-out) both;
@@ -28,6 +34,19 @@
   from {
     opacity: 0;
     transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes morph-in {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+/* The cart count turns over like a split-flap board. */
+@keyframes flip-in {
+  from {
+    opacity: 0;
+    transform: perspective(80px) rotateX(-90deg);
   }
 }
 @keyframes rise-in {
@@ -99,14 +118,330 @@
   }
 }
 
+/* ---- Moving between pages ---- */
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-tooltip);
+  height: 2px;
+  background: linear-gradient(90deg, var(--neon-deep), var(--neon-light));
+  box-shadow: 0 0 10px var(--neon);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  /* Waits a moment, so pages that open at once never flash it. */
+  animation: nav-progress 12s 120ms var(--ease-out-expo) both;
+}
+.nav-progress[data-state='done'] {
+  animation: nav-done var(--duration-slow) var(--ease-out-expo) both;
+}
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+@keyframes nav-done {
+  from {
+    transform: scaleX(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* ---- First visit of a session, one second in all ---- */
+.intro {
+  display: none;
+}
+[data-intro='on'] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-tooltip);
+  display: grid;
+  place-items: center;
+  background: var(--void);
+  animation: fade-out 250ms 750ms var(--ease-in-out) both;
+}
+.intro-car {
+  stroke: var(--neon);
+  filter: drop-shadow(0 0 8px rgb(144 242 13 / 0.6));
+  animation: fade-out 200ms 520ms both;
+}
+.intro-car path {
+  stroke-dasharray: 1;
+  animation: draw 420ms var(--ease-in-out) both;
+}
+.intro-logo {
+  animation: fade-in 260ms 420ms var(--ease-in-out) both;
+}
+
+/* ---- Buttons ---- */
+/* A strip of light crosses the button once when the mouse arrives. */
+@utility sweep {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -50%;
+    z-index: -1;
+    width: 33%;
+    background: var(--sweep, rgb(144 242 13 / 0.35));
+    filter: blur(4px);
+    transform: skewX(-24deg);
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      transform: translateX(650%) skewX(-24deg);
+      transition: transform var(--duration-slower) var(--ease-out-expo);
+    }
+  }
+}
+
+/* ---- Cards ---- */
+/* Lifts 4px while a lime glow fades in along its edge. */
+@utility card-motion {
+  position: relative;
+  transition:
+    transform var(--duration-base) var(--ease-out-expo),
+    border-color var(--duration-base) var(--ease-out-expo);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1px rgb(144 242 13 / 0.55),
+      inset 0 0 28px rgb(144 242 13 / 0.14);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out-expo);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-4px);
+    }
+    &:hover::after {
+      opacity: 1;
+    }
+  }
+  &:focus-visible::after {
+    opacity: 1;
+  }
+}
+@keyframes focus-ring {
+  from {
+    outline-color: transparent;
+    outline-offset: 9px;
+  }
+}
+
+/* ---- Numbers ---- */
+.rolling,
+.rolling > span,
+.rolling > span > span {
+  display: inline-block;
+  white-space: pre;
+}
+.rolling > [data-rolls] {
+  position: relative;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.rolling > [data-rolls] > span,
+.rolling > [data-rolls]::before {
+  animation: roll-in var(--duration-slow) calc(var(--i) * 35ms) var(--ease-out-expo) both;
+}
+.rolling > [data-rolls]::before {
+  content: attr(data-old);
+  position: absolute;
+  inset: 0;
+  animation-name: roll-out;
+}
+@keyframes roll-in {
+  from {
+    transform: translateY(calc(var(--roll-from) * 100%));
+  }
+}
+@keyframes roll-out {
+  to {
+    transform: translateY(calc(var(--roll-from) * -100%));
+  }
+}
+
+/* ---- Forms ---- */
+.control[aria-invalid='true'] {
+  animation: shake var(--duration-slow) var(--ease-in-out);
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+.check-draw {
+  stroke-dasharray: 1;
+  animation: draw var(--duration-slow) var(--ease-in-out) both;
+}
+
+/* Labels rest inside an empty field and move up when it is used. The admin keeps compact labels above. */
+body:not(:has([data-admin])) .field:has(> .control) {
+  position: relative;
+
+  > label {
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    z-index: 1;
+    color: var(--fg-muted);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    white-space: nowrap;
+    transform: translateY(8px) scale(0.75);
+    transform-origin: 0 0;
+    transition: transform var(--duration-fast) var(--ease-out-expo);
+    pointer-events: none;
+  }
+  &:has(> :is(input, textarea).control:placeholder-shown:not(:focus, :autofill)) > label {
+    transform: translateY(16px);
+  }
+  > .control {
+    height: 3.5rem;
+    padding-top: 1.375rem;
+    padding-bottom: 0.25rem;
+  }
+  > textarea.control {
+    height: auto;
+    padding-top: 1.75rem;
+  }
+  /* Text scrolled up in a long note must not show behind its label. */
+  &:has(> textarea.control) > label {
+    width: calc((100% - 2.5rem) / 0.75);
+    background: var(--surface);
+    /* Wider only once it is small, so it never sticks out of the page. */
+    transition:
+      transform var(--duration-fast) var(--ease-out-expo),
+      width 0s var(--duration-fast);
+  }
+  &:has(> textarea.control:placeholder-shown:not(:focus)) > label {
+    width: calc(100% - 2.5rem);
+    transition: transform var(--duration-fast) var(--ease-out-expo);
+  }
+  > .control::placeholder {
+    opacity: 0;
+    transition: opacity var(--duration-fast);
+  }
+  > .control:focus::placeholder {
+    opacity: 1;
+  }
+}
+
+/* ---- Loading ---- */
+/* Carbon weave with a band of lime light passing over it. */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface-hover);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgb(144 242 13 / 0.1) 50%, transparent 80%);
+    animation: shimmer 1.6s linear infinite;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::placeholder {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---- "Wrong turn." and "Engine stalled." ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .road[data-mode='lost'] .road-car {
+    animation: drive-off 1.6s 700ms cubic-bezier(0.5, 0, 0.8, 0.4) both;
+  }
+  .road[data-mode='stalled'] .road-car {
+    animation: turn-over 1.6s 500ms var(--ease-in-out) both;
+  }
+}
+/* Squats back, then goes. */
+@keyframes drive-off {
+  18% {
+    transform: translateX(-1.5%);
+  }
+  to {
+    transform: translateX(110vw);
+  }
+}
+.road-trail {
+  opacity: 0.3;
+  transform-origin: 0 50%;
+  animation: trail 900ms calc(1.5s + var(--i) * 70ms) var(--ease-out-expo) both;
+}
+@keyframes trail {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+@keyframes turn-over {
+  8%,
+  24%,
+  58%,
+  74% {
+    transform: translateX(0.6%) rotate(-0.15deg);
+  }
+  16%,
+  32%,
+  50%,
+  66%,
+  82% {
+    transform: none;
+  }
+}
+
+/* ---- About page timeline ---- */
+/* The lime line grows to a point two thirds down the screen as the list scrolls past. Browsers without scroll
+   timelines show the finished line. */
+.road-line {
+  transform-origin: 50% 0;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .milestones {
+      view-timeline: --milestones block;
+      view-timeline-inset: 66% 33%;
+    }
+    .road-line {
+      animation: grow-down linear both;
+      animation-timeline: --milestones;
+      animation-range: cover 0% cover 100%;
+    }
   }
 }

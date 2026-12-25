@@ -1,4 +1,4 @@
-import type { Fitment } from './fitment';
+import type { Fitment, FitRow } from './fitment';
 
 export type CardVariant = {
   id: string;
@@ -27,6 +27,8 @@ export type ProductCard = {
   isUniversal: boolean;
   /** For the car the page was shown for; null when no car is chosen. */
   fitment: Fitment | null;
+  /** On stored pages, which are the same for everyone: the browser works out the fit from these. */
+  fitRows?: FitRow[];
   specs: { name: string; value: string }[];
 };
 

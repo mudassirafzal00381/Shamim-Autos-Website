@@ -7,7 +7,7 @@ import { db } from './db';
 import { sendEmail } from './email';
 import { getSetting } from './settings';
 
-export type AlertKind = 'order' | 'payment' | 'booking' | 'quote' | 'lowStock';
+export type AlertKind = 'order' | 'payment' | 'booking' | 'quote' | 'message' | 'review' | 'lowStock';
 
 /** Whether this kind of alert is emailed, as set in Settings. */
 export async function emailsAlert(kind: AlertKind) {

@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { fieldProblem, invalid, type ActionResult } from '@/lib/action-result';
 import {
@@ -23,10 +22,11 @@ import {
   saveVehicleVariant,
   VehicleTaken,
 } from '@/server/admin/vehicles';
+import { refreshShop } from '@/server/refresh';
 
 // Categories, brands and cars. Each change refreshes the shop, whose menus and filters read them.
 
-const refresh = () => revalidatePath('/', 'layout');
+const refresh = refreshShop;
 const id = z.string().min(1).max(40);
 
 export async function saveTreeAction(placements: unknown): Promise<ActionResult<{ moved: number }>> {

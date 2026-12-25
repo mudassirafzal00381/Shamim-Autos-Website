@@ -36,16 +36,16 @@ export async function bookServiceAction(input: BookingInput): Promise<ActionResu
         addons: { where: { isActive: true }, orderBy: { sortOrder: 'asc' } },
       },
     });
-    if (!service) return { ok: false, message: 'That service cannot be booked online. Please call us.' };
+    if (!service) return { ok: false, message: 'That service cannot be booked online. Call us.' };
 
     const servicePackage = service.packages.find((item) => item.id === data.packageId);
     if (service.packages.length && data.service === 'oil-change' && !servicePackage)
-      return { ok: false, message: 'Please choose a package.', fields: { packageId: 'Choose a package.' } };
+      return { ok: false, message: 'Choose a package.', fields: { packageId: 'Choose a package.' } };
     const offering = service.offerings.find((item) => item.id === data.offeringId);
     if (service.offerings.length && data.service === 'decoration' && !offering)
       return {
         ok: false,
-        message: 'Please choose a service.',
+        message: 'Choose a service.',
         fields: { offeringId: 'Choose what we should fit or do.' },
       };
     const addons = service.addons
@@ -58,7 +58,7 @@ export async function bookServiceAction(input: BookingInput): Promise<ActionResu
       where: { id: customerId },
       select: { isBlocked: true },
     });
-    if (customer?.isBlocked) return { ok: false, message: 'Please call us to book.' };
+    if (customer?.isBlocked) return { ok: false, message: 'Call us to book.' };
 
     const startsAt = new Date(data.startsAt);
     const booking = await withSlot(service.id, startsAt, undefined, async (tx, endsAt) => {
@@ -67,6 +67,8 @@ export async function bookServiceAction(input: BookingInput): Promise<ActionResu
         where: {
           serviceId: service.id,
           contactPhone: data.phone,
+          // A second car at the same time is a booking of its own.
+          vehicle: data.vehicle,
           startsAt,
           status: { in: HOLDING },
           createdAt: { gt: new Date(Date.now() - 15 * 60 * 1000) },
@@ -131,8 +133,8 @@ const tooLate = (hours: number) =>
     ok: false,
     message:
       hours > 0
-        ? `Bookings can be changed online until ${hours} hours before they start. Please call or message us.`
-        : 'This booking can no longer be changed online. Please call or message us.',
+        ? `Bookings can be changed online until ${hours} hours before they start. Call or message us.`
+        : 'This booking can no longer be changed online. Call or message us.',
   }) as const;
 
 export async function cancelBookingAction(reference: string, key?: string): Promise<ActionResult> {
