@@ -7,9 +7,9 @@ Phases 12 and 13 and the bug hunt, 25 December 2026. Everything was tested on th
 | Check | Result |
 |---|---|
 | Types, lint, formatting | No errors, no warnings |
-| Unit and database tests (Vitest) | 249 of 249 pass, in 26 files |
+| Unit and database tests (Vitest) | 255 of 255 pass, in 27 files |
 | Production build | Passes |
-| Browser tests at 360, 768, 1024 and 1440 px (Playwright) | @@E2E@@ |
+| Browser tests at 360, 768, 1024 and 1440 px (Playwright) | 432 pass, none fail. 180 are skipped on purpose, because they only make sense at another width |
 | Lighthouse | Phones: 99 to 100 on home, shop, category, product, service and checkout pages, main content in 0.8 to 1.4 s. Computers: 97 to 100. Accessibility and best practices 100 everywhere. SEO 100, and 69 on purpose where a page is hidden from Google ([PERFORMANCE.md](PERFORMANCE.md)) |
 | Backup and restore | 188,929 records in 58 tables copied, restored into an empty database and compared: identical |
 | Secrets in the git history | None found. `.env` is ignored and was never committed |

@@ -14,7 +14,12 @@ What was built, how well it tested, and what comes next. 24 December 2026.
 
 ## Results
 
-@@RESULTS@@
+| Check | Result |
+|---|---|
+| Lighthouse on phones: Home, Shop, Product, Checkout, Oil change | Performance 100, accessibility 100, best practices 100. SEO 100, and 69 on purpose on pages hidden from Google |
+| Unit and database tests | 255 of 255 pass |
+| Browser tests at 360, 768, 1024 and 1440 px | 432 pass, none fail |
+| Types, lint, build | No errors |
 
 These numbers come from a laptop with a local database and sample products. They must be measured again on the live site.
 

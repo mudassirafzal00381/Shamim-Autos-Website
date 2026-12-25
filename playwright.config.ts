@@ -10,7 +10,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   forbidOnly: Boolean(process.env.CI),
-  reporter: 'list',
+  // On GitHub the failed tests are also named on the run's page, which opens without signing in.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   // Catalogue pages query the database; under three workers a navigation can take a few seconds.
   expect: { timeout: 10_000 },
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },

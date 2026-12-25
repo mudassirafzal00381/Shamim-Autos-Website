@@ -60,6 +60,7 @@ Phases follow the owner's briefs. Phase 1 combined setup, design system, databas
 
 ## Log
 
+- 2026-12-25: Site online for testing at https://shamim-autos-website.vercel.app (Vercel project `shamim-autos-website`, Neon in Singapore, Cloudinary). No sample products. Still missing: Resend, a domain, Vercel Pro, and the shop's own data. The console test now makes its own booking and quote, because a new database has none; GitHub's checks have not run on this fix yet.
 - 2026-12-25: Bug hunt. Console read on every page, nine awkward situations tried in the browser, 17 bugs fixed, each with a test. The list is in [QA-REPORT.md](QA-REPORT.md).
 - 2026-12-25: Text review. 181 texts rewritten in the shop, the CMS seed and the emails. The before/after list is in [COPY-REVIEW.md](COPY-REVIEW.md).
 - 2026-12-25: Lighthouse on phones measured again: 100 in all 25 runs on home, shop, product, checkout and oil change. Late fonts and the footer no longer move the page. Numbers are in [PERFORMANCE.md](PERFORMANCE.md).

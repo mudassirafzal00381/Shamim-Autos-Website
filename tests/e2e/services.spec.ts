@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+import { pickSlot } from './slots';
 
 // These tests make real bookings and quote requests, so only run them against a test database.
 
@@ -20,16 +21,6 @@ test.beforeEach(async ({ context }) => {
 async function open(page: Page, url: string) {
   await page.goto(url);
   await page.waitForLoadState('networkidle');
-}
-
-/** Picks a free time at random, so tests running side by side rarely want the same one. */
-async function pickSlot(form: Locator, firstDay = 0) {
-  const days = form.locator('[aria-label="Date"] button:not([disabled])');
-  await expect(days.first()).toBeVisible();
-  const count = await days.count();
-  await days.nth(Math.min(count - 1, firstDay + random(Math.max(1, Math.min(8, count - firstDay))))).click();
-  const times = form.locator('[aria-label^="Time on"] button:not([disabled])');
-  await times.nth(random(await times.count())).click();
 }
 
 async function accessible(page: Page, name: string) {

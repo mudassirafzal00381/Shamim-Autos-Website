@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { listenToConsole } from './console';
+import { pickSlot } from './slots';
 
 // Opens every page the way a visitor does, scrolls to the end, and reads what the browser complains about:
 // errors, warnings, scripts that stop, and files that do not load.
@@ -139,11 +140,36 @@ for (let part = 0; part < 2; part++)
     expect(problems).toEqual([]);
   });
 
+/** A new database has no bookings and no quote requests, so this makes one of each. */
+async function bookAndAsk(page: Page) {
+  const mobile = `03${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
+  await page.goto('/services/oil-change');
+  await page.waitForLoadState('networkidle');
+  const booking = page.getByRole('form', { name: 'Book an oil change' });
+  await booking.getByLabel('Your name').fill('Console Tester');
+  await booking.getByLabel('Mobile number').fill(mobile);
+  await booking.getByLabel('Your car').fill('Suzuki Alto 2022');
+  await pickSlot(booking);
+  await booking.getByRole('button', { name: 'Book oil change' }).click();
+  await page.waitForURL(/\/bookings\/BK-/);
+
+  await page.goto('/services/turning');
+  await page.waitForLoadState('networkidle');
+  const quote = page.getByRole('form', { name: 'Request a quote' });
+  await quote.getByLabel('Your name').fill('Console Tester');
+  await quote.getByLabel('Mobile number').fill(mobile);
+  await quote.getByLabel('What do you need?').fill('Two brass bushes, the old ones are worn.');
+  await quote.getByRole('button', { name: 'Request a quote' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'We have your request' })).toBeVisible();
+}
+
 test('the console stays empty when staff open a record', async ({ page }) => {
+  await bookAndAsk(page);
   await signInAsOwner(page);
   const problems = listenToConsole(page);
   for (const list of RECORDS) {
-    await page.goto(`/admin/${list}`);
+    // Bookings open on this week's calendar, and the new one may be later.
+    await page.goto(`/admin/${list}${list === 'bookings' ? '?view=list' : ''}`);
     // The list arrives after the page's frame.
     await page
       .locator(`main a[href^="/admin/${list}/"]:not([href$="/new"]):not([href*="/settings"])`)

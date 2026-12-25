@@ -73,7 +73,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ## 2. GitHub: the code
 
-The code is already in a repository: `devmudassirafzal/Shamim-Autos-Website`. Vercel copies the code from its `main` branch, so **check that the newest version is there** before you continue. The first page of the repository shows the time of the last change.
+The code is already in a repository: `mudassirafzal00381/Shamim-Autos-Website`. Vercel copies the code from its `main` branch, so **check that the newest version is there** before you continue. The first page of the repository shows the time of the last change.
 
 The repository is public: anyone can read the code. It holds no passwords, but you may prefer it private. Open **Settings**, scroll to the bottom, and choose **Change visibility**. If you do, the automatic checks count against your free GitHub Actions minutes.
 
