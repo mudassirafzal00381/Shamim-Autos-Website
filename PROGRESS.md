@@ -24,7 +24,6 @@ Phases follow the owner's briefs. Phase 1 combined setup, design system, databas
 
 - **Vercel's free plan is not allowed for a shop** (terms, section 4: personal or non-commercial use). Set up and test on it, then move to Pro ($20 a month) before taking orders.
 - Screenshots for [ADMIN-GUIDE.md](ADMIN-GUIDE.md): the places are marked, the owner adds them from the real admin.
-- Neon database not connected yet. The migrations and seed were tested on a temporary local PostgreSQL only.
 - Transparent logo from the designer ([MEDIA.md](MEDIA.md)).
 - Address, opening hours, email, extra phone numbers and social links: the owner fills them in under **Settings → Store details**; the footer, checkout pickup and booking emails use them. The main number and WhatsApp stay in `src/config/site.ts`.
 - **Speed on the live site.** All scores in [PERFORMANCE.md](PERFORMANCE.md) come from the laptop. Once the site is on Vercel, run PageSpeed Insights (mobile) on the home, shop and a product page: distance to the database and real photos will change the numbers.
@@ -60,6 +59,7 @@ Phases follow the owner's briefs. Phase 1 combined setup, design system, databas
 
 ## Log
 
+- 2026-12-26: The live shop is filled with samples (`SEED_DEMO="showroom"`): 464 products, 5 looks, 6 gallery pictures, 3 oil change packages. Every category has 4 to 8 products in stock for each of the 38 cars and every year. 111 new parts were modelled and photographed in the studio. Left out on purpose: reviews, payment accounts, delivery zones, coupons, opening hours and oil grades. **Remove them (Demo data → Remove demo data) before selling.**
 - 2026-12-25: Site online for testing at https://shamim-autos-website.vercel.app (Vercel project `shamim-autos-website`, Neon in Singapore, Cloudinary). No sample products. Still missing: Resend, a domain, Vercel Pro, and the shop's own data. The console test now makes its own booking and quote, because a new database has none; GitHub's checks have not run on this fix yet.
 - 2026-12-25: Bug hunt. Console read on every page, nine awkward situations tried in the browser, 17 bugs fixed, each with a test. The list is in [QA-REPORT.md](QA-REPORT.md).
 - 2026-12-25: Text review. 181 texts rewritten in the shop, the CMS seed and the emails. The before/after list is in [COPY-REVIEW.md](COPY-REVIEW.md).

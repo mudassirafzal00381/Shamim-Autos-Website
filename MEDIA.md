@@ -87,7 +87,7 @@ Everything except the master is generated. Run `pnpm brand:assets` after replaci
 | `public/brand/icon-192.png`, `icon-512.png` | App icons |
 | `src/app/favicon.ico`, `apple-icon.png` | Browser tab and phone home screen |
 | `src/app/opengraph-image.png` | Picture shown when a link is shared (1200×630) |
-| `public/placeholders/{products,categories,services,gallery,journal,looks}/*.webp` | Sample pictures: 3D models of generic parts, drawn and lit in `scripts/studio`. Made by `pnpm demo:pictures`. They go once real photos are uploaded. |
+| `public/placeholders/{products,categories,services,gallery,journal,looks}/*.webp` | Sample pictures: 3D models of generic parts, drawn and lit in `scripts/studio`. Made by `pnpm demo:pictures` (`--missing` makes only the new ones). They go once real photos are uploaded. |
 | `public/brand/world-*.webp`, `story.webp` | The two halves and the lathe on the home page, from the same studio. Real photos can replace them. |
 | `src/components/brand/CarLine.tsx` | Car outline, traced by hand over the master |
 

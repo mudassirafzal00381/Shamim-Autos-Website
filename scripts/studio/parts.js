@@ -38,7 +38,7 @@ import * as THREE from 'three';
 
 const { cos, sin, PI } = Math;
 /** Puts a part on the floor at x, z, whatever way it is turned. */
-const stand = (node, x = 0, z = 0) => {
+export const stand = (node, x = 0, z = 0) => {
   const holder = group(node);
   holder.updateMatrixWorld(true);
   const low = new THREE.Box3().setFromObject(holder, true).min.y;
@@ -46,7 +46,7 @@ const stand = (node, x = 0, z = 0) => {
 };
 
 // ---------- Print ----------
-const slash = (g, x, y, w, h, colour) => {
+export const slash = (g, x, y, w, h, colour) => {
   g.fillStyle = colour;
   g.beginPath();
   g.moveTo(x + h * 0.45, y);
@@ -55,14 +55,14 @@ const slash = (g, x, y, w, h, colour) => {
   g.lineTo(x, y + h);
   g.fill();
 };
-const words = (g, text, x, y, font, colour, align = 'left') => {
+export const words = (g, text, x, y, font, colour, align = 'left') => {
   g.font = font;
   g.fillStyle = colour;
   g.textAlign = align;
   g.fillText(text, x, y);
 };
 /** A plain label: the grade and what it is. No brand, because these are drawings, not stock. */
-const label = (big, small, foot, { round = false } = {}) =>
+export const label = (big, small, foot, { round = false } = {}) =>
   printed(round ? 2700 : 900, 1100, (g, full, h) => {
     const dark = true;
     const w = 900;
@@ -454,7 +454,7 @@ function brakeDisc({ rusty = false, holes = true } = {}) {
     ...ringOf(5, 0.325, 0.41, () => disc(0.045, 0.05, M.gloss, 0.004), 0.3),
   );
 }
-function caliper(material = M.neonMetal) {
+export function caliper(material = M.neonMetal) {
   const [a, b] = [-0.52, 0.52];
   const cheek = (z, depth) => at(cut(sector(0.62, 1.1, a, b), depth, material, { bevel: 0.05 }), 0, 0, z);
   return group(
@@ -617,7 +617,7 @@ const boot = (material = M.rubber) =>
     ],
     material,
   );
-const joint = () =>
+export const joint = () =>
   group(
     boot(),
     at(rod(0.075, 0.24, M.chrome), 0, 0.42),
@@ -668,7 +668,7 @@ export const links = () => {
 };
 
 // ---------- Oils ----------
-function can(material, cap, print, handle = true) {
+export function can(material, cap, print, handle = true) {
   const body = cut(
     (s) => {
       s.moveTo(-0.7, -1);
@@ -1766,7 +1766,7 @@ export const bumper = (lipOnly = false) => {
   );
 };
 export const lip = () => bumper(true);
-export const spoiler = () => {
+export const spoiler = (finish = 'gloss') => {
   const wing = smooth(
     [
       [0.5, 0.02],
@@ -1830,9 +1830,9 @@ export const spoiler = () => {
       -0.06,
       0.02,
     );
-  return turn(group(sweep(wing, path, 80, M.gloss), end(-1), end(1), leg(-1), leg(1)), 0.12, 0.35, 0);
+  return turn(group(sweep(wing, path, 80, M[finish]), end(-1), end(1), leg(-1), leg(1)), 0.12, 0.35, 0);
 };
-export const visors = () => {
+export const visors = (edge = 'neonMetal') => {
   const tint = new THREE.MeshPhysicalMaterial({
     color: '#0b0d0f',
     roughness: 0.04,
@@ -1876,7 +1876,7 @@ export const visors = () => {
           return { p: V3(s * length, bow * (1 - s * s), 0), x: V3(0, 0, taper), y: V3(0, taper, 0) };
         },
         80,
-        M.neonMetal,
+        M[edge],
       ),
     );
   return group(
@@ -1884,13 +1884,15 @@ export const visors = () => {
     stand(turn(strip(1.8, 0.42), -0.3, 0.12, 0), 0.25, 0.5),
   );
 };
-export const wrapRoll = () => {
-  const satin = new THREE.MeshPhysicalMaterial({
-    color: '#1b1d20',
-    roughness: 0.34,
-    clearcoat: 0.5,
-    clearcoatRoughness: 0.34,
-  });
+export const wrapRoll = (film, second = 'carbon') => {
+  const satin = film
+    ? M[film]
+    : new THREE.MeshPhysicalMaterial({
+        color: '#1b1d20',
+        roughness: 0.34,
+        clearcoat: 0.5,
+        clearcoatRoughness: 0.34,
+      });
   const roll = (r, l, film) =>
     group(
       turn(rod(r, l, film, 0.01), 0, 0, PI / 2),
@@ -1936,7 +1938,7 @@ export const wrapRoll = () => {
     group(
       at(roll(0.42, 2.7, satin), 0, 0.42, 0),
       at(sheet, 0, 0, 0.0),
-      at(roll(0.34, 2.6, M.carbon), 0.1, 0.34, -0.78),
+      at(roll(0.34, 2.6, M[second]), 0.1, 0.34, -0.78),
       at(roll(0.3, 2.5, M.neonMetal), -0.05, 0.95, -0.4),
     ),
     0,
@@ -2436,7 +2438,7 @@ export const drl = () => {
     stand(turn(strip(2.0), -0.35, 0.12, 0), 0.15, 0.55),
   );
 };
-function roundLoop(w, h) {
+export function roundLoop(w, h) {
   return smooth(
     [
       [-w, -h],
@@ -2534,9 +2536,13 @@ export function seat({ trim = M.neon } = {}) {
   );
   return group(at(turn(back, -0.24, 0, 0), 0, 1.22, -0.72), base);
 }
-export const seats = () => group(turn(seat(), 0, 0.42, 0), at(turn(seat(), 0, 0.42, 0), 1.75, 0, -1.0));
-export const oneSeat = () => turn(seat(), 0, 0.3, 0);
-export function steeringWheel(mark = M.neon) {
+export const seats = (trim = 'neon') =>
+  group(
+    turn(seat({ trim: M[trim] }), 0, 0.42, 0),
+    at(turn(seat({ trim: M[trim] }), 0, 0.42, 0), 1.75, 0, -1.0),
+  );
+export const oneSeat = (trim = 'neon') => turn(seat({ trim: M[trim] }), 0, 0.3, 0);
+export function steeringWheel(mark = M.neon, grip = M.leather) {
   const rim = Array.from({ length: 48 }, (_, i) => {
     const a = (i / 48) * TAU;
     const y = Math.max(sin(a) * 1.12, -0.88 - 0.03 * Math.abs(cos(a)));
@@ -2545,7 +2551,7 @@ export function steeringWheel(mark = M.neon) {
   const spoke = (points) => cut(polygon(points), 0.1, M.gunmetal, { bevel: 0.025 });
   return turn(
     group(
-      tube(rim, 0.115, M.leather, { closed: true, tension: 0.5 }),
+      tube(rim, 0.115, grip, { closed: true, tension: 0.5 }),
       turn(mesh(new THREE.TorusGeometry(1.12, 0.121, 28, 16, 0.11), mark), 0, 0, PI / 2 - 0.055),
       ...[-1, 1].map((s) =>
         spoke(
@@ -2856,10 +2862,10 @@ export const trimKit = () => {
     stand(turn(panel(1.7, 0.46, [[-0.35, 0, 0.72, 0.18]], M.chrome), -1.15, 0.2, 0), 0.1, 1.0),
   );
 };
-export const steeringCover = () => steeringWheel();
+export const steeringCover = (grip = 'leather', mark = 'neon') => steeringWheel(M[mark], M[grip]);
 
 // ---------- Multimedia ----------
-const lensEye = (r) =>
+export const lensEye = (r) =>
   group(
     disc(r, 0.16, M.gloss, 0.02),
     at(
@@ -2966,7 +2972,7 @@ export const dashcam = () =>
   );
 
 // ---------- Wheels ----------
-export function wheel({ tyre = true, finish = M.gunmetal } = {}) {
+export function wheel({ tyre = true, finish = M.gunmetal, spokes = 5, spread = 0.17 } = {}) {
   const arm = (offset) =>
     cut(
       (s) => {
@@ -3033,8 +3039,8 @@ export function wheel({ tyre = true, finish = M.gunmetal } = {}) {
     lip,
     tyre && rubber,
     ...(tyre ? tread : []),
-    ...around(5, (a) =>
-      [-0.17, 0.17].map((o) => {
+    ...around(spokes, (a) =>
+      (spread ? [-spread, spread] : [0]).map((o) => {
         const g = arm(0);
         g.rotation.set(-0.07, 0, 0);
         return turn(at(group(g), 0, 0, 0.16), 0, 0, a + o);
@@ -3047,7 +3053,8 @@ export function wheel({ tyre = true, finish = M.gunmetal } = {}) {
     at(turn(size(caliper(), 0.86, 0.86, 0.6), 0, 0, 0.62), 0, 0, -0.2),
   );
 }
-export const wheels = () => group(turn(wheel(), 0, 0.5, 0.1));
+export const wheels = (finish = 'gunmetal', spokes = 5, spread = 0.17) =>
+  group(turn(wheel({ finish: M[finish], spokes, spread }), 0, 0.5, 0.1));
 export const wheelPair = () =>
   group(turn(wheel(), 0, 0.42, 0.1), at(turn(wheel(), 0, 0.2, 0.5), 2.3, 0, -1.9));
 /** Parts for one car, set out on the floor. */

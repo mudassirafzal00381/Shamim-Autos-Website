@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DEPARTMENTS } from '@/config/categories';
 import { FOOTER_COLUMNS, MAIN_LINKS } from '@/config/navigation';
@@ -5,6 +6,8 @@ import { whatsappLink } from '@/config/site';
 import { VEHICLES } from '@/config/vehicles';
 import { slugify } from '@/lib/utils';
 import { DEMO_PRODUCTS } from '../../prisma/demo-products';
+import { demoPictures, studioPictures } from '../../prisma/demo-pictures';
+import { DEMO_RANGE } from '../../prisma/demo-range';
 
 // Every category path in the config, as served by /shop/[...slug].
 const CATEGORY_PAGES = new Set(
@@ -77,6 +80,60 @@ describe('catalogue data', () => {
   it('covers the 12 makes and both departments', () => {
     expect(VEHICLES).toHaveLength(12);
     expect(DEPARTMENTS.map((item) => item.children.length)).toEqual([11, 6]);
+  });
+});
+
+describe('the showroom range', () => {
+  const all = [...DEMO_PRODUCTS, ...DEMO_RANGE];
+  const leaves = DEPARTMENTS.flatMap((department) =>
+    department.children.flatMap((child) =>
+      child.children.length
+        ? child.children.map((leaf) => `${department.slug}/${child.slug}/${leaf.slug}`)
+        : [`${department.slug}/${child.slug}`],
+    ),
+  );
+
+  it('gives every product its own address', () => {
+    expect(new Set(all.map((item) => slugify(item.name))).size).toBe(all.length);
+  });
+
+  it('uses real categories, sensible prices and pictures that exist', () => {
+    for (const item of DEMO_RANGE) {
+      expect(leaves, item.name).toContain(item.category);
+      if (item.was) expect(item.was, item.name).toBeGreaterThan(item.price);
+    }
+    const pictures = [
+      ...DEMO_PRODUCTS.flatMap((item) => demoPictures(item.name)),
+      ...DEMO_RANGE.flatMap((item) => studioPictures(item.picture)),
+    ];
+    for (const url of new Set(pictures)) expect(existsSync(`public${url}`), url).toBe(true);
+  });
+
+  it('has at least five products in every category for every car and year', () => {
+    const short: string[] = [];
+    const now = new Date().getFullYear();
+    const cars = VEHICLES.flatMap(({ name, models }) =>
+      models.map((model) => ({ car: `${name} ${model.name}`, from: model.from, to: model.to ?? now })),
+    );
+    for (const category of leaves) {
+      const shelf = all
+        .filter((item) => item.category === category)
+        .map(({ fits }) =>
+          fits.map((fit) => {
+            const [, car, from, to] = /^(.+) (\d{4})-(\d{4})?$/.exec(fit)!;
+            return { car, from: Number(from), to: to ? Number(to) : now };
+          }),
+        );
+      for (const { car, from, to } of cars)
+        for (let year = from; year <= to; year += 1) {
+          const count = shelf.filter(
+            (fits) =>
+              !fits.length || fits.some((fit) => fit.car === car && year >= fit.from && year <= fit.to),
+          ).length;
+          if (count < 5) short.push(`${category}: ${car} ${year} has ${count}`);
+        }
+    }
+    expect(short).toEqual([]);
   });
 });
 

@@ -1,8 +1,11 @@
 // A small photo studio: softboxes, a dark glossy floor and a camera. Each picture is the average of many
 // frames with the lamp, the sky light and the lens moved a little, which gives soft shadows and smooth edges.
 import * as THREE from 'three';
-import * as parts from './parts.js';
+import * as mainParts from './parts.js';
+import * as moreParts from './more-parts.js';
 import { reseed, random } from './kit.js';
+
+const parts = { ...mainParts, ...moreParts };
 
 const renderer = new THREE.WebGLRenderer({
   antialias: false,

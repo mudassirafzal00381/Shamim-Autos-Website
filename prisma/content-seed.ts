@@ -501,20 +501,25 @@ export async function seedContent(db: PrismaClient, { demo }: { demo: boolean })
     }
   }
 
-  if (demo && !(await db.galleryItem.count()))
-    await db.galleryItem.createMany({
-      data: [
-        { area: 'shop', name: 'shop-front', caption: 'Plugs, discs, filters and oil' },
-        { area: 'workshop', name: 'ramp', caption: 'Alloy rims, ready to fit' },
-        { area: 'workshop', name: 'lathe', caption: 'A shaft on the lathe' },
-        { area: 'shop', name: 'shelves', caption: 'Oils and filters on the shelf' },
-        { area: 'workshop', name: 'wiring', caption: 'Ambient lights, tested before fitting' },
-        { area: 'workshop', name: 'tools', caption: 'Spanners, by size' },
-      ].map(({ name, ...item }, sortOrder) => ({
-        ...item,
-        imageUrl: `/placeholders/gallery/${name}.webp`,
-        sortOrder,
-        isDemo: true,
-      })),
-    });
+  if (demo) await seedSampleGallery(db);
+}
+
+/** Studio pictures for the gallery, until the shop has its own photos. */
+export async function seedSampleGallery(db: PrismaClient) {
+  if (await db.galleryItem.count()) return;
+  await db.galleryItem.createMany({
+    data: [
+      { area: 'shop', name: 'shop-front', caption: 'Plugs, discs, filters and oil' },
+      { area: 'workshop', name: 'ramp', caption: 'Alloy rims, ready to fit' },
+      { area: 'workshop', name: 'lathe', caption: 'A shaft on the lathe' },
+      { area: 'shop', name: 'shelves', caption: 'Oils and filters on the shelf' },
+      { area: 'workshop', name: 'wiring', caption: 'Ambient lights, tested before fitting' },
+      { area: 'workshop', name: 'tools', caption: 'Spanners, by size' },
+    ].map(({ name, ...item }, sortOrder) => ({
+      ...item,
+      imageUrl: `/placeholders/gallery/${name}.webp`,
+      sortOrder,
+      isDemo: true,
+    })),
+  });
 }

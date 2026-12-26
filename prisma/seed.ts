@@ -8,10 +8,11 @@ import { VEHICLES } from '../src/config/vehicles';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { rupees } from '../src/lib/money';
 import { slugify } from '../src/lib/utils';
-import { demoPictures } from './demo-pictures';
+import { demoPictures, studioPictures } from './demo-pictures';
 import { CATEGORY_CONTENT } from '../src/config/category-content';
-import { seedContent } from './content-seed';
+import { seedContent, seedSampleGallery } from './content-seed';
 import { DEMO_PRODUCTS, type DemoProduct } from './demo-products';
+import { DEMO_RANGE, type RangeProduct } from './demo-range';
 import { DEMO, DEMO_OIL, OFFERINGS, SERVICES } from './demo-services';
 
 // Safe to run again: existing rows are updated or left alone, never duplicated.
@@ -143,14 +144,20 @@ const minutes = (time: string) => {
   return hours! * 60 + mins!;
 };
 
-/** Sample prices, packages, add-ons, opening hours, pictures and oil grades, so the service pages can be tested. */
-async function seedDemoServices() {
+/**
+ * Sample packages, add-ons and pictures for the service pages. `booking` adds what only a test shop may have:
+ * invented starting prices and opening hours, which would let a visitor book a time nobody agreed to.
+ */
+async function seedDemoServices({ booking }: { booking: boolean }) {
   const services = await db.service.findMany({ select: { id: true, slug: true, imageUrl: true } });
   for (const service of services) {
     if (!service.imageUrl && DEMO.pictures[service.slug])
       await db.service.update({
         where: { id: service.id },
-        data: { imageUrl: DEMO.pictures[service.slug], fromPricePaisa: DEMO.fromPrice[service.slug] },
+        data: {
+          imageUrl: DEMO.pictures[service.slug],
+          ...(booking ? { fromPricePaisa: DEMO.fromPrice[service.slug] } : {}),
+        },
       });
     const addons = DEMO.addons[service.slug] ?? [];
     if (addons.length && !(await db.serviceAddon.count({ where: { serviceId: service.id } })))
@@ -163,7 +170,7 @@ async function seedDemoServices() {
         })),
       });
     const slots = DEMO.slots[service.slug];
-    if (slots && !(await db.slotRule.count({ where: { serviceId: service.id } })))
+    if (booking && slots && !(await db.slotRule.count({ where: { serviceId: service.id } })))
       await db.slotRule.createMany({
         data: DEMO.hours.map(({ weekday, start, end }) => ({
           serviceId: service.id,
@@ -391,87 +398,131 @@ const demoDescription = (item: DemoProduct) => ({
   ],
 });
 
-async function seedProduct(
-  item: DemoProduct,
+type Sample = DemoProduct & Partial<Pick<RangeProduct, 'picture' | 'checkFirst'>>;
+
+/** Everything one sample product needs, ready to save. `number` makes its SKU and part number. */
+function sampleRecord(
+  item: Sample,
   number: number,
   categories: Map<string, string>,
   models: Map<string, string>,
-  installServiceId: string | undefined,
 ) {
   const categoryId = categories.get(item.category);
   if (!categoryId) throw new Error(`Unknown category in demo data: "${item.category}"`);
-
-  const slug = slugify(item.name);
-  if (await db.product.findUnique({ where: { slug }, select: { id: true } })) return;
-
   const code = String(number).padStart(4, '0');
-  const brandSlug = slugify(item.brand);
   const options = OPTIONS[item.name] ?? ['Standard'];
-  const fitsAll = item.fits.length === 0;
-  const installable =
-    item.category.startsWith('decoration/') && !NO_INSTALL.some((path) => item.category.startsWith(path));
-
-  await db.product.create({
-    data: {
+  const checkFirst = item.checkFirst ?? CHECK_FIRST.has(item.name);
+  return {
+    item,
+    slug: slugify(item.name),
+    installable:
+      item.category.startsWith('decoration/') && !NO_INSTALL.some((path) => item.category.startsWith(path)),
+    product: {
       name: item.name,
-      slug,
+      slug: slugify(item.name),
+      categoryId,
       summary: Object.entries(item.specs)
         .slice(0, 2)
         .map(([name, value]) => `${name}: ${value}`)
         .join(', '),
       description: demoDescription(item),
-      status: 'ACTIVE',
-      condition: USED.has(item.name) ? 'USED' : 'NEW',
+      status: 'ACTIVE' as const,
+      condition: USED.has(item.name) ? ('USED' as const) : ('NEW' as const),
       isDemo: true,
       isFeatured: item.featured ?? false,
-      isUniversal: fitsAll && !CHECK_FIRST.has(item.name),
+      isUniversal: item.fits.length === 0 && !checkFirst,
       soldCount: (number * 37) % 50,
-      category: { connect: { id: categoryId } },
-      installService: installable && installServiceId ? { connect: { id: installServiceId } } : undefined,
-      brand: {
-        connectOrCreate: {
-          where: { slug: brandSlug },
-          create: { name: item.brand, slug: brandSlug, isDemo: true },
-        },
-      },
-      specs: {
-        create: Object.entries(item.specs).map(([name, value], sortOrder) => ({ name, value, sortOrder })),
-      },
-      images: {
-        create: demoPictures(item.name).map((url, sortOrder) => ({
-          url,
-          alt: `${item.name}, ${sortOrder === 0 ? 'front' : 'close-up'} (demo picture)`,
-          width: 1200,
-          height: 1200,
-          sortOrder,
-        })),
-      },
-      compatibility: { create: item.fits.map((fit) => parseFit(fit, models)) },
-      variants: {
-        create: options.map((name, index) => {
-          const stock =
-            index === 0
-              ? item.stock - Math.floor(item.stock / options.length) * (options.length - 1)
-              : Math.floor(item.stock / options.length);
-          const suffix = options.length > 1 ? `-${index + 1}` : '';
-          return {
-            name,
-            sortOrder: index,
-            sku: `DEMO-${code}${suffix}`,
-            partNumber: `DEMO-PN-${code}${suffix}`,
-            regularPaisa: rupees(item.was ?? item.price),
-            salePaisa: item.was ? rupees(item.price) : null,
-            pricePaisa: rupees(item.price),
-            compareAtPaisa: item.was ? rupees(item.was) : null,
-            stock,
-            stockMovements: stock
-              ? { create: { change: stock, reason: 'OPENING' as const, note: 'Demo stock' } }
-              : undefined,
-          };
-        }),
-      },
     },
+    specs: Object.entries(item.specs).map(([name, value], sortOrder) => ({ name, value, sortOrder })),
+    images: (item.picture ? studioPictures(item.picture) : demoPictures(item.name)).map((url, sortOrder) => ({
+      url,
+      alt: `${item.name}, ${sortOrder === 0 ? 'front' : 'close-up'} (demo picture)`,
+      width: 1200,
+      height: 1200,
+      sortOrder,
+    })),
+    compatibility: item.fits.map((fit) => parseFit(fit, models)),
+    variants: options.map((name, index) => {
+      const share = Math.floor(item.stock / options.length);
+      const suffix = options.length > 1 ? `-${index + 1}` : '';
+      return {
+        name,
+        sortOrder: index,
+        sku: `DEMO-${code}${suffix}`,
+        partNumber: `DEMO-PN-${code}${suffix}`,
+        regularPaisa: rupees(item.was ?? item.price),
+        salePaisa: item.was ? rupees(item.price) : null,
+        pricePaisa: rupees(item.price),
+        compareAtPaisa: item.was ? rupees(item.was) : null,
+        stock: index === 0 ? item.stock - share * (options.length - 1) : share,
+      };
+    }),
+  };
+}
+
+/** Saves the samples that are not there yet, many at a time: the live database is far away. */
+async function seedProducts(
+  items: Sample[],
+  categories: Map<string, string>,
+  models: Map<string, string>,
+  installServiceId: string | undefined,
+) {
+  const present = new Set((await db.product.findMany({ select: { slug: true } })).map(({ slug }) => slug));
+  const records = items
+    .map((item, index) => sampleRecord(item, index + 1, categories, models))
+    .filter(({ slug }) => !present.has(slug));
+
+  await db.brand.createMany({
+    data: [...new Set(records.map(({ item }) => item.brand))].map((name) => ({
+      name,
+      slug: slugify(name),
+      isDemo: true,
+    })),
+    skipDuplicates: true,
   });
+  const brands = new Map((await db.brand.findMany()).map(({ slug, id }) => [slug, id]));
+
+  const BATCH = 60;
+  for (let start = 0; start < records.length; start += BATCH) {
+    const batch = records.slice(start, start + BATCH);
+    // All or nothing, so a lost connection never leaves a product without its price or picture.
+    await db.$transaction(
+      async (tx) => {
+        const saved = await tx.product.createManyAndReturn({
+          data: batch.map(({ item, product, installable }) => ({
+            ...product,
+            brandId: brands.get(slugify(item.brand)),
+            installServiceId: installable ? installServiceId : undefined,
+          })),
+          select: { id: true, slug: true },
+        });
+        const ids = new Map(saved.map(({ slug, id }) => [slug, id]));
+        const rows = <T extends object>(pick: (record: (typeof batch)[number]) => T[]) =>
+          batch.flatMap((record) =>
+            pick(record).map((row) => ({ ...row, productId: ids.get(record.slug)! })),
+          );
+        await tx.productSpec.createMany({ data: rows(({ specs }) => specs) });
+        await tx.productImage.createMany({ data: rows(({ images }) => images) });
+        await tx.productCompatibility.createMany({ data: rows(({ compatibility }) => compatibility) });
+        const variants = await tx.productVariant.createManyAndReturn({
+          data: rows((record) => record.variants),
+          select: { id: true, stock: true },
+        });
+        await tx.stockMovement.createMany({
+          data: variants
+            .filter(({ stock }) => stock)
+            .map(({ id, stock }) => ({
+              variantId: id,
+              change: stock,
+              reason: 'OPENING' as const,
+              note: 'Demo stock',
+            })),
+        });
+      },
+      { timeout: 120_000, maxWait: 20_000 },
+    );
+    console.log(`Sample products saved: ${Math.min(start + BATCH, records.length)} of ${records.length}`);
+  }
 }
 
 // Sample reviews so the review layout can be tested. Each is plainly marked as a sample.
@@ -583,17 +634,24 @@ async function main(admin: z.infer<typeof adminSchema>) {
   const models = await seedVehicles();
   await seedServices();
 
-  const demo = process.env.SEED_DEMO !== 'false';
-  if (demo) {
+  // SEED_DEMO: "true" fills a test shop with everything, "showroom" fills the live shop's shelves before the
+  // real stock is in, "false" adds no samples. The showroom leaves out whatever could mislead a customer:
+  // reviews, payment accounts, delivery prices, coupons, opening hours, the team and the oil grades.
+  const mode = process.env.SEED_DEMO ?? 'true';
+  const demo = mode !== 'false' && mode !== 'showroom';
+  if (mode !== 'false') {
     const install = await db.service.findUnique({ where: { slug: 'decoration' } });
-    for (const [index, item] of DEMO_PRODUCTS.entries())
-      await seedProduct(item, index + 1, categories, models, install?.id);
+    const samples: Sample[] = demo ? DEMO_PRODUCTS : [...DEMO_PRODUCTS, ...DEMO_RANGE];
+    await seedProducts(samples, categories, models, install?.id);
+    await seedDemoServices({ booking: demo });
+  }
+  if (mode === 'showroom') await seedSampleGallery(db);
+  if (demo) {
     await seedDemoReviews();
     await seedSampleShipping();
     await seedSamplePayments();
     await seedSampleCoupons();
     await seedSampleSettings();
-    await seedDemoServices();
     await seedDemoOil(models);
   }
   // After the products, because the first articles link to them.

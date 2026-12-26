@@ -94,7 +94,7 @@ In `.env`:
 
 - `ADMIN_NAME`, `ADMIN_EMAIL`: the shop owner. This email is how they sign in, and it receives alerts.
 - `ADMIN_PASSWORD`: at least 12 characters. Used once, to make the account.
-- `SEED_DEMO="false"`: no sample products in the live shop.
+- `SEED_DEMO="false"`: no sample products in the live shop. Use `"showroom"` instead to fill every shelf with sample products until the real stock is in (part 10 removes them).
 
 ### Make the tables and the first content
 
@@ -339,6 +339,8 @@ The script checks the values on your computer. Vercel has its own copy, so make 
 ## 10. Remove the demo data
 
 **If you followed part 3 with `SEED_DEMO="false"`, there is none. Go to part 11.**
+
+With `"showroom"`, steps 1 to 3 below are enough: it adds no payment accounts, delivery zones, coupons, hours or prices for services.
 
 If the live database was filled with samples:
 

@@ -58,11 +58,15 @@ const PICTURES: [words: string, picture: string][] = [
   ['wax', 'wax'],
 ];
 
-/** The two pictures of a demo product: the whole part, then a close-up. */
+/** The two pictures the studio takes of a part: the whole part, then a close-up. */
+export const studioPictures = (picture: string) =>
+  [1, 2].map((view) => `/placeholders/products/${picture}-${view}.webp`);
+
+/** The pictures of a demo product, found by its name. */
 export function demoPictures(name: string) {
   const slug = slugify(name);
   const found = PICTURES.find(([words]) => slug.includes(words));
   if (!found)
     throw new Error(`No studio picture for the demo product "${name}". Add one to demo-pictures.ts.`);
-  return [1, 2].map((view) => `/placeholders/products/${found[1]}-${view}.webp`);
+  return studioPictures(found[1]);
 }
