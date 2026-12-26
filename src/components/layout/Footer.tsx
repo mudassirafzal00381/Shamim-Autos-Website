@@ -24,6 +24,10 @@ export async function Footer() {
   return (
     <footer className="surface-dark relative overflow-hidden border-t border-line">
       <div className="absolute inset-0 texture-grid" aria-hidden />
+      <div
+        className="absolute top-0 left-0 h-0.5 w-1/3 bg-linear-to-r from-signal to-transparent"
+        aria-hidden
+      />
       <div className="relative container-page grid gap-12 pt-16 pb-8">
         <div className="grid gap-10 lg:grid-cols-[1fr_1fr_1fr] lg:gap-16">
           <div className="grid content-start gap-6">

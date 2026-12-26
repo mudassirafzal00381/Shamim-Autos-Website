@@ -36,7 +36,7 @@ export function BottomNav() {
         )}
         style={{ transform: `translateX(${Math.max(active, 0) * 100}%)` }}
       >
-        <span className="-mt-px h-0.5 w-10 bg-neon shadow-glow-md" />
+        <span className="-mt-px h-0.5 w-10 bg-linear-to-r from-signal from-25% to-neon to-25% shadow-glow-md" />
       </span>
       <ul className="grid h-(--mobile-nav-height) grid-cols-5">
         {ITEMS.map(({ label, href, Icon }, index) => (

@@ -1,4 +1,4 @@
-import { type SVGProps } from 'react';
+import { type SVGProps, useId } from 'react';
 
 /**
  * The car from the logo as open strokes, traced over the master file.
@@ -29,6 +29,25 @@ export const CAR_LINE_PATHS = [
   { id: 'headlight-near', d: 'M943 183C915 153 872 142 788 146C795 172 818 187 900 190' },
   { id: 'headlight-far', d: 'M1107 161C1050 147 998 142 943 148C951 174 970 188 1010 190' },
 ] as const;
+
+const RED = new Set<string>(['stripe', 'rear-arch']);
+
+/** The red along the car's side, as in the logo, fading towards the front. Same viewBox as the outline. */
+export function CarStripe({ className }: { className?: string }) {
+  const paint = useId();
+  return (
+    <g className={className} fill={`url(#${paint})`}>
+      <linearGradient id={paint} gradientUnits="userSpaceOnUse" x1="7" y1="172" x2="677" y2="118">
+        <stop stopColor="var(--signal)" stopOpacity=".55" />
+        <stop offset=".35" stopColor="var(--signal)" stopOpacity=".95" />
+        <stop offset="1" stopColor="var(--signal)" stopOpacity=".15" />
+      </linearGradient>
+      {CAR_LINE_PATHS.filter(({ id }) => RED.has(id)).map(({ id, d }) => (
+        <path key={id} d={d} stroke="none" />
+      ))}
+    </g>
+  );
+}
 
 type CarLineProps = SVGProps<SVGSVGElement> & { title?: string };
 

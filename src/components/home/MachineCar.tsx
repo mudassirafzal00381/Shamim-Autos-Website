@@ -1,4 +1,4 @@
-import { CAR_LINE_PATHS } from '@/components/brand/CarLine';
+import { CAR_LINE_PATHS, CarStripe } from '@/components/brand/CarLine';
 import { cn } from '@/lib/utils';
 import type { StopKey } from '@/server/home';
 
@@ -43,6 +43,7 @@ export function MachineCar({
         </linearGradient>
       </defs>
       <path d="M-10 276H1200" stroke="#fff" strokeOpacity=".16" strokeWidth="2" />
+      <CarStripe />
       <g stroke="#dfdfe2" strokeWidth="2.5" strokeOpacity=".8">
         {CAR_LINE_PATHS.map(({ id, d }) => (
           <path key={id} d={d} />

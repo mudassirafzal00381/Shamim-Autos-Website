@@ -13,7 +13,7 @@ const loadPanel = () => import('./MegaPanel');
 const MegaPanel = dynamic(loadPanel, { ssr: false });
 
 const item =
-  'relative flex h-11 items-center gap-1 px-3 font-display text-[0.9375rem] font-semibold text-fg transition-colors duration-fast after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-neon after:transition-transform after:duration-base after:ease-out-expo hover:after:scale-x-100 xl:px-4 xl:after:inset-x-4';
+  'relative flex h-11 items-center gap-1 px-3 font-display text-[0.9375rem] font-semibold text-fg transition-colors duration-fast after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-linear-to-r after:from-signal after:from-25% after:to-neon after:to-25% after:transition-transform after:duration-base after:ease-out-expo hover:after:scale-x-100 xl:px-4 xl:after:inset-x-4';
 
 /** Links, plus "Shop", a button that shows and hides the panel below it: on hover, click, Enter or Space. */
 export function MainNav() {

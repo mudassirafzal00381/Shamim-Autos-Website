@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { CAR_LINE_PATHS } from '@/components/brand/CarLine';
+import { CAR_LINE_PATHS, CarStripe } from '@/components/brand/CarLine';
 import { SearchBox } from '@/components/search/SearchBox';
 
 /**
@@ -51,6 +51,7 @@ export function RoadScene({
           strokeLinejoin="round"
           className="road-car mx-auto w-full max-w-3xl overflow-visible"
         >
+          <CarStripe />
           {CAR_LINE_PATHS.map(({ id, d }) => (
             <path
               key={id}

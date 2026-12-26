@@ -3,7 +3,7 @@ import Image from '@/components/ui/image';
 import { BLUR } from '@/lib/blur';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { CAR_LINE_PATHS } from '@/components/brand/CarLine';
+import { CAR_LINE_PATHS, CarStripe } from '@/components/brand/CarLine';
 import { Button, WhatsAppButton } from '@/components/ui/button';
 import { VehicleFinder } from '@/components/vehicle/VehicleFinder';
 import { whatsappLink } from '@/config/site';
@@ -109,8 +109,8 @@ const HeroActions = ({ hero }: { hero: HomeContent['hero'] }) => (
 const LAMPS = new Set(['headlight-near', 'headlight-far']);
 
 /**
- * The signature moment: the logo's car drawn as a neon light trace in 1.4 s, which cools to chrome while a
- * headlight sweep passes over it. The headlights stay lit. The glow is a second, wider stroke, not a filter.
+ * The signature moment: the logo's car drawn as a neon light trace in 1.4 s, which cools to chrome and
+ * the logo's red stripe while a headlight sweep passes over it. The headlights stay lit. The glow is a second, wider stroke, not a filter.
  */
 function CarTrace() {
   return (
@@ -149,6 +149,7 @@ function CarTrace() {
         strokeWidth="2.5"
         opacity=".85"
       />
+      <CarStripe className="hero-chrome" />
       <g className="hero-glow hero-draw" stroke="var(--neon)">
         {CAR_LINE_PATHS.map(({ id, d }, index) => (
           <g key={id} style={order(index)}>

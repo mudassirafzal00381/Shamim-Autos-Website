@@ -141,6 +141,15 @@
     transform: translateX(16.6667%);
     transition: transform var(--duration-slower) var(--ease-out-expo);
   }
+  /* The cut itself: the logo's red, fading out at both ends. */
+  .world-top::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--signal) 45%, transparent 95%);
+    clip-path: polygon(9% 0, calc(9% + 3px) 0, 3px 100%, 0 100%);
+  }
   .worlds:has(.world-top:is(:hover, :focus-within)) .world-top {
     transform: none;
   }

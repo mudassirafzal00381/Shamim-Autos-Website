@@ -41,7 +41,7 @@ Values marked "logo" were sampled from the logo file. The others come from the b
 | `chrome-light` | `#FFFFFF` | logo, top of "SHAMIM" | Chrome gradient start |
 | `chrome-mid` | `#C2C3C9` | logo, darkest band of "SHAMIM" | Chrome gradient middle |
 | `chrome-end` | `#DFDFE2` | logo, bottom of "SHAMIM" | Chrome gradient end |
-| `signal` | `#EE0708` | logo, median of the car stripe | Use VERY sparingly: sale badges, errors, one small accent line |
+| `signal` | `#EE0708` | logo, median of the car stripe | Use VERY sparingly: sale badges, errors, and the small touches below |
 | `signal-fill` | `#DB0607` | derived | Red background behind white text. The logo red just misses the contrast minimum (4.497:1). |
 | `signal-text` | `#FF5A5A` | derived | Small red text on dark surfaces |
 | `text` | `#F2F4F5` | brief | Primary text |
@@ -52,6 +52,8 @@ Gradients, both vertical as in the logo:
 
 - **Neon:** `#C4FF24` → `#90F20D` → `#4BDF01`
 - **Chrome:** `#FFFFFF` → `#C2C3C9` at about 60% → `#DFDFE2`. Use for premium headings and metallic details.
+
+Red touches (owner's wish, December 2026): the stripe on the car drawing (`CarStripe`), one thin line in `SpeedLines`, the start of the line under the active menu item, the cut between the two worlds on the home page, and the start of the footer's top line. Always thin or fading, never on buttons, text, icons or prices. One per view is enough.
 
 Contrast rules (measured):
 
