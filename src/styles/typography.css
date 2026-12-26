@@ -2,10 +2,19 @@
  * Type scale. Named `type-*` rather than `text-*` so tailwind-merge never
  * mistakes a size for a text colour.
  */
-/* Shown until Saira arrives. Arial Bold, widened to Saira's measured width, so headlines break in the same place. */
+/*
+ * Stand-ins, shown until Saira and Inter arrive: fonts the visitor already has, resized to the same
+ * width, so lines break in the same place. Each family fails as a whole when its font is missing and
+ * the next one in src/app/fonts.ts takes over:
+ * - Arial (Windows, Apple) and Liberation Sans or Arimo (Linux, ChromeOS), which are equally wide.
+ * - Roboto (Android, where there is no Arial). Newer phones have no separate bold file under a name
+ *   of its own, so the regular one has its own family with its own size.
+ */
 @font-face {
   font-family: SairaStandIn;
-  src: local('Arial Bold'), local('Arial-BoldMT');
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'),
+    local('Arimo Bold'), local('Arimo-Bold');
   font-weight: 600 900;
   font-style: normal;
   size-adjust: 104%;
@@ -15,12 +24,76 @@
 }
 @font-face {
   font-family: SairaStandIn;
-  src: local('Arial Bold Italic'), local('Arial-BoldItalicMT');
+  src:
+    local('Arial Bold Italic'), local('Arial-BoldItalicMT'), local('Liberation Sans Bold Italic'),
+    local('LiberationSans-BoldItalic'), local('Arimo Bold Italic'), local('Arimo-BoldItalic');
   font-weight: 600 900;
   font-style: italic;
   size-adjust: 109%;
   ascent-override: 104.1%;
   descent-override: 40.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: SairaStandInRobotoBold;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 600 900;
+  font-style: normal;
+  size-adjust: 110.8%;
+  ascent-override: 102.4%;
+  descent-override: 39.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: SairaStandInRobotoBold;
+  src: local('Roboto Bold Italic'), local('Roboto-BoldItalic');
+  font-weight: 600 900;
+  font-style: italic;
+  size-adjust: 119.4%;
+  ascent-override: 95.1%;
+  descent-override: 36.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: SairaStandInRoboto;
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  font-weight: 600 900;
+  font-style: normal;
+  size-adjust: 113.2%;
+  ascent-override: 100.3%;
+  descent-override: 38.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: SairaStandInRoboto;
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  font-weight: 600 900;
+  font-style: italic;
+  size-adjust: 118.7%;
+  ascent-override: 95.6%;
+  descent-override: 37%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: InterStandIn;
+  src:
+    local('Liberation Sans'), local('LiberationSans'), local('Arimo'), local('Arimo Regular'),
+    local('Arimo-Regular');
+  font-weight: 400 700;
+  font-style: normal;
+  size-adjust: 107.9%;
+  ascent-override: 89.8%;
+  descent-override: 22.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: InterStandInRoboto;
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  font-weight: 400 700;
+  font-style: normal;
+  size-adjust: 106.9%;
+  ascent-override: 90.6%;
+  descent-override: 22.6%;
   line-gap-override: 0%;
 }
 

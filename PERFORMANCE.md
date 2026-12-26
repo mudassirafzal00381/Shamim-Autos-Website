@@ -55,9 +55,9 @@ Five main pages on phones, once more on 25 December 2026, before and after the l
 | Checkout, empty cart | 93, 100, 100 | 100 every time | 0.165 | 0 |
 | Service (oil change) | 100, 100, 100 | 100 every time | 0 | 0 |
 
-- **Late fonts no longer move the page.** The stand-in for the label font was too wide, so a label wrapped and pushed the title, price and buttons. The stand-in for the large headlines was too narrow, so the home headline grew by a line. Both stand-ins now have the width of the real font.
+- **Late fonts no longer move the page.** The stand-in for the label font was too wide, so a label wrapped and pushed the title, price and buttons. The stand-in for the large headlines was too narrow, so the home headline grew by a line. Both stand-ins now have the width of the real font. They use whatever the visitor has: Arial, Liberation Sans or Arimo (Linux), or Roboto (Android), each resized to match.
 - **The footer always starts below the first screen**, so it cannot jump into view on a page that loads short.
-- The test "nothing jumps when the fonts arrive late" in `catalogue.spec.ts` holds the fonts back and measures the movement.
+- The test "nothing jumps when the fonts arrive late" in `catalogue.spec.ts` holds the fonts back and measures the movement, once as it is and once with Roboto and no Arial, like an Android phone.
 - **SEO 69 on product and checkout is deliberate.** Checkout must never be in Google, and the measured product is a sample, which is kept out of Google too. The page being hidden is the only SEO point Lighthouse takes off. A real product does not carry that mark.
 - INP needs real visitors, so Lighthouse cannot measure it. Blocking time is its closest stand-in. Read INP in PageSpeed Insights once the live site has traffic.
 - Run it yourself: `npx lighthouse http://localhost:3100/ --throttling.cpuSlowdownMultiplier=1` (add `--preset=desktop` for computers). The multiplier is explained in CLAUDE.md.

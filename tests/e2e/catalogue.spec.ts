@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect as baseExpect, type Page, test } from '@playwright/test';
 
 // Needs the seeded demo catalogue (pnpm db:seed) in the database the server uses.
@@ -149,8 +150,8 @@ test('the first pictures do not wait behind the scripts', async ({ page }) => {
   }
 });
 
-test('nothing jumps when the fonts arrive late', async ({ page }) => {
-  test.skip(isDesktop(page), 'a phone problem: headlines and labels broke in another place');
+/** Holds the site's fonts back, then adds up how far the pages move once they arrive. */
+async function expectNoJumps(page: Page) {
   await page.setViewportSize({ width: 412, height: 823 });
   await page.route('**/*.woff2', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1200));
@@ -170,4 +171,37 @@ test('nothing jumps when the fonts arrive late', async ({ page }) => {
     const shift = await page.evaluate(() => (window as unknown as { shift: number }).shift);
     expect(shift, path).toBeLessThan(0.05);
   }
+}
+
+test('nothing jumps when the fonts arrive late', async ({ page }) => {
+  test.skip(isDesktop(page), 'a phone problem: headlines and labels broke in another place');
+  await expectNoJumps(page);
+});
+
+test.describe('on an Android phone', () => {
+  // The imitation puts Roboto inside the stylesheet, which the shop's own rules would block.
+  test.use({ bypassCSP: true });
+
+  test('nothing jumps when the fonts arrive late', async ({ page }) => {
+    test.skip(isDesktop(page), 'a phone problem: headlines and labels broke in another place');
+    const roboto = (name: string) =>
+      `url(data:font/woff2;base64,${readFileSync(`tests/e2e/fonts/roboto-${name}.woff2`, 'base64')})`;
+    // Android has Roboto and no Arial, and draws Roboto wherever Arial or sans-serif is asked for.
+    const everythingElse =
+      `@font-face{font-family:Android;font-weight:400;src:${roboto('regular')}}` +
+      `@font-face{font-family:Android;font-weight:700;src:${roboto('bold')}}`;
+    let changed = 0;
+    await page.route('**/*.css', async (route) => {
+      const response = await route.fetch();
+      const css = (await response.text())
+        .replace(/local\((["']?)(.+?)\1\)/g, (_, _quote, name) => {
+          changed += 1;
+          return name === 'Roboto' ? roboto('regular') : 'local("Not on this phone")';
+        })
+        .replace(/Arial,\s*sans-serif/g, 'Android');
+      await route.fulfill({ response, body: css + everythingElse });
+    });
+    await expectNoJumps(page);
+    expect(changed, 'stand-in fonts found in the stylesheet').toBeGreaterThan(0);
+  });
 });

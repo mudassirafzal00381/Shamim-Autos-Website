@@ -12,14 +12,15 @@ const saira = localFont({
   display: 'swap',
   // Our own stand-in, in typography.css: Next makes one for both files, too narrow for the italic.
   adjustFontFallback: false,
-  fallback: ['SairaStandIn', 'Arial', 'sans-serif'],
+  fallback: ['SairaStandIn', 'SairaStandInRobotoBold', 'SairaStandInRoboto', 'Arial', 'sans-serif'],
 });
 const inter = localFont({
   src: '../fonts/inter.woff2',
   weight: '400 700',
   variable: '--font-inter',
   display: 'swap',
-  fallback: ['Arial', 'sans-serif'],
+  // Next's own stand-in is made of Arial, which Android and Linux don't have: these two take over there.
+  fallback: ['InterStandIn', 'InterStandInRoboto', 'Arial', 'sans-serif'],
 });
 const jetbrains = localFont({
   src: '../fonts/jetbrains-mono.woff2',
