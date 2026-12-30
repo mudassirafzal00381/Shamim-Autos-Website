@@ -79,7 +79,7 @@ test('structured data describes the shop, a product, a tip, questions and a serv
   };
   const home = await types('/');
   expect([...home.keys()]).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'AutoPartsStore']));
-  expect(home.get('AutoPartsStore')).toMatchObject({ telephone: '+923336021857' });
+  expect(home.get('AutoPartsStore')).toMatchObject({ telephone: '+923236011476' });
   const product = (await types(PRODUCT)).get('Product')!;
   expect(product).toMatchObject({ name: 'Rear Brake Shoe Set' });
   expect(JSON.stringify(product.offers)).toMatch(/"priceCurrency":"PKR"/);

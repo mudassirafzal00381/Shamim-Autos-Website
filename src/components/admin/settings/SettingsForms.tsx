@@ -119,7 +119,7 @@ export function StoreForm({ initial }: { initial: StoreInput }) {
         <Field
           label="More phone numbers"
           htmlFor="store-phones"
-          hint="One per line, shown below the main number. The main number and WhatsApp (0333-6021857) are part of the site's code."
+          hint="One per line, shown below the main number. The main number and WhatsApp (0323-6011476) are part of the site's code."
           error={error('phones')}
         >
           <Textarea id="store-phones" rows={2} className="min-h-16" {...form.register('phones')} />

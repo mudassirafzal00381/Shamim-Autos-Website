@@ -172,7 +172,7 @@ Change it in Vercel **and** in `.env`, redeploy, then run `pnpm check:live`. Del
 2. Look at the status pages: [Vercel](https://www.vercel-status.com), [Neon](https://neonstatus.com), [Cloudinary](https://status.cloudinary.com), [Resend](https://resend-status.com).
 3. Did a new version go live just before? Use **Instant Rollback**.
 4. Vercel → **Logs** shows the error. "DATABASE_URL" or "connection" means the database: is the Neon project paused, or over its limit?
-5. Tell customers on WhatsApp and Facebook that orders are taken by phone: 0333-6021857.
+5. Tell customers on WhatsApp and Facebook that orders are taken by phone: 0323-6011476.
 
 ## Where to find what
 

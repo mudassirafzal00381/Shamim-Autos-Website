@@ -7,7 +7,7 @@ export const contactSchema = z.object({
   phone: z
     .string()
     .trim()
-    .refine((value) => normalizeMobile(value) !== null, 'Enter a Pakistani mobile number, like 0333-6021857.')
+    .refine((value) => normalizeMobile(value) !== null, 'Enter a Pakistani mobile number, like 0323-6011476.')
     .transform((value) => normalizeMobile(value)!),
   email: z.union([
     z.literal(''),

@@ -2,7 +2,7 @@ import { type BrandIconName } from '@/components/brand/BrandIcon';
 
 type Social = { name: BrandIconName; label: string; href: string };
 
-const WHATSAPP_NUMBER = '923336021857';
+const WHATSAPP_NUMBER = '923236011476';
 
 export const site = {
   name: 'Shamim Autos & Decoration',
@@ -16,7 +16,7 @@ export const site = {
     (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`
       : 'http://localhost:3000'),
-  phone: { display: '0333-6021857', href: 'tel:+923336021857' },
+  phone: { display: '0323-6011476', href: 'tel:+923236011476' },
 
   // Not supplied by the owner yet. The footer shows each one as soon as it is filled in.
   address: null as string | null,

@@ -11,7 +11,7 @@ Read this file first in every session. Then read [PROGRESS.md](PROGRESS.md) for 
 - **Name:** Shamim Autos & Decoration (short: Shamim Autos)
 - **Sells:** car spare parts, oils & lubricants, car decoration & accessories (lighting, interior, exterior styling)
 - **Services:** oil change, turning (lathe/machining) work, decoration installation (lights, seat covers, wraps, multimedia etc.)
-- **Phone / WhatsApp:** 0333-6021857 (international `+923336021857`, link `https://wa.me/923336021857`)
+- **Phone / WhatsApp:** 0323-6011476 (international `+923236011476`, link `https://wa.me/923236011476`)
 - **Country:** Pakistan
 - **Currency:** PKR, shown as `Rs 12,500`
 - **Language:** English only

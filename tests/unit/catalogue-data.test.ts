@@ -145,7 +145,7 @@ describe('links', () => {
 
   it('builds a valid WhatsApp link', () => {
     const link = new URL(whatsappLink());
-    expect(link.origin + link.pathname).toBe('https://wa.me/923336021857');
+    expect(link.origin + link.pathname).toBe('https://wa.me/923236011476');
     expect(link.searchParams.get('text')).toBe('Hi Shamim Autos, I need help with...');
   });
 });
