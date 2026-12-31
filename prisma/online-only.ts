@@ -14,6 +14,8 @@ import { onlineArticle, onlineData, onlineText } from './online-only-text';
 const apply = process.argv.includes('--apply');
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL }),
+  // All or nothing, also when the database is far away.
+  transactionOptions: { maxWait: 20_000, timeout: 120_000 },
 });
 
 const json = (value: unknown) => value as Prisma.InputJsonValue;

@@ -22,7 +22,6 @@ Phases follow the owner's briefs. Phase 1 combined setup, design system, databas
 
 ## Open items
 
-- **The live shop's saved texts still speak of the workshop and bookings** until `pnpm db:online-only --apply` has run once on the live database. It deletes nothing and leaves alone what staff rewrote. Run it right after the online-only version is live.
 - The database keeps the tables of the old services, bookings and quotes, so nothing is lost. Dropping them needs the owner's yes and a backup.
 - **Vercel's free plan is not allowed for a shop** (terms, section 4: personal or non-commercial use). Set up and test on it, then move to Pro ($20 a month) before taking orders.
 - Screenshots for [ADMIN-GUIDE.md](ADMIN-GUIDE.md): the places are marked, the owner adds them from the real admin.
