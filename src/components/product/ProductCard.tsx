@@ -42,7 +42,7 @@ export function ProductCard({ card, layout = 'grid', ownCar = true, priority = f
     <article
       data-fly-root
       className={cn(
-        'group card-motion isolate flex overflow-hidden rounded-card border border-line bg-surface has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-3 has-[h3_a:focus-visible]:outline-(--focus)',
+        'group tilt card-motion isolate flex overflow-hidden rounded-card border border-line bg-surface has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-3 has-[h3_a:focus-visible]:outline-(--focus)',
         isList ? 'flex-row' : 'flex-col',
       )}
     >

@@ -8,7 +8,7 @@ import { controlClasses, Field, Input } from '@/components/ui/field';
 import { formatPaisa } from '@/lib/money';
 import { PAYMENT_LABEL } from '@/lib/order-status';
 import { GROUP_LABEL, GROUPS, PRESETS, reportRange } from '@/lib/report-range';
-import { addDays, pakistanDay } from '@/lib/slots';
+import { addDays, pakistanDay } from '@/lib/days';
 import { cn } from '@/lib/utils';
 import type { PaymentMethod } from '@/generated/prisma/client';
 import { reportData } from '@/server/admin/reports';
@@ -240,37 +240,6 @@ export default async function ReportsPage({ searchParams }: PageProps<'/admin/re
             Add cost prices
           </Link>
         </p>
-      </Panel>
-
-      <Panel title="Bookings by service" action={csv('bookings', 'CSV')}>
-        {data.services.length ? (
-          <TableWrap label="Bookings by service">
-            <table className={tableClasses.table}>
-              <thead className={tableClasses.head}>
-                <tr>
-                  <th>Service</th>
-                  <th className="text-right">Booked</th>
-                  <th className="text-right">Completed</th>
-                  <th className="text-right">No-shows</th>
-                  <th className="text-right">Cancelled</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.services.map((row) => (
-                  <tr key={row.service} className={tableClasses.row}>
-                    <td>{row.service}</td>
-                    <td className="text-right tabular-nums">{row.bookings}</td>
-                    <td className="text-right tabular-nums">{row.completed}</td>
-                    <td className="text-right tabular-nums">{row.noShows}</td>
-                    <td className="text-right tabular-nums">{row.cancelled}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </TableWrap>
-        ) : (
-          <p className="text-muted type-small">No bookings in these dates.</p>
-        )}
       </Panel>
     </>
   );

@@ -56,7 +56,7 @@ const STOPS = [
     key: 'lighting',
     name: 'Lighting',
     path: 'decoration/lighting',
-    text: 'LED headlights, fog lamps and DRLs, fitted and aimed.',
+    text: 'LED headlights, fog lamps and DRLs for a clear view at night.',
   },
   {
     key: 'interior',

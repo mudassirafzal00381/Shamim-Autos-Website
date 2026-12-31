@@ -2,6 +2,7 @@
 
 import { ChevronDown, LayoutGrid, List } from 'lucide-react';
 import { type Sort, SORTS } from '@/lib/shop-filters';
+import { GlidePill } from '@/components/motion/GlidePill';
 import { cn } from '@/lib/utils';
 import { type FilterNavProps, useFilterNav } from './use-filter-nav';
 
@@ -38,6 +39,7 @@ export function Toolbar({ children, ...nav }: FilterNavProps & { children?: Reac
         <div
           role="group"
           aria-label="Layout"
+          data-glide
           className="flex rounded-pill border border-control p-0.5 max-sm:hidden"
         >
           {(['grid', 'list'] as const).map((view) => {
@@ -51,9 +53,10 @@ export function Toolbar({ children, ...nav }: FilterNavProps & { children?: Reac
                 onClick={() => apply({ view, page: filters.page })}
                 className={cn(
                   'grid size-11 place-items-center rounded-pill transition-colors',
-                  filters.view === view ? 'bg-fg text-bg' : 'text-muted hover:text-fg',
+                  filters.view === view ? 'text-bg' : 'text-muted hover:text-fg',
                 )}
               >
+                {filters.view === view && <GlidePill group="layout" className="bg-fg" />}
                 <Icon className="size-4" aria-hidden />
               </button>
             );

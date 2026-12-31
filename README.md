@@ -7,7 +7,6 @@ A complete business website and online shop for **Shamim Autos**, an auto parts 
 ## ✨ Features
 
 - 🛍️ Online shop with categories, product pages, cart and checkout
-- 🔧 Services section (including oil change) with booking-style pages
 - 🖼️ Before/after slider, best sellers, brands, testimonials and tips
 - 🛠️ Admin panel for products, orders, media and site content
 - 📱 Fully responsive — tested at 360 / 768 / 1024 / 1440 px

@@ -4,7 +4,7 @@ import { type ReactNode, useRef } from 'react';
 import { allowsRichMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-/** Leans its button up to 8px towards the mouse. Only for the two or three main buttons of the shop. */
+/** Leans its button up to 8px towards the mouse. Only for the shop's main buttons. */
 export function Magnetic({ children, className }: { children: ReactNode; className?: string }) {
   const node = useRef<HTMLSpanElement>(null);
   const move = (x: number, y: number) => {
@@ -13,7 +13,7 @@ export function Magnetic({ children, className }: { children: ReactNode; classNa
   return (
     <span
       ref={node}
-      className={cn('inline-flex transition-transform duration-slow ease-out-expo', className)}
+      className={cn('ease-spring inline-flex transition-transform duration-slow', className)}
       onPointerMove={(event) => {
         if (event.pointerType !== 'mouse' || !allowsRichMotion()) return;
         const box = event.currentTarget.getBoundingClientRect();

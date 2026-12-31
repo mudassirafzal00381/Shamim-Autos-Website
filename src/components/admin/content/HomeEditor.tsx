@@ -39,7 +39,7 @@ function Section({ title, text, children }: { title: string; text?: string; chil
 
 export function HomeEditor({ initial, categories }: { initial: HomeInput; categories: Category[] }) {
   const router = useRouter();
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: homeSchema,
     defaultValues: initial,
     action: homeAction,
@@ -332,14 +332,14 @@ export function HomeEditor({ initial, categories }: { initial: HomeInput; catego
             name="finalCta.buttonHref"
             label="Button goes to"
             hint="Empty opens WhatsApp."
-            placeholder="/services"
+            placeholder="/shop"
           />
         </div>
       </Section>
 
       {message && <FormMessage>{message}</FormMessage>}
       <div className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-5 sm:px-5">
-        <Button type="submit" loading={pending} disabled={!form.formState.isDirty}>
+        <Button type="submit" loading={pending} done={saved} disabled={!form.formState.isDirty}>
           Save and publish
         </Button>
         {form.formState.isDirty && <span className="text-muted type-small">Unsaved changes</span>}

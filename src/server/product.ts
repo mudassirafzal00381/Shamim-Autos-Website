@@ -24,7 +24,6 @@ const detailSelect = {
   category: {
     select: { id: true, name: true, type: true, path: true, parent: { select: { name: true, path: true } } },
   },
-  installService: { select: { name: true, slug: true, fromPricePaisa: true, isActive: true } },
   compatibility: {
     orderBy: [{ model: { make: { name: 'asc' } } }, { model: { name: 'asc' } }, { yearFrom: 'asc' }],
     select: {
@@ -59,7 +58,6 @@ export const getProduct = cache(async (slug: string) => {
     seoDescription: row.seoDescription,
     updatedAt: row.updatedAt,
     category: row.category,
-    installService: row.installService?.isActive ? row.installService : null,
     compatibility: row.compatibility.map((item) => ({
       id: item.id,
       make: item.model.make.name,

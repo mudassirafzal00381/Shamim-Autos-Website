@@ -112,7 +112,6 @@ test('no public answer holds cost prices or staff notes', async ({ page, request
     '/shop',
     '/search?q=brake',
     '/product/rear-brake-shoe-set',
-    '/services/oil-change',
     '/lookbook',
     '/api/search?q=brake',
     `/api/products?ids=${id}`,

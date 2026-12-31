@@ -31,19 +31,17 @@ vi.mock('react', async (original) => ({
 
 /** The area each file of admin actions belongs to. A new file must be added here, or the test below fails. */
 const FILES: Record<string, Area | Record<string, Area>> = {
-  'admin-bookings': 'bookings',
   'admin-catalogue': 'catalogue',
   'admin-content': 'content',
   'admin-customers': 'customers',
   'admin-demo': 'demo',
   'admin-import': 'catalogue',
   'admin-inventory': 'catalogue',
-  'admin-messages': 'bookings',
+  'admin-messages': 'messages',
   'admin-money': 'money',
   'admin-notifications': 'dashboard',
   'admin-orders': 'orders',
   'admin-products': 'catalogue',
-  'admin-quotes': 'bookings',
   'admin-reviews': 'catalogue',
   'admin-settings': 'settings',
   'admin-staff': 'settings',
@@ -160,13 +158,13 @@ describe.skipIf(!process.env.DATABASE_URL)('people without the right role', () =
 
   it('visitors cannot run any admin action', async () => {
     as(null);
-    expect(await refused(() => false, /signed out/)).toBeGreaterThan(80);
+    expect(await refused(() => false, /signed out/)).toBeGreaterThan(60);
   });
 
   it('customers cannot run any admin action, even with a session made for the admin', async () => {
     as('CUSTOMER');
     // The first look at the session removes it, because customers may never have one.
-    expect(await refused(() => false, /signed out/)).toBeGreaterThan(80);
+    expect(await refused(() => false, /signed out/)).toBeGreaterThan(60);
     expect(
       await db().adminSession.count({ where: { user: { email: `${mark}-customer@example.test` } } }),
     ).toBe(0);
@@ -208,12 +206,6 @@ describe.skipIf(!process.env.DATABASE_URL)('people without the right role', () =
           (await import('@/app/admin/files/payment/[orderId]/route')).GET(get('/'), params({ orderId: 'x' })),
       ],
       [
-        'quote photos',
-        'bookings',
-        async () =>
-          (await import('@/app/admin/files/quote/[imageId]/route')).GET(get('/'), params({ imageId: 'x' })),
-      ],
-      [
         'uploads',
         'catalogue',
         async () =>
@@ -253,7 +245,7 @@ describe.skipIf(!process.env.DATABASE_URL)('people without the right role', () =
 describe('the table of roles', () => {
   it('keeps settings, staff, activity and demo data for the owner', () => {
     const only = (role: StaffRole) => (Object.keys(AREAS) as Area[]).filter((area) => can(role, area));
-    expect(only('STAFF')).toEqual(['dashboard', 'orders', 'bookings']);
+    expect(only('STAFF')).toEqual(['dashboard', 'orders', 'messages']);
     expect(only('OWNER')).toEqual(Object.keys(AREAS));
     expect(only('OWNER').filter((area) => !can('MANAGER', area))).toEqual(['activity', 'settings', 'demo']);
   });

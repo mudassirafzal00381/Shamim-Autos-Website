@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react';
 import { Controller } from 'react-hook-form';
 import { accountAction, deleteAccountAction, paymentSettingsAction } from '@/actions/admin-money';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Switch } from '@/components/ui/choice';
 import { Field, Textarea } from '@/components/ui/field';
 import { FormMessage } from '@/components/ui/form-message';
@@ -46,7 +47,7 @@ export function PaymentMethodsForm({
   accountCounts: Record<string, number>;
 }) {
   const router = useRouter();
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: paymentSettingsSchema,
     defaultValues: initial,
     action: paymentSettingsAction,
@@ -100,6 +101,7 @@ export function PaymentMethodsForm({
         type="submit"
         size="sm"
         loading={pending}
+        done={saved}
         disabled={!form.formState.isDirty}
         className="justify-self-start"
       >
@@ -130,7 +132,6 @@ export function AccountList({ accounts }: { accounts: AccountRow[] }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const remove = (account: AccountRow) => {
-    if (!window.confirm(`Delete the ${METHOD_NAME[account.method]} account "${account.title}"?`)) return;
     start(async () => {
       const result = await deleteAccountAction(account.id);
       if (!result.ok) return toast.error(result.message);
@@ -180,15 +181,16 @@ export function AccountList({ accounts }: { accounts: AccountRow[] }) {
                 >
                   <Pencil aria-hidden />
                 </Button>
-                <Button
+                <HoldButton
                   size="sm"
                   variant="ghost"
                   aria-label={`Delete ${account.title}`}
-                  onClick={() => remove(account)}
+                  warning={`Delete the ${METHOD_NAME[account.method]} account "${account.title}"?`}
+                  onHold={() => remove(account)}
                   disabled={pending}
                 >
                   <Trash2 aria-hidden />
-                </Button>
+                </HoldButton>
               </span>
             </li>
           ),
@@ -226,7 +228,7 @@ function AccountForm({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: accountSchema,
     defaultValues: initial,
     action: (values) => accountAction(accountId, values),
@@ -273,7 +275,7 @@ function AccountForm({
       />
       {message && <FormMessage>{message}</FormMessage>}
       <div className="flex gap-2">
-        <Button type="submit" size="sm" loading={pending}>
+        <Button type="submit" size="sm" loading={pending} done={saved}>
           Save account
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onClose}>

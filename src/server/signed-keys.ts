@@ -9,8 +9,8 @@ const sign = (scope: string, id: string) => {
   return createHmac('sha256', secret).update(`${scope}:${id}`).digest('base64url').slice(0, 32);
 };
 
-/** "order" opens the whole order. "proof" only allows sending a payment screenshot. "booking" opens a booking. */
-export type KeyScope = 'order' | 'proof' | 'booking';
+/** "order" opens the whole order. "proof" only allows sending a payment screenshot. */
+export type KeyScope = 'order' | 'proof';
 
 export const signKey = (scope: KeyScope, id: string) => sign(scope, id);
 

@@ -21,7 +21,7 @@ export default async function GalleryAdminPage({
       <PageHeader
         back={{ href: '/admin/content', label: 'Content' }}
         title="Gallery"
-        text="Pictures and short videos of the shop and the workshop. Workshop pictures also show on the About page."
+        text="Pictures and short videos of the shop, its parts and its tools. Parts and tools also show on the About page."
       />
       <Panel className="max-w-4xl">
         <GalleryList items={items} />

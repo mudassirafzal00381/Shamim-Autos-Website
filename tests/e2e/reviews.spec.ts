@@ -72,6 +72,30 @@ test('a guest reviews a delivered part, staff approve it, and it shows in the sh
     buffer: readFileSync('public/brand/logo-email.png'),
   });
   await expect(form.getByRole('img', { name: 'Photo 1' })).toBeVisible();
+  // Two handfuls dropped one after the other: the second must not slip past the limit of three.
+  await form.locator('input[type=file]').evaluate(async (element) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 3000, height: 2000 });
+    const paint = canvas.getContext('2d')!;
+    for (let x = 0; x < 3000; x += 20)
+      for (let y = 0; y < 2000; y += 20) {
+        paint.fillStyle = `hsl(${(x * y) % 360} 80% 50%)`;
+        paint.fillRect(x, y, 20, 20);
+      }
+    const blob = await new Promise<Blob>((resolve) =>
+      canvas.toBlob((made) => resolve(made!), 'image/jpeg', 1),
+    );
+    const drop = () => {
+      const dataTransfer = new DataTransfer();
+      for (let n = 0; n < 3; n++)
+        dataTransfer.items.add(new File([blob], `${n}.jpg`, { type: 'image/jpeg' }));
+      element.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+    };
+    drop();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    drop();
+  });
+  await expect(form.getByText('You can add up to 3 photos.')).toBeVisible();
+  await expect(form.getByRole('img', { name: /^Photo / })).toHaveCount(3, { timeout: 30_000 });
   const { violations } = await new AxeBuilder({ page }).include('#review').analyze();
   expect(violations.map((violation) => violation.id)).toEqual([]);
   // Twice on purpose: a double tap must not make two reviews.

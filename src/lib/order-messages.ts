@@ -38,23 +38,6 @@ export const WHATSAPP_EVENTS: Record<OrderEvent, string> = {
     'Assalam o Alaikum {name}, we have refunded {refund} for order {number}. It may take a few days to reach you. {link}',
 };
 
-/** Booking and quote messages, sent from the admin with one tap. Shop-editable like the order ones. */
-export const WHATSAPP_SERVICE: Record<
-  'bookingConfirmed' | 'bookingCancelled' | 'bookingCompleted' | 'bookingNoShow' | 'quoteReply',
-  string
-> = {
-  bookingConfirmed:
-    'Assalam o Alaikum {name}, your {service} booking {reference} is confirmed for {time}. See you at Shamim Autos. {link}',
-  bookingCancelled:
-    'Assalam o Alaikum {name}, your {service} booking {reference} for {time} has been cancelled. Reply here to book another time.',
-  bookingCompleted:
-    'Assalam o Alaikum {name}, thank you for visiting Shamim Autos for {service}. We hope you are happy with the work.',
-  bookingNoShow:
-    'Assalam o Alaikum {name}, we missed you for your {service} booking at {time}. Reply here and we will find you a new time.',
-  quoteReply:
-    'Assalam o Alaikum {name}, about your request {reference}: {message} Price: {price}. Reply here to go ahead.',
-};
-
 export type MessageValues = Record<
   'name' | 'number' | 'total' | 'payment' | 'courier' | 'tracking' | 'refund' | 'link',
   string

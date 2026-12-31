@@ -7,7 +7,7 @@ export const revalidate = 600;
 
 export const metadata: Metadata = pageMetadata({
   title: 'Car care tips',
-  description: 'Car care tips, parts advice and styling ideas from the Shamim Autos workshop.',
+  description: 'Car care tips, parts advice and styling ideas from Shamim Autos.',
   path: '/blog',
 });
 

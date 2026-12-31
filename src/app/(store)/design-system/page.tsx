@@ -292,7 +292,7 @@ export default function DesignSystemPage() {
           </Group>
           <Group label="Icon">
             <Wrap>
-              <Button size="icon" aria-label="Book a service">
+              <Button size="icon" aria-label="Open the menu">
                 <Wrench aria-hidden />
               </Button>
               <Button size="icon" variant="secondary" aria-label="Save to wishlist">

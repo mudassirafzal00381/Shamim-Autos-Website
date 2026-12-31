@@ -1,6 +1,7 @@
 'use client';
 
 import { Heart } from 'lucide-react';
+import { Handoff } from '@/components/motion/Handoff';
 import { ProductCard } from '@/components/product/ProductCard';
 import { useCards } from '@/components/product/use-cards';
 import { useHydrated } from '@/hooks/use-hydrated';
@@ -13,8 +14,7 @@ export function WishlistView() {
   const { cards, failed } = useCards(hydrated ? ids : null);
 
   if (failed) return <ListFailed />;
-  if (!cards) return <ListLoading />;
-  if (!cards.length)
+  if (cards && !cards.length)
     return (
       <ListEmpty
         Icon={Heart}
@@ -24,17 +24,19 @@ export function WishlistView() {
     );
 
   return (
-    <div className="grid gap-4">
-      <p className="text-muted type-small" aria-live="polite">
-        {ids.length} saved {ids.length === 1 ? 'product' : 'products'}
-      </p>
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-        {cards.map((card) => (
-          <li key={card.id} className="grid">
-            <ProductCard card={card} />
-          </li>
-        ))}
-      </ul>
-    </div>
+    <Handoff ready={Boolean(cards)} ghost={<ListLoading />}>
+      <div className="grid gap-4">
+        <p className="text-muted type-small" aria-live="polite">
+          {ids.length} saved {ids.length === 1 ? 'product' : 'products'}
+        </p>
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+          {cards?.map((card) => (
+            <li key={card.id} className="grid">
+              <ProductCard card={card} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Handoff>
   );
 }

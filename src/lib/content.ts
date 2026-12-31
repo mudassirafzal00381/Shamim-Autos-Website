@@ -43,7 +43,7 @@ export const HOME_SECTIONS = {
   categories: {
     label: 'Categories',
     title: 'Find it fast',
-    text: 'Every part and accessory, sorted like a workshop.',
+    text: 'Every part and accessory, on its own shelf.',
   },
   machine: {
     label: 'Inside the machine',
@@ -54,12 +54,7 @@ export const HOME_SECTIONS = {
   lookbook: {
     label: 'Lookbook',
     title: 'Before. After.',
-    text: 'Fitted in our workshop. Drag to compare.',
-  },
-  services: {
-    label: 'Services',
-    title: 'The workshop',
-    text: 'Oil changes, lathe work and installation. All in-house.',
+    text: 'Same car, new look. Drag to compare.',
   },
   testimonials: { label: 'Testimonials', title: 'What drivers say', text: '' },
   blog: { label: 'Car care tips', title: 'Car care tips', text: '' },
@@ -110,7 +105,6 @@ export const homeSchema = z.object({
       machine: homeSection(HOME_SECTIONS.machine),
       bestSellers: homeSection(HOME_SECTIONS.bestSellers),
       lookbook: homeSection(HOME_SECTIONS.lookbook),
-      services: homeSection(HOME_SECTIONS.services),
       testimonials: homeSection(HOME_SECTIONS.testimonials),
       blog: homeSection(HOME_SECTIONS.blog),
     })
@@ -118,8 +112,8 @@ export const homeSchema = z.object({
   story: z.object({ title: line(80), lines: z.array(line(160)).max(3) }).default({
     title: 'The\u00a0part. The\u00a0fit. The\u00a0finish.',
     lines: [
-      'We sell the part, and we fit it.',
-      'Nothing on the shelf? We make it on our own lathe.',
+      'Pick your car once. See what fits.',
+      'Spare parts on one side, styling on the other. One cart.',
       'Call or WhatsApp us, before you buy and after.',
     ],
   }),
@@ -150,7 +144,7 @@ export const HOME_DEFAULTS: HomeContent = homeSchema.parse({
   hero: {
     line1: 'Parts that fit.',
     line2: 'Style that stands out.',
-    text: 'Spare parts, oils and car styling, delivered across Pakistan. Or fitted at our own workshop.',
+    text: 'Spare parts, oils and car styling. Pick your car, order online, and we deliver across Pakistan.',
     primaryLabel: 'Shop decoration',
     primaryHref: '/shop/decoration',
     whatsappLabel: 'Ask on WhatsApp',
@@ -161,7 +155,7 @@ export const HOME_DEFAULTS: HomeContent = homeSchema.parse({
     { icon: 'genuine', title: 'Genuine parts', text: 'Brand and part number on every listing.' },
     { icon: 'delivery', title: 'Nationwide delivery', text: 'To your door, or ready to collect.' },
     { icon: 'cod', title: 'Cash on Delivery', text: 'JazzCash, EasyPaisa and bank transfer too.' },
-    { icon: 'fitting', title: 'Expert fitting', text: 'At our own workshop.' },
+    { icon: 'support', title: 'Ask before you buy', text: 'Send a photo on WhatsApp.' },
   ],
   featuredCategoryIds: [],
   counters: [],
@@ -181,7 +175,7 @@ const sample = z.boolean().default(false);
 
 export const aboutSchema = z.object({
   /** The big headline over the shop photo. */
-  headline: line(80).default('Parts. Style. Workshop. One name.'),
+  headline: line(80).default('Parts. Style. One name.'),
   intro: line(400),
   /** Empty shows the first published shop picture from the gallery. */
   heroUrl: mediaUrl.default(''),
@@ -220,7 +214,7 @@ export const aboutSchema = z.object({
     )
     .max(12)
     .default([]),
-  photosTitle: line(60).default('Inside the workshop'),
+  photosTitle: line(60).default('Up close'),
   ctaTitle: line(80).default('Visit the shop'),
   ctaText: line(200).default('Bring the car, the old part, or a photo.'),
 });
@@ -229,7 +223,7 @@ export type AboutContent = z.output<typeof aboutSchema>;
 
 export const ABOUT_DEFAULTS: AboutContent = aboutSchema.parse({
   intro:
-    'Shamim Autos & Decoration supplies the parts, the oils and the styling, and has the workshop to fit them.',
+    'Shamim Autos & Decoration sells the parts, the oils and the styling, and sends them all over Pakistan.',
   sections: [],
   timeline: [],
   values: [
@@ -244,9 +238,9 @@ export const ABOUT_DEFAULTS: AboutContent = aboutSchema.parse({
       text: 'Prices are on the page. Delivery is shown before you order.',
     },
     {
-      icon: 'fitting',
-      title: 'Fitted in-house',
-      text: 'Oil, lathe work and installation stay under our roof.',
+      icon: 'delivery',
+      title: 'All over Pakistan',
+      text: 'By courier to your door, with Cash on Delivery.',
     },
     {
       icon: 'support',
@@ -268,7 +262,7 @@ export const PAGE_HEADINGS = {
     label: 'Gallery',
     path: '/gallery',
     title: 'Inside Shamim Autos',
-    text: 'The counter, the lathe and the parts on the shelf.',
+    text: 'The counter, the shelves and the parts on them.',
   },
   contact: {
     label: 'Contact',
@@ -286,7 +280,7 @@ export const PAGE_HEADINGS = {
     label: 'Car care tips',
     path: '/blog',
     title: 'Car care tips',
-    text: 'Short, practical advice, straight from the workshop.',
+    text: 'Short, practical advice for your car.',
   },
   notFound: {
     label: 'Page not found',
@@ -336,10 +330,10 @@ export const BLOG_CATEGORIES = [
 export const blogCategory = keyEnum(BLOG_CATEGORIES, 'Choose a category.');
 
 export const GALLERY_AREAS = [
-  { key: 'workshop', label: 'Workshop' },
+  { key: 'workshop', label: 'Parts and tools' },
   { key: 'shop', label: 'Shop' },
 ] as const;
-export const galleryArea = keyEnum(GALLERY_AREAS, 'Choose shop or workshop.');
+export const galleryArea = keyEnum(GALLERY_AREAS, 'Choose parts or shop.');
 
 export const optionLabel = (options: readonly Option[], key: string) =>
   options.find((option) => option.key === key)?.label ?? '';
@@ -356,18 +350,15 @@ export const POLICIES = [
 export type PolicySlug = (typeof POLICIES)[number]['slug'];
 export const isPolicySlug = (slug: string): slug is PolicySlug => POLICIES.some((item) => item.slug === slug);
 
-/** General FAQ groups. Each service's questions use the topic "service:<slug>". */
+/** The groups on the questions page. */
 export const FAQ_TOPICS = [
   { key: 'orders', label: 'Orders' },
   { key: 'delivery', label: 'Delivery' },
   { key: 'payments', label: 'Payments' },
   { key: 'returns', label: 'Returns' },
   { key: 'fitment', label: 'Fitment' },
-  { key: 'services', label: 'Services' },
   { key: 'general', label: 'Other questions' },
 ] as const;
-
-export const serviceTopic = (slug: string) => `service:${slug}`;
 
 export const faqSchema = z.object({
   topic: z.string().trim().min(1).max(60),

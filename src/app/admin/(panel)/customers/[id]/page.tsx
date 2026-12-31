@@ -1,17 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { statusTone } from '@/components/admin/bookings/BookingCalendar';
 import { CustomerDetails } from '@/components/admin/customers/CustomerDetails';
-import { PageHeader, Panel, Stat, Tag, TableWrap, tableClasses } from '@/components/admin/ui';
+import { PageHeader, Panel, Stat, TableWrap, tableClasses } from '@/components/admin/ui';
 import { WhatsAppButton } from '@/components/ui/button';
-import { formatDate, formatDateTime } from '@/lib/admin-format';
-import { STAFF_BOOKING_STATUS } from '@/lib/booking-status';
+import { formatDate } from '@/lib/admin-format';
 import { formatPaisa } from '@/lib/money';
 import { customerWhatsappLink } from '@/lib/order-messages';
 import { PAYMENT_LABEL, STATUS_LABEL } from '@/lib/order-status';
 import { formatMobile } from '@/lib/phone';
-import { QUOTE_STATUS_LABEL, quoteTone } from '@/lib/quote-status';
 import { allTags, getCustomer, SUGGESTED_TAGS } from '@/server/admin/customers';
 import { requireAdmin } from '@/server/admin/session';
 
@@ -47,7 +44,7 @@ export default async function CustomerPage({ params }: PageProps<'/admin/custome
         <Stat label="Spent" value={formatPaisa(customer.spent)} />
         <Stat label="Orders" value={String(customer.orderCount)} />
         <Stat label="Average order" value={average === null ? '—' : formatPaisa(average)} />
-        <Stat label="Bookings" value={String(customer.bookings.length)} />
+        <Stat label="Customer since" value={formatDate(customer.createdAt)} />
       </div>
       <div className="grid gap-4 lg:gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="grid content-start gap-4 lg:gap-6">
@@ -93,44 +90,6 @@ export default async function CustomerPage({ params }: PageProps<'/admin/custome
               <p className="text-muted type-small">No orders yet.</p>
             )}
           </Panel>
-          <Panel title="Bookings">
-            {customer.bookings.length ? (
-              <ul className="grid gap-2">
-                {customer.bookings.map((booking) => (
-                  <li
-                    key={booking.id}
-                    className="flex flex-wrap items-center justify-between gap-2 type-small"
-                  >
-                    <Link href={`/admin/bookings/${booking.id}`} className="hover:underline">
-                      {booking.service.name}, {formatDateTime(booking.startsAt)}
-                    </Link>
-                    <Tag tone={statusTone(booking.status)}>{STAFF_BOOKING_STATUS[booking.status]}</Tag>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted type-small">No bookings yet.</p>
-            )}
-          </Panel>
-          {customer.quoteRequests.length > 0 && (
-            <Panel title="Quote requests">
-              <ul className="grid gap-2">
-                {customer.quoteRequests.map((quote) => (
-                  <li key={quote.id} className="flex flex-wrap items-center justify-between gap-2 type-small">
-                    <Link href={`/admin/quotes/${quote.id}`} className="font-mono hover:underline">
-                      {quote.reference}
-                    </Link>
-                    <span className="flex items-center gap-2">
-                      {quote.quotedPaisa !== null && (
-                        <span className="tabular-nums">{formatPaisa(quote.quotedPaisa)}</span>
-                      )}
-                      <Tag tone={quoteTone(quote.status)}>{QUOTE_STATUS_LABEL[quote.status]}</Tag>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          )}
         </div>
         <div className="grid content-start gap-4 lg:gap-6">
           <Panel title="Contact">

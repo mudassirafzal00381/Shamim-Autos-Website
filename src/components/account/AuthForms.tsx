@@ -35,7 +35,7 @@ export function SignInForm({ next }: { next: string }) {
         autoComplete="current-password"
       />
       {message && <FormMessage>{message}</FormMessage>}
-      <Button type="submit" size="lg" loading={pending || done}>
+      <Button type="submit" size="lg" loading={pending} done={done} disabled={done}>
         Sign in
       </Button>
       <Link href="/forgot-password" className={`${AUTH_LINK} justify-self-center type-small`}>
@@ -82,7 +82,7 @@ export function SignUpForm({ next }: { next: string }) {
         autoComplete="new-password"
       />
       {message && <FormMessage>{message}</FormMessage>}
-      <Button type="submit" size="lg" loading={pending || done}>
+      <Button type="submit" size="lg" loading={pending} done={done} disabled={done}>
         Create account
       </Button>
     </form>
@@ -90,7 +90,7 @@ export function SignUpForm({ next }: { next: string }) {
 }
 
 export function ForgotPasswordForm() {
-  const { form, submit, message, pending, done } = useActionForm({
+  const { form, submit, message, pending, done, saved } = useActionForm({
     schema: forgotPasswordSchema,
     defaultValues: { login: '' },
     action: requestPasswordReset,
@@ -112,7 +112,7 @@ export function ForgotPasswordForm() {
         autoCapitalize="none"
       />
       {message && <FormMessage>{message}</FormMessage>}
-      <Button type="submit" size="lg" loading={pending}>
+      <Button type="submit" size="lg" loading={pending} done={saved}>
         Send me a link
       </Button>
     </form>
@@ -120,7 +120,7 @@ export function ForgotPasswordForm() {
 }
 
 export function ResetPasswordForm({ token }: { token: string }) {
-  const { form, submit, message, pending, done } = useActionForm({
+  const { form, submit, message, pending, done, saved } = useActionForm({
     schema: resetPasswordSchema,
     defaultValues: { password: '', again: '' },
     action: (values) => resetPassword(token, values),
@@ -154,7 +154,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         autoComplete="new-password"
       />
       {message && <FormMessage>{message}</FormMessage>}
-      <Button type="submit" size="lg" loading={pending}>
+      <Button type="submit" size="lg" loading={pending} done={saved}>
         Save new password
       </Button>
     </form>

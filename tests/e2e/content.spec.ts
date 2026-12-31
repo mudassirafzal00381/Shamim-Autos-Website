@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+import { hold } from './hold';
 
 // The content pages, and the admin pages that edit them. Sends real contact messages and changes page
 // headings and opening hours, so only run it against a test database.
@@ -178,8 +179,7 @@ test.describe('in the admin', () => {
     await row.getByRole('button', { name: 'Mark as answered' }).click();
     await expect(row).toBeHidden();
     await page.goto(`/admin/messages?show=done&q=${encodeURIComponent(name)}`);
-    page.on('dialog', (dialog) => dialog.accept());
-    await row.getByRole('button', { name: /^Delete/ }).click();
+    await hold(row.getByRole('button', { name: /^Delete/ }));
     await expect(row).toBeHidden();
   });
 

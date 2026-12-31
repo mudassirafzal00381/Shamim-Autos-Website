@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { BeforeAfter } from '@/components/services/BeforeAfter';
+import { BeforeAfter } from '@/components/content/BeforeAfter';
 import { Breadcrumbs, trail } from '@/components/ui/breadcrumbs';
 import { WhatsAppButton } from '@/components/ui/button';
 import { whatsappLink } from '@/config/site';

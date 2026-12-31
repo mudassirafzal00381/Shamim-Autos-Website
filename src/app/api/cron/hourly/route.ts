@@ -1,12 +1,11 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { refreshSalePrices } from '@/server/admin/prices';
-import { sendDueReminders } from '@/server/booking-notify';
 import { refreshShop } from '@/server/refresh';
 
 /**
  * Called every hour by Vercel Cron (see vercel.json); Vercel sends CRON_SECRET as a bearer token.
- * Starts and ends scheduled sales, then emails booking reminders.
+ * Starts and ends scheduled sales.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -16,6 +15,5 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false }, { status: 401 });
   const prices = await refreshSalePrices();
   if (prices) refreshShop();
-  const reminders = await sendDueReminders();
-  return NextResponse.json({ ok: true, pricesChanged: prices, ...reminders });
+  return NextResponse.json({ ok: true, pricesChanged: prices });
 }

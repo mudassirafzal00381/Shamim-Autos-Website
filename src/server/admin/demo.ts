@@ -14,29 +14,12 @@ const sampleEntries = (data: unknown) => {
 };
 
 export async function demoCounts() {
-  const [
-    products,
-    brands,
-    customers,
-    coupons,
-    packages,
-    addons,
-    gallery,
-    lookbook,
-    oil,
-    reviews,
-    photos,
-    about,
-  ] = await Promise.all([
+  const [products, brands, customers, coupons, lookbook, reviews, photos, about] = await Promise.all([
     db().product.count({ where: { isDemo: true } }),
     db().brand.count({ where: { isDemo: true } }),
     db().customer.count({ where: { isDemo: true } }),
     db().coupon.count({ where: { isDemo: true } }),
-    db().servicePackage.count({ where: { isDemo: true } }),
-    db().serviceAddon.count({ where: { isDemo: true } }),
-    db().serviceGalleryItem.count({ where: { isDemo: true } }),
     db().lookbookItem.count({ where: { isDemo: true } }),
-    db().oilRecommendation.count({ where: { isDemo: true } }),
     db().review.count({ where: { OR: [{ product: { isDemo: true } }, { customer: { isDemo: true } }] } }),
     db().galleryItem.count({ where: { isDemo: true } }),
     db().contentBlock.findUnique({ where: { key: 'about' } }),
@@ -46,13 +29,9 @@ export async function demoCounts() {
     brands,
     customers,
     coupons,
-    packages,
-    addons,
-    gallery,
     lookbook,
     photos,
     about: sampleEntries(about?.data).length,
-    oil,
     reviews,
   };
 }
@@ -75,10 +54,11 @@ export async function removeDemoData(userId: string, outer?: Tx) {
         },
       });
     }
-    const oil = await tx.oilRecommendation.deleteMany({ where: { isDemo: true } });
-    const gallery = await tx.serviceGalleryItem.deleteMany({ where: { isDemo: true } });
-    const packages = await tx.servicePackage.deleteMany({ where: { isDemo: true } });
-    const addons = await tx.serviceAddon.deleteMany({ where: { isDemo: true } });
+    // Samples of the workshop pages the shop had until December 2026.
+    await tx.oilRecommendation.deleteMany({ where: { isDemo: true } });
+    await tx.serviceGalleryItem.deleteMany({ where: { isDemo: true } });
+    await tx.servicePackage.deleteMany({ where: { isDemo: true } });
+    await tx.serviceAddon.deleteMany({ where: { isDemo: true } });
     const coupons = await tx.coupon.deleteMany({ where: { isDemo: true } });
     // Variants, pictures, stock history, reviews and cart lines go with their product.
     const products = await tx.product.deleteMany({ where: { isDemo: true } });
@@ -95,13 +75,9 @@ export async function removeDemoData(userId: string, outer?: Tx) {
       brandsKept: kept.count,
       customers: customers.count,
       coupons: coupons.count,
-      packages: packages.count,
-      addons: addons.count,
-      gallery: gallery.count,
       lookbook: lookbook.count,
       photos: photos.count,
       about: samples,
-      oil: oil.count,
     };
     await logActivity({ userId, action: 'remove-demo', entity: 'demo', details: counts }, tx);
     return counts;

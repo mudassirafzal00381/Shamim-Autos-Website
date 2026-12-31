@@ -126,11 +126,7 @@ export function CustomerDetails({
           onChange={(event) => setNotes(event.target.value)}
         />
       </Field>
-      <Switch
-        label="Blocked: cannot order or book on the website"
-        checked={isBlocked}
-        onCheckedChange={setBlocked}
-      />
+      <Switch label="Blocked: cannot order on the website" checked={isBlocked} onCheckedChange={setBlocked} />
       {error && <FormMessage>{error}</FormMessage>}
       <Button type="submit" size="sm" loading={pending} disabled={!changed} className="justify-self-start">
         Save

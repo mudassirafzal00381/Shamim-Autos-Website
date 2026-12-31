@@ -8,6 +8,7 @@ import { Button, WhatsAppButton } from '@/components/ui/button';
 import { VehicleFinder } from '@/components/vehicle/VehicleFinder';
 import { whatsappLink } from '@/config/site';
 import type { HomeContent } from '@/lib/content';
+import { HeroCar } from './HeroCar';
 import { HeroVideo } from './HeroVideo';
 
 const order = (index: number) => ({ '--i': index }) as CSSProperties;
@@ -78,7 +79,9 @@ export function Hero({ hero }: { hero: HomeContent['hero'] }) {
             </div>
           </div>
 
-          <CarTrace />
+          <HeroCar>
+            <CarTrace />
+          </HeroCar>
 
           <div className="relative grid gap-3">
             <h2 className="type-mono-label text-neon">Find parts for your car</h2>

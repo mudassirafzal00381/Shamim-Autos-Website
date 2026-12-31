@@ -47,3 +47,23 @@ export const ErrorState = (props: StateProps) => (
 export const Skeleton = ({ className, ...props }: ComponentProps<'div'>) => (
   <div aria-hidden className={cn('skeleton rounded-card texture-carbon', className)} {...props} />
 );
+
+/** The shape of a ProductCard: the same picture, text and button heights, so the card takes its place exactly. */
+export const CardSkeleton = ({ list = false }: { list?: boolean }) => (
+  <div
+    aria-hidden
+    className={cn('flex overflow-hidden rounded-card border border-line', list ? 'flex-row' : 'flex-col')}
+  >
+    <Skeleton
+      className={cn('shrink-0 rounded-none', list ? 'w-32 self-stretch sm:w-48' : 'aspect-square w-full')}
+    />
+    <div className={cn('grid grow content-start gap-2 p-4', !list && 'pt-3')}>
+      <Skeleton className="h-3 w-1/2 rounded-pill" />
+      <Skeleton className="mt-3 h-4 w-full rounded-pill" />
+      <Skeleton className="h-4 w-2/3 rounded-pill" />
+      <Skeleton className="mt-2 h-5 w-2/5 rounded-pill" />
+      <Skeleton className="mb-1 h-6 w-24 rounded-pill" />
+      <Skeleton className="mt-2 h-11 rounded-pill" />
+    </div>
+  </div>
+);

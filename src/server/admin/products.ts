@@ -631,7 +631,6 @@ export async function duplicateProduct(id: string, userId: string) {
         slug,
         categoryId: source.categoryId,
         brandId: source.brandId,
-        installServiceId: source.installServiceId,
         summary: source.summary,
         description: source.description ?? undefined,
         videoUrl: source.videoUrl,

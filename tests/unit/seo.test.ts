@@ -3,14 +3,7 @@ import { describeEvent, isPrivatePath } from '@/lib/analytics';
 import type { WeekHours } from '@/lib/opening-hours';
 import { clip, pageMetadata, pictureAlt } from '@/lib/seo';
 import { parseFilters, plainPage } from '@/lib/shop-filters';
-import {
-  breadcrumbLd,
-  coordinates,
-  productLd,
-  serviceLd,
-  shopLd,
-  type ShopFacts,
-} from '@/lib/structured-data';
+import { breadcrumbLd, coordinates, productLd, shopLd, type ShopFacts } from '@/lib/structured-data';
 import { storeSchema } from '@/schemas/admin-settings';
 
 const closed = { open: '', close: '' };
@@ -142,21 +135,9 @@ describe('structured data', () => {
     expect(two.aggregateRating).toMatchObject({ ratingValue: 4.7, reviewCount: 41 });
   });
 
-  it('numbers breadcrumbs and prices services', () => {
+  it('numbers breadcrumbs', () => {
     const crumbs = sent(breadcrumbLd([{ label: 'Home', href: '/' }, { label: 'Contact' }]));
     expect(crumbs.itemListElement[1]).toEqual({ '@type': 'ListItem', position: 2, name: 'Contact' });
-    const service = sent(
-      serviceLd({
-        slug: 'turning',
-        name: 'Turning',
-        summary: null,
-        imageUrl: null,
-        fromPricePaisa: 150000,
-        packages: [],
-        offerings: [],
-      }),
-    );
-    expect(service.offers.priceSpecification.minPrice).toBe(1500);
   });
 });
 
@@ -174,8 +155,7 @@ describe('statistics', () => {
     expect(meta).toMatchObject({ value: 2500, content_ids: ['F-1'], num_items: 2 });
   });
   it('stays silent where addresses hold private keys', () => {
-    for (const path of ['/order/SA-1/thanks', '/bookings/BK-1', '/reset-password'])
-      expect(isPrivatePath(path)).toBe(true);
+    for (const path of ['/order/SA-1/thanks', '/reset-password']) expect(isPrivatePath(path)).toBe(true);
     for (const path of ['/', '/orders-guide', '/product/order']) expect(isPrivatePath(path)).toBe(false);
   });
   it('accepts the Search Console code or the whole tag', () => {

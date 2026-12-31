@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { blogCategory, galleryArea, href, lookCategory, SLUG, sortOrder } from '@/lib/content';
 import { optionalDate } from './admin-money';
-import { optionalMoney, optionalWhole, text, whole } from './admin-product';
+import { text } from './admin-product';
 
 // Forms of the Content area. Values arrive as typed (strings), and the schemas turn them into what is saved.
 
@@ -117,42 +117,6 @@ export const gallerySchema = z.object({
 });
 
 export type GalleryInput = z.input<typeof gallerySchema>;
-
-export const serviceSchema = z.object({
-  name: text(60).min(2, 'Name the service.'),
-  summary: text(300),
-  imageUrl: picture,
-  videoUrl: picture,
-  fromPrice: optionalMoney('starting price'),
-  durationMinutes: whole('the minutes', 1440),
-  isActive: z.boolean(),
-});
-
-export type ServiceInput = z.input<typeof serviceSchema>;
-
-export const packageSchema = z.object({
-  name: text(60).min(2, 'Name the package.'),
-  description: text(300),
-  /** One per line. */
-  includes: text(1500),
-  oilBrands: text(300),
-  price: optionalMoney('price'),
-  durationMinutes: optionalWhole('the minutes'),
-  isPopular: z.boolean(),
-  isActive: z.boolean(),
-  sortOrder,
-});
-
-export type PackageInput = z.input<typeof packageSchema>;
-
-export const offeringSchema = z.object({
-  name: text(60).min(2, 'Name the job.'),
-  description: text(300),
-  isActive: z.boolean(),
-  sortOrder,
-});
-
-export type OfferingInput = z.input<typeof offeringSchema>;
 
 export const policySchema = z
   .object({

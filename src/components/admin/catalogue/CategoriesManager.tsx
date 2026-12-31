@@ -7,6 +7,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { deleteCategoryAction, saveCategoryAction } from '@/actions/admin-catalogue';
 import { CATEGORY_ICONS } from '@/components/layout/category-icons';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Switch } from '@/components/ui/choice';
 import { Dialog, SheetContent } from '@/components/ui/dialog';
 import { controlClasses, Field, Input, Textarea } from '@/components/ui/field';
@@ -193,11 +194,11 @@ function CategoryForm({
           {initial.id ? 'Save category' : 'Add category'}
         </Button>
         {initial.id && (
-          <Button
+          <HoldButton
             variant="danger"
             loading={deleting}
-            onClick={() => {
-              if (!window.confirm(`Delete “${initial.name}”? This cannot be undone.`)) return;
+            warning={`Delete “${initial.name}”? This cannot be undone.`}
+            onHold={() => {
               startDelete(async () => {
                 const result = await deleteCategoryAction(initial.id!);
                 if (!result.ok) return void toast.error(result.message);
@@ -208,7 +209,7 @@ function CategoryForm({
             }}
           >
             Delete
-          </Button>
+          </HoldButton>
         )}
       </div>
     </form>

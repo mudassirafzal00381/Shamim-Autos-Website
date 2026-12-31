@@ -6,6 +6,7 @@ import { Controller, useWatch } from 'react-hook-form';
 import { deleteAddress, saveAddress } from '@/actions/account';
 import type { SavedAddress } from '@/components/checkout/CheckoutView';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Checkbox } from '@/components/ui/choice';
 import { Combobox } from '@/components/ui/combobox';
 import { Field } from '@/components/ui/field';
@@ -66,15 +67,16 @@ export function AddressBook({ addresses, person }: { addresses: SavedAddress[]; 
                   >
                     <Pencil aria-hidden /> Edit
                   </Button>
-                  <Button
+                  <HoldButton
                     size="sm"
                     variant="ghost"
                     disabled={pending}
                     aria-label={`Remove address ${address.line1}`}
-                    onClick={() => remove(address.id)}
+                    warning={`Remove the address ${address.line1}?`}
+                    onHold={() => remove(address.id)}
                   >
                     <Trash2 aria-hidden /> Remove
-                  </Button>
+                  </HoldButton>
                 </div>
               </div>
             )}
@@ -101,7 +103,7 @@ function AddressForm({
   person: Person;
   onClose: () => void;
 }) {
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: savedAddressSchema,
     defaultValues: {
       label: address?.label ?? '',
@@ -186,7 +188,7 @@ function AddressForm({
       />
       {message && <FormMessage>{message}</FormMessage>}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" loading={pending}>
+        <Button type="submit" loading={pending} done={saved}>
           Save address
         </Button>
         <Button type="button" variant="ghost" onClick={onClose}>

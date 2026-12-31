@@ -3,12 +3,13 @@
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { useNavRouter } from '@/hooks/use-nav-router';
 import { type FormEvent, useId, useState, useEffect, useEffectEvent, useRef } from 'react';
+import { Magnetic } from '@/components/motion/Magnetic';
 import { Button } from '@/components/ui/button';
 import { VEHICLES } from '@/config/vehicles';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { cn } from '@/lib/utils';
 import { modelYears, type Vehicle, vehicleParams } from '@/lib/vehicle';
-import { useChooseVehicle, useVehicle } from '@/stores/vehicle';
+import { useChooseVehicle, useHeroCar, useVehicle, vehicleKey } from '@/stores/vehicle';
 
 type Size = 'hero' | 'compact' | 'dialog';
 
@@ -158,7 +159,12 @@ export function FinderForm({
         placeholder={model ? 'Choose year' : 'Choose a model first'}
         options={years.map(String)}
         disabled={!model}
-        onChange={setYear}
+        onChange={(value) => {
+          setYear(value);
+          // The three choices are complete: the car above drives round.
+          if (isHero && value)
+            useHeroCar.setState({ picked: vehicleKey({ make, model, year: Number(value) }) });
+        }}
       />
       {/* The hero asks for three things only. A variant can be added later in "Your car". */}
       {!isHero && variants.length > 0 && (
@@ -173,15 +179,17 @@ export function FinderForm({
           onChange={setVariant}
         />
       )}
-      <Button
-        type="submit"
-        size={isHero ? 'lg' : 'md'}
-        disabled={!ready || Boolean(unchanged && !isHero && !alwaysSubmit)}
-        className={cn(isHero && 'lg:h-12', size !== 'hero' && 'w-full')}
-      >
-        {submitLabel}
-        {isHero && <ArrowRight aria-hidden />}
-      </Button>
+      <Magnetic className="w-full">
+        <Button
+          type="submit"
+          size={isHero ? 'lg' : 'md'}
+          disabled={!ready || Boolean(unchanged && !isHero && !alwaysSubmit)}
+          className={cn('w-full', isHero && 'lg:h-12')}
+        >
+          {submitLabel}
+          {isHero && <ArrowRight aria-hidden />}
+        </Button>
+      </Magnetic>
     </form>
   );
 }

@@ -32,7 +32,7 @@ src/
     store/  admin/  forms/
   server/                 server-only: database and business logic
     db.ts  auth.ts  permissions.ts  rate-limit.ts
-    catalog/  orders/  payments/  services/  content/
+    catalog/  orders/  payments/  content/
   actions/                thin Server Actions
   schemas/                Zod schemas shared by client and server
   stores/cart.ts          Zustand
@@ -51,13 +51,13 @@ The schema is [prisma/schema.prisma](prisma/schema.prisma), which is the only so
 - **People:** users and roles, customers (with or without a login), addresses, garage
 - **Catalogue:** category tree, brands, products, variants, images, specs, vehicle compatibility, stock log, reviews, wishlist
 - **Sales:** carts, orders, order items, status history, payments with proof, payment accounts, shipping zones and rates, coupons
-- **Services:** services, packages, bookings, slot rules, blocked dates, quote requests with images, oil recommendations
+- **Services (not used since December 2026, tables kept):** services, packages, bookings, slot rules, blocked dates, quote requests with images, oil recommendations
 - **Content:** content blocks, blog, FAQs, lookbook, gallery, contact messages, testimonials, newsletter subscribers
 - **System:** settings, notifications, activity log, rate limits
 
 The first migration also adds checks Prisma cannot express: stock and prices never negative, order totals that add up, ratings from 1 to 5, years in order, and one default shipping zone.
 
-**Roles:** customer, staff (orders, stock, bookings), manager (plus catalogue, content, coupons), owner (everything, including payment accounts, staff and settings).
+**Roles:** customer, staff (orders, stock), manager (plus catalogue, content, coupons), owner (everything, including payment accounts, staff and settings).
 
 ## 4. Routes
 
@@ -74,9 +74,6 @@ The first migration also adds checks Prisma cannot express: stock and prices nev
 | `/cart`, `/checkout` | Cart and checkout |
 | `/order/[number]` | Status, details and payment upload, opened with a signed link. `/thanks` is the success page, `/invoice` the PDF. |
 | `/track` | Guests enter order number and phone. Shows status and tracking only, never the address. |
-| `/services` | The three services |
-| `/services/oil-change`, `/services/turning`, `/services/decoration` | Each service, with its booking or quote form (Oil Finder on the oil change page) |
-| `/bookings/[reference]` | A booking: confirmation, add to calendar, move or cancel. Opened with a signed link or by the signed-in customer. `/calendar` is the .ics file. |
 | `/lookbook`, `/lookbook/[slug]` | Finished cars, with the products used |
 | `/og/product/…`, `/og/category/…`, `/og/tip/…` | Share pictures, drawn on request |
 | `/sitemap.xml`, `/robots.txt` | For search engines |
@@ -85,7 +82,7 @@ The first migration also adds checks Prisma cannot express: stock and prices nev
 | `/about`, `/gallery`, `/contact`, `/faq` | Information |
 | `/policies/[slug]` | Shipping, returns, privacy, terms |
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | Auth |
-| `/account` | Overview, with `/orders`, `/addresses`, `/garage`, `/wishlist`, `/bookings`, `/profile` |
+| `/account` | Overview, with `/orders`, `/addresses`, `/garage`, `/wishlist`, `/profile` |
 
 ### Admin
 
@@ -100,27 +97,25 @@ The first migration also adds checks Prisma cannot express: stock and prices nev
 | `/admin/products/import` | Import and export (CSV or Excel) |
 | `/admin/categories`, `/admin/brands`, `/admin/vehicles` | Catalogue structure |
 | `/admin/inventory`, `/admin/inventory/history` | Stock, low stock and movements |
-| `/admin/bookings`, `/new`, `/[id]`, `/settings` | Booking calendar and list, walk-ins, working hours, slots and closed days |
-| `/admin/quotes`, `/admin/quotes/[id]` | Quote requests: photos, reply, convert to a booking or a custom order |
 | `/admin/customers`, `/admin/customers/[id]` | Customers, tags, notes; `/admin/customers-file` exports them |
 | `/admin/coupons`, `/new`, `/[id]` | Coupons |
 | `/admin/shipping`, `/admin/payment-settings` | Delivery zones and rates; payment methods and accounts |
 | `/admin/reviews` | Review approval |
-| `/admin/content/…` | Home, services, lookbook, about, gallery, page headings, FAQs, policies and blog |
+| `/admin/content/…` | Home, lookbook, about, gallery, page headings, FAQs, policies and blog |
 | `/admin/messages` | Messages from the contact page |
-| `/admin/reports` | Sales, categories, payment methods, top products, profit, bookings; `/admin/reports-file` gives CSVs |
+| `/admin/reports` | Sales, categories, payment methods, top products, profit; `/admin/reports-file` gives CSVs |
 | `/admin/staff` | Staff accounts and roles (owner) |
-| `/admin/settings` | Store details, SEO, analytics, maintenance, alerts, WhatsApp messages (owner) |
+| `/admin/settings` | Store details, SEO, analytics, closed days, maintenance, alerts, WhatsApp messages (owner) |
 | `/admin/account` | The signed-in person's password |
 | `/admin/security` | The signed-in person's two-step codes |
 | `/admin/activity` | Activity log (owner) |
 | `/admin/demo-data` | Remove demo data (owner) |
 
-Roles: Owner has everything. Manager has the catalogue, orders, bookings, customers, content, selling and reports. Staff have orders and bookings only. `src/lib/admin-roles.ts` holds the table; every admin page and action checks it on the server.
+Roles: Owner has everything. Manager has the catalogue, orders, customers, content, selling and reports. Staff have orders only. `src/lib/admin-roles.ts` holds the table; every admin page and action checks it on the server.
 
 ### API
 
-`/api/auth/[...nextauth]`, `/api/search/suggest`, `/api/reviews` (a review of a delivered part, with photos), `/api/cron/hourly` (sale prices, booking reminders), `/api/files/...` (local pictures in development). Admin only: `/admin/upload` (catalogue pictures), `/admin/products-file` (template and export), `/admin/inventory-file` (stock export), `/admin/files/payment/[orderId]` (payment screenshots).
+`/api/auth/[...nextauth]`, `/api/search/suggest`, `/api/reviews` (a review of a delivered part, with photos), `/api/cron/hourly` (sale prices), `/api/files/...` (local pictures in development). Admin only: `/admin/upload` (catalogue pictures), `/admin/products-file` (template and export), `/admin/inventory-file` (stock export), `/admin/files/payment/[orderId]` (payment screenshots).
 
 ## 5. Risks
 
@@ -145,7 +140,7 @@ Roles: Owner has everything. Manager has the catalogue, orders, bookings, custom
 ## 6. Assumptions to confirm
 
 1. Guests can check out without an account.
-2. Bookings use time slots set by staff (slot rules and blocked dates). A booking is confirmed straight away, because the slot is checked free while a lock is held; staff call if something changes. Turning work is quoted, not booked.
+2. The shop sells online only (owner, December 2026): no bookings, services or quotes. Old `/services` addresses lead to the shop.
 3. Workshops pay normal prices. Trade pricing is not in the brief and would change the schema.
 
 ## 7. Needed from the owner

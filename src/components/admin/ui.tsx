@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
+import { GlidePill } from '@/components/motion/GlidePill';
 import { cn } from '@/lib/utils';
 
 // Building blocks shared by every admin page. Server components: no JavaScript is sent for them.
@@ -116,7 +117,7 @@ export function FilterLinks({
   label: string;
 }) {
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-2">
+    <nav aria-label={label} data-glide className="flex flex-wrap gap-2">
       {items.map((item) => (
         <Link
           key={item.href}
@@ -125,10 +126,13 @@ export function FilterLinks({
           className={cn(
             'inline-flex h-9 items-center gap-2 rounded-pill border px-3 transition-colors duration-fast type-small',
             item.active
-              ? 'border-neon bg-neon/10 text-fg'
+              ? 'border-transparent text-fg'
               : 'border-line-strong text-muted hover:border-fg hover:text-fg',
           )}
         >
+          {item.active && (
+            <GlidePill group={`admin-${label}`} className="-inset-px border border-neon bg-neon/10" />
+          )}
           {item.label}
           {item.count !== undefined && <span className="type-mono-label">{item.count}</span>}
         </Link>

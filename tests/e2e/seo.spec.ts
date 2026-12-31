@@ -18,10 +18,6 @@ const OPEN = [
   '/shop',
   '/shop/spare-parts',
   '/shop/spare-parts/brake-system',
-  '/services',
-  '/services/oil-change',
-  '/services/turning',
-  '/services/decoration',
   '/about',
   '/contact',
   '/faq',
@@ -72,7 +68,7 @@ test('every public page has its own title, description, address and share card',
   }
 });
 
-test('structured data describes the shop, a product, a tip, questions and a service', async ({ page }) => {
+test('structured data describes the shop, a product, a tip and questions', async ({ page }) => {
   const types = async (path: string) => {
     await page.goto(path);
     return new Map((await jsonLd(page)).map((item) => [item['@type'] as string, item]));
@@ -85,7 +81,6 @@ test('structured data describes the shop, a product, a tip, questions and a serv
   expect(JSON.stringify(product.offers)).toMatch(/"priceCurrency":"PKR"/);
   expect((await types(TIP)).get('Article')).toMatchObject({ publisher: { name: expect.any(String) } });
   expect((await types('/faq')).has('FAQPage')).toBe(true);
-  expect((await types('/services/oil-change')).has('Service')).toBe(true);
 });
 
 test('private pages and search results stay out of search engines', async ({ page, request }) => {
@@ -127,9 +122,7 @@ test('the sitemap lists only public pages that open', async ({ request }) => {
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]!).pathname);
   expect(paths).toEqual(expect.arrayContaining(['/', '/shop', '/shop/decoration/lighting', '/contact', TIP]));
   expect(new Set(paths).size).toBe(paths.length);
-  expect(
-    paths.filter((path) => /^\/(admin|account|cart|checkout|search|order|bookings|api)/.test(path)),
-  ).toEqual([]);
+  expect(paths.filter((path) => /^\/(admin|account|cart|checkout|search|order|api)/.test(path))).toEqual([]);
   // Demo products have invented prices.
   expect(paths).not.toContain(PRODUCT);
   for (const path of paths) {

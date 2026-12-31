@@ -116,7 +116,6 @@ export async function listCustomers(params: Params) {
         isBlocked: true,
         createdAt: true,
         userId: true,
-        _count: { select: { bookings: true } },
       },
     }),
     totals(ids),
@@ -167,22 +166,6 @@ export async function getCustomer(id: string) {
           createdAt: true,
           _count: { select: { items: true } },
         },
-      },
-      bookings: {
-        orderBy: { startsAt: 'desc' },
-        take: 50,
-        select: {
-          id: true,
-          reference: true,
-          status: true,
-          startsAt: true,
-          service: { select: { name: true } },
-        },
-      },
-      quoteRequests: {
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-        select: { id: true, reference: true, status: true, createdAt: true, quotedPaisa: true },
       },
     },
   });
@@ -245,7 +228,6 @@ export async function exportCustomers(params: Params) {
         select: { address: true },
         take: 1,
       },
-      _count: { select: { bookings: true } },
     },
   });
   const sums = await totals(customers.map(({ id }) => id));

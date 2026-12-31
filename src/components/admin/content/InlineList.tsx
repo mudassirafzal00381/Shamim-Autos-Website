@@ -4,6 +4,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import type { ActionResult } from '@/lib/action-result';
 import { toast } from '@/lib/toast';
 
@@ -38,7 +39,7 @@ export function InlineList<T extends { id: string }>({
   return (
     <div className="grid gap-3">
       {items.length > 0 ? (
-        <ul className="grid gap-2">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
           {items.map((item) =>
             editing === item.id ? (
               <li key={item.id} className="rounded-control border border-line-strong p-3 sm:p-4">
@@ -47,10 +48,10 @@ export function InlineList<T extends { id: string }>({
             ) : (
               <li
                 key={item.id}
-                className="flex items-start justify-between gap-3 rounded-control border border-line px-3 py-2"
+                className="flex items-start justify-between gap-3 rounded-control border border-line px-3 py-2 max-sm:flex-wrap"
               >
                 <div className="min-w-0 type-small">{summary(item)}</div>
-                <span className="flex shrink-0 gap-1">
+                <span className="ml-auto flex shrink-0 gap-1">
                   <Button
                     size="icon-sm"
                     variant="ghost"
@@ -60,13 +61,13 @@ export function InlineList<T extends { id: string }>({
                     <Pencil aria-hidden />
                   </Button>
                   {remove && (
-                    <Button
+                    <HoldButton
                       size="icon-sm"
                       variant="ghost"
                       aria-label={`Delete ${name(item)}`}
                       disabled={pending}
-                      onClick={() => {
-                        if (!window.confirm(remove.confirm(item))) return;
+                      warning={remove.confirm(item)}
+                      onHold={() => {
                         start(async () => {
                           const result = await remove.action(item.id);
                           if (!result.ok) return toast.error(result.message);
@@ -76,7 +77,7 @@ export function InlineList<T extends { id: string }>({
                       }}
                     >
                       <Trash2 aria-hidden />
-                    </Button>
+                    </HoldButton>
                   )}
                 </span>
               </li>

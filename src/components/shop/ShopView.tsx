@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ProductCard } from '@/components/product/ProductCard';
 import { Button, WhatsAppButton } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/states';
+import { CardSkeleton, Skeleton } from '@/components/ui/states';
 import { whatsappLink } from '@/config/site';
 import {
   filterChips,
@@ -309,21 +309,7 @@ export function ResultsSkeleton({ view = 'grid' }: { view?: 'grid' | 'list' }) {
         )}
       >
         {Array.from({ length: 6 }, (_, index) => (
-          <div
-            key={index}
-            className={cn(
-              'grid gap-3 rounded-card border border-line p-3',
-              view === 'list' && 'grid-cols-[8rem_1fr]',
-            )}
-          >
-            <Skeleton className={view === 'list' ? 'h-32' : 'aspect-square'} />
-            <div className="grid content-start gap-2">
-              <Skeleton className="h-3 w-1/2 rounded-pill" />
-              <Skeleton className="h-4 w-full rounded-pill" />
-              <Skeleton className="h-5 w-1/3 rounded-pill" />
-              <Skeleton className="mt-2 h-10 rounded-pill" />
-            </div>
-          </div>
+          <CardSkeleton key={index} list={view === 'list'} />
         ))}
       </div>
     </div>

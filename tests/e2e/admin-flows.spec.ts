@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { type Browser, expect, type Page, test } from '@playwright/test';
+import { hold } from './hold';
 
-// What staff do all day, and what each role may not do. It changes products, bookings and staff accounts, so
+// What staff do all day, and what each role may not do. It changes products and staff accounts, so
 // only run it against a test database.
 
 const email = process.env.ADMIN_EMAIL;
@@ -52,7 +53,7 @@ test('staff cannot open what belongs to the owner', async ({ browser, page }) =>
 
   const staff = await another(browser, page);
   await signIn(staff, '/admin/orders', login, secret);
-  for (const allowed of ['/admin', '/admin/orders', '/admin/bookings', '/admin/quotes'])
+  for (const allowed of ['/admin', '/admin/orders', '/admin/messages'])
     expect((await staff.goto(allowed))!.status(), allowed).toBe(200);
   for (const closed of [
     '/admin/staff',
@@ -91,12 +92,9 @@ test('staff cannot open what belongs to the owner', async ({ browser, page }) =>
     expect([401, 403, 404], file).toContain((await staff.request.get(file)).status());
 
   // Switched off by the owner: the next click ends at the sign-in page.
-  page.on('dialog', (dialog) => void dialog.accept());
-  await page
-    .getByRole('listitem')
-    .filter({ hasText: name })
-    .getByRole('button', { name: 'Switch off' })
-    .click();
+  await hold(
+    page.getByRole('listitem').filter({ hasText: name }).getByRole('button', { name: 'Switch off' }),
+  );
   await expect(page.getByText(`${name} switched off.`)).toBeVisible();
   await staff.goto('/admin/orders');
   await expect(staff).toHaveURL(/\/admin\/login/);
@@ -199,28 +197,6 @@ test('a spreadsheet adds products as drafts and says which rows are wrong', asyn
   await expect(page.getByRole('heading', { name: 'Nothing matches these filters' })).toBeVisible();
 });
 
-test('staff take a booking at the counter and see it through', async ({ page }) => {
-  only(page, 360, 1440);
-  const customer = `Walk In ${digits(6)}`;
-  await signIn(page, '/admin/bookings/new');
-  await page.getByRole('checkbox', { name: /^Fit it in at another time/ }).click();
-  const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-  await page.getByLabel('Date and time').fill(`${tomorrow}T11:${String(random(60)).padStart(2, '0')}`);
-  await page.getByLabel('Full name').fill(customer);
-  await page.getByLabel('Mobile number').fill(`03${digits(9)}`);
-  await page.getByLabel('Staff note (optional)').fill('Pays in cash');
-  await page.locator('main form button[type="submit"]').last().click();
-  await page.waitForURL(/\/admin\/bookings\/(?!new)[\w-]{20,}/);
-  await expect(main(page)).toContainText(customer);
-
-  await page.getByRole('button', { name: 'Start work' }).click();
-  await page.getByRole('button', { name: 'Mark completed' }).click();
-  await expect(main(page)).toContainText('Its status cannot change any more');
-  await page.goto(`/admin/bookings?view=list&range=all&q=${encodeURIComponent(customer)}`);
-  await expect(main(page)).toContainText(customer);
-  await expect(main(page)).toContainText('Completed');
-});
-
 test('a customer keeps cars in the garage', async ({ page }) => {
   only(page, 360, 1440);
   await page.goto('/sign-up?next=%2Faccount%2Fgarage');
@@ -313,8 +289,6 @@ test('every answer carries the security headers, and the browser blocks nothing 
     '/shop',
     '/product/rear-brake-shoe-set',
     '/checkout',
-    '/services/oil-change',
-    '/services/turning',
     '/gallery',
     '/contact',
     '/blog',
@@ -330,7 +304,7 @@ test('every answer carries the security headers, and the browser blocks nothing 
     '/admin/products/import',
     '/admin/content/home',
     '/admin/content/blog/new',
-    '/admin/bookings',
+    '/admin/messages',
     '/admin/payment-settings',
   ]) {
     const policy = await visit(path);

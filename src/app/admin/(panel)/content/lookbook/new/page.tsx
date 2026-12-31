@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { LookbookForm } from '@/components/admin/content/LookbookAndServices';
+import { LookbookForm } from '@/components/admin/content/LookbookForm';
 import { PageHeader, Panel } from '@/components/admin/ui';
 import { productOptions } from '@/server/admin/money';
 import { requireAdmin } from '@/server/admin/session';

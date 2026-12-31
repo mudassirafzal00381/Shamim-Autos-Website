@@ -8,6 +8,7 @@ import { useState, useTransition } from 'react';
 import { deleteBrandAction, saveBrandAction } from '@/actions/admin-catalogue';
 import { Tag } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Field, Input } from '@/components/ui/field';
 import { toast } from '@/lib/toast';
@@ -82,13 +83,14 @@ function BrandForm({ brand, onDone }: { brand?: Brand; onDone: () => void }) {
   );
 }
 
+const warning = (brand: Brand) =>
+  `Delete ${brand.name}?${brand.products ? ` Its ${brand.products} products stay in the shop without a brand.` : ''} This cannot be undone.`;
+
 export function BrandsManager({ brands }: { brands: Brand[] }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Brand | 'new' | null>(null);
   const [, start] = useTransition();
   const remove = (brand: Brand) => {
-    const note = brand.products ? ` Its ${brand.products} products stay in the shop without a brand.` : '';
-    if (!window.confirm(`Delete ${brand.name}?${note} This cannot be undone.`)) return;
     start(async () => {
       const result = await deleteBrandAction(brand.id);
       if (!result.ok) return void toast.error(result.message);
@@ -137,14 +139,15 @@ export function BrandsManager({ brands }: { brands: Brand[] }) {
             >
               <Pencil aria-hidden />
             </Button>
-            <Button
+            <HoldButton
               variant="ghost"
               size="icon-sm"
               aria-label={`Delete ${brand.name}`}
-              onClick={() => remove(brand)}
+              warning={warning(brand)}
+              onHold={() => remove(brand)}
             >
               <Trash2 aria-hidden />
-            </Button>
+            </HoldButton>
           </li>
         ))}
       </ul>

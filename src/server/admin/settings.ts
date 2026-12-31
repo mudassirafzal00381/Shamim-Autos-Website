@@ -31,14 +31,10 @@ async function save<K extends SettingKey>(
 export const saveStoreSettings = (data: z.output<typeof storeSchema>, actor: StaffActor) =>
   save('store', data, actor);
 
-export async function saveAlertSettings(
+export const saveAlertSettings = (
   { staffEmail, ...alerts }: z.output<typeof alertsSchema>,
   actor: StaffActor,
-) {
-  await save('alerts', alerts, actor);
-  const bookings = await getSetting('bookings');
-  await save('bookings', { ...bookings, staffEmail: staffEmail || null }, actor);
-}
+) => save('alerts', { ...alerts, staffEmail: staffEmail || null }, actor);
 
 export const saveTemplates = (data: z.output<typeof templatesSchema>, actor: StaffActor) =>
   save('whatsapp-templates', data, actor);

@@ -13,7 +13,7 @@ In this guide, `your-domain.pk` stands for your real domain. Button names were c
 | [5](#5-resend-the-emails) | Resend: the emails |
 | [6](#6-vercel-the-website) | Vercel: the website |
 | [7](#7-your-domain) | Your domain, HTTPS and www |
-| [8](#8-the-daily-job) | The daily job for booking reminders and sales |
+| [8](#8-the-daily-job) | The daily job for sales |
 | [9](#9-the-checklist) | The checklist script |
 | [10](#10-remove-the-demo-data) | Remove the demo data |
 | [11](#11-your-first-real-products) | Your first real products |
@@ -108,7 +108,7 @@ This makes the tables. Then:
 pnpm db:seed
 ```
 
-This adds the owner's account, the categories, common cars, the services and first page texts. It is safe to run again: it never overwrites text that staff changed.
+This adds the owner's account, the categories, common cars and first page texts. It is safe to run again: it never overwrites text that staff changed.
 
 **Do this before the first Vercel build.** The website's pages are made during the build, from the database. With an empty database the build fails.
 
@@ -161,7 +161,6 @@ That is all. There is nothing to prepare:
   | `shamim-autos/brands` | Brand logos | Everyone |
   | `shamim-autos/content` | Home page, lookbook, gallery, articles | Everyone |
   | `shamim-autos/payment-proofs` | Payment screenshots from customers | Staff only |
-  | `shamim-autos/quote-photos` | Photos sent with quote requests | Staff only |
 
 - **No upload preset is needed.** Many guides tell you to make an "unsigned upload preset". Do not. It would let anyone who finds its name put files in your account. This shop signs every upload on its own server instead.
 
@@ -240,7 +239,7 @@ Leave the rest empty for Preview, so a test can never email a real customer or u
 
 ### Deploy
 
-Press **Deploy**. It takes a few minutes. Then open the `….vercel.app` address Vercel gives you: the shop should be there, with categories and services but no products.
+Press **Deploy**. It takes a few minutes. Then open the `….vercel.app` address Vercel gives you: the shop should be there, with categories but no products.
 
 The site runs in Singapore, next to the database. The file `vercel.json` sets this (`sin1`).
 
@@ -293,7 +292,7 @@ Check that `NEXT_PUBLIC_SITE_URL` is `https://www.your-domain.pk`, both in Verce
 
 ## 8. The daily job
 
-One job runs every morning. It starts and ends sales and sends reminders for tomorrow's bookings. It is already set in `vercel.json`, so there is nothing to create.
+One job runs every morning. It starts and ends sales. It is already set in `vercel.json`, so there is nothing to create.
 
 1. The job only works when `CRON_SECRET` is set for Production. Without it, the job is refused.
 2. To see it, open the project, then **Observability**, **Schedules** and the **Cron Jobs** tab. **View Logs** shows each run. A good run answers `200`; `401` means the secret is missing.
@@ -340,15 +339,15 @@ The script checks the values on your computer. Vercel has its own copy, so make 
 
 **If you followed part 3 with `SEED_DEMO="false"`, there is none. Go to part 11.**
 
-With `"showroom"`, steps 1 to 3 below are enough: it adds no payment accounts, delivery zones, coupons, hours or prices for services.
+With `"showroom"`, steps 1 to 3 below are enough: it adds no payment accounts, delivery zones, coupons or opening hours.
 
 If the live database was filled with samples:
 
 1. Make a **snapshot** in Neon first (**Backup & Restore**). Removing cannot be undone from the admin.
-2. In the admin open **Demo data** (only owners see it). It lists what will go: sample products, their reviews, brands, customers, coupons, service packages and extras, service pictures, the lookbook, the gallery, sample entries on the About page and Oil Finder suggestions.
+2. In the admin open **Demo data** (only owners see it). It lists what will go: sample products, their reviews, brands, customers, coupons, the lookbook, the gallery and sample entries on the About page.
 3. Press **Remove demo data** and confirm.
 
-What stays, on purpose: your own products, all orders and bookings, categories, cars, services, texts, settings and staff. A sample brand that one of your products uses also stays.
+What stays, on purpose: your own products, all orders, categories, cars, texts, settings and staff. A sample brand that one of your products uses also stays.
 
 **These samples also stay, because you may have edited them. Fix them by hand:**
 
@@ -357,8 +356,6 @@ What stays, on purpose: your own products, all orders and bookings, categories, 
 | **Payment settings** | Delete the accounts named "SAMPLE ACCOUNT, DO NOT PAY" and add your own |
 | **Shipping** | Replace the two zones marked "(sample)" and check the COD fee and limit |
 | **Coupons** | Check that no code starting with `SAMPLE` is left |
-| **Bookings → Hours and closed days** | Check the workshop hours |
-| **Content → Services** | Check the "From" prices |
 
 Then set `SEED_DEMO="false"` in `.env`, so that running the seed never brings the samples back, and run `pnpm check:live`. It fails as long as a sample account, zone or coupon is in use.
 
@@ -385,7 +382,6 @@ Fill these in first. Customers see them, or need them to order:
 - [ ] **Settings**: address, city, map, opening hours, email, social links
 - [ ] **Payment settings**: your real JazzCash, EasyPaisa and bank accounts. Switch off what you do not use.
 - [ ] **Shipping**: delivery prices for your zones, the COD fee and the largest COD order
-- [ ] **Bookings → Hours and closed days**: workshop hours. Nobody can book before this is done.
 - [ ] **Content → Policies**: read each one, change what is not true for your shop, and tick **I have reviewed this page**
 - [ ] **Content → Home page** and **About page**: your own pictures and story. See [MEDIA.md](MEDIA.md).
 - [ ] **Vercel**: moved to the Pro plan
@@ -397,8 +393,6 @@ Then test like a customer, on a phone, with mobile data:
 - [ ] Place a Cash on Delivery order. The email arrives and the order is in the admin.
 - [ ] Place a JazzCash order and upload a screenshot. Reject it, send it again, then verify it.
 - [ ] Move the order to shipped with a tracking number. The customer page shows it.
-- [ ] Book an oil change, then cancel it.
-- [ ] Ask for a quote with a photo, and reply with a price.
 - [ ] Cancel the test orders, so stock and reports are right.
 
 Last, tell Google: add the site in [Search Console](https://search.google.com/search-console), paste the code it gives you under **Settings → Search engines**, and submit `https://www.your-domain.pk/sitemap.xml`.

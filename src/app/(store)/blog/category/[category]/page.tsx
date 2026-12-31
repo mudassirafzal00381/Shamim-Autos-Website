@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const used = (await getBlogCategories()).some((item) => item.key === category.key);
   return pageMetadata({
     title: `${category.label} tips`,
-    description: `${category.label}: short, practical advice from the Shamim Autos workshop.`,
+    description: `${category.label}: short, practical advice from Shamim Autos.`,
     path: `/blog/category/${category.key}`,
     index: used,
   });

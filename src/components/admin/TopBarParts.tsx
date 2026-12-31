@@ -68,7 +68,7 @@ export function NotificationBell({ items, unread }: { items: Notice[]; unread: n
         <Popover.Content
           align="end"
           sideOffset={8}
-          className="z-popover grid w-[min(360px,calc(100vw-24px))] gap-2 rounded-card border border-line-strong bg-raised p-3 text-fg shadow-overlay data-[state=open]:animate-pop-in"
+          className="z-popover grid w-[min(360px,calc(100vw-24px))] menu-motion gap-2 rounded-card border border-line-strong bg-raised p-3 text-fg shadow-overlay"
         >
           <div className="flex items-center justify-between gap-3 px-1">
             <p className="font-display font-bold">Alerts</p>
@@ -122,7 +122,7 @@ export function NotificationBell({ items, unread }: { items: Notice[]; unread: n
             </ul>
           ) : (
             <p className="p-2 text-muted type-small">
-              No alerts yet. New orders, payments and bookings show here.
+              No alerts yet. New orders, payments and messages show here.
             </p>
           )}
         </Popover.Content>
@@ -152,7 +152,7 @@ export function ProfileMenu({ name, role, canSecure }: { name: string; role: str
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="z-popover grid min-w-56 gap-1 rounded-card border border-line-strong bg-raised p-2 text-fg shadow-overlay"
+          className="z-popover grid min-w-56 menu-motion gap-1 rounded-card border border-line-strong bg-raised p-2 text-fg shadow-overlay"
         >
           <div className="px-3 py-2">
             <p className="font-medium type-small">{name}</p>

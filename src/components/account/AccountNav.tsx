@@ -1,9 +1,10 @@
 'use client';
 
-import { CalendarDays, Car, Heart, House, LayoutGrid, LogOut, Package, UserRound } from 'lucide-react';
+import { Car, Heart, House, LayoutGrid, LogOut, Package, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOutAction } from '@/actions/auth';
+import { GlidePill } from '@/components/motion/GlidePill';
 import { Breadcrumbs, trail } from '@/components/ui/breadcrumbs';
 import { cn } from '@/lib/utils';
 import { forgetLists } from './AccountSync';
@@ -14,7 +15,6 @@ const LINKS = [
   { href: '/account/garage', label: 'My garage', Icon: Car },
   { href: '/account/addresses', label: 'Addresses', Icon: House },
   { href: '/account/wishlist', label: 'Wishlist', Icon: Heart },
-  { href: '/account/bookings', label: 'Bookings', Icon: CalendarDays },
   { href: '/account/profile', label: 'Profile', Icon: UserRound },
 ];
 
@@ -49,6 +49,7 @@ export function AccountNav() {
   return (
     <nav
       aria-label="Your account"
+      data-glide
       className="relative -mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:sticky lg:top-[calc(var(--header-height)+24px)] lg:grid lg:gap-1"
     >
       {LINKS.map(({ href, label, Icon }) => {
@@ -63,10 +64,11 @@ export function AccountNav() {
             className={cn(
               ITEM,
               active
-                ? 'border-accent-ink bg-raised text-fg'
+                ? 'border-transparent text-fg'
                 : 'border-line text-muted hover:text-fg lg:border-transparent',
             )}
           >
+            {active && <GlidePill group="account" className="-inset-px border border-accent-ink bg-raised" />}
             <Icon className={cn('size-4', active && 'text-accent-ink')} aria-hidden />
             {label}
           </Link>

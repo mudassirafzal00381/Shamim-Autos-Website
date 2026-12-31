@@ -7,6 +7,7 @@ import { couponAction, deleteCouponAction } from '@/actions/admin-money';
 import { ProductPicker } from '@/components/admin/ProductPicker';
 import { useUnsavedGuard } from '@/components/admin/useUnsavedGuard';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Checkbox, Switch } from '@/components/ui/choice';
 import { Field } from '@/components/ui/field';
 import { FormMessage } from '@/components/ui/form-message';
@@ -40,7 +41,7 @@ export function CouponForm({
 }) {
   const router = useRouter();
   const [removing, startRemove] = useTransition();
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: couponSchema,
     defaultValues: initial,
     action: (values) => couponAction(couponId, values),
@@ -56,10 +57,6 @@ export function CouponForm({
 
   const remove = () => {
     if (!couponId) return;
-    const text = usedCount
-      ? 'This code was used on orders, so it will be switched off and kept. Continue?'
-      : 'Delete this coupon? This cannot be undone.';
-    if (!window.confirm(text)) return;
     startRemove(async () => {
       const result = await deleteCouponAction(couponId);
       if (!result.ok) {
@@ -242,13 +239,22 @@ export function CouponForm({
 
       {message && <FormMessage>{message}</FormMessage>}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" loading={pending}>
+        <Button type="submit" loading={pending} done={saved}>
           {couponId ? 'Save coupon' : 'Create coupon'}
         </Button>
         {couponId && (
-          <Button type="button" variant="ghost" onClick={remove} loading={removing}>
+          <HoldButton
+            variant="ghost"
+            warning={
+              usedCount
+                ? 'Switch off this coupon? It was used on orders, so it is kept.'
+                : 'Delete this coupon? This cannot be undone.'
+            }
+            onHold={remove}
+            loading={removing}
+          >
             {usedCount ? 'Switch off' : 'Delete'}
-          </Button>
+          </HoldButton>
         )}
       </div>
     </form>

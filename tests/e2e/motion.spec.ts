@@ -93,9 +93,9 @@ test('a car chosen before the script is ready still counts', async ({ page }) =>
 
 test('labels float up when a field is used, and no page grows wider', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('sa-intro', '1'));
-  await page.goto('/services/turning');
-  const field = page.getByLabel('What do you need?');
-  const label = page.locator('label', { hasText: 'What do you need?' });
+  await page.goto('/contact');
+  const field = page.getByLabel('Your message');
+  const label = page.locator('label', { hasText: 'Your message' });
   await field.scrollIntoViewIfNeeded();
   // Both boxes in one go: the section itself may still be moving.
   const top = () =>

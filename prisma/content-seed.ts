@@ -13,7 +13,7 @@ import { slugify } from '../src/lib/utils';
 // nothing staff have written is ever overwritten.
 
 /** "text with **bold** and [a link](/shop)" → rich text nodes. */
-function inline(text: string): RichNode[] {
+export function inline(text: string): RichNode[] {
   return text
     .split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/)
     .filter(Boolean)
@@ -53,15 +53,15 @@ const ABOUT: AboutContent = {
   sections: [
     {
       title: 'The part and the finish',
-      body: 'Most shops sell you a part and wish you luck. We fit it too.\n\nSpare parts on one side. Lights, interiors and wraps on the other. One counter for both.',
+      body: 'Spare parts on one side. Lights, interiors and wraps on the other. One shop for both.\n\nTell us the car, and every product says whether it fits.',
     },
     {
-      title: 'When the part no longer exists',
-      body: 'Some parts are on no shelf. That is what the lathe is for. Bring the old piece. We turn a new one, skim what is worn, or tell you it is not worth saving.',
+      title: 'When you are not sure',
+      body: 'Send a photo of the old part on WhatsApp, or the number stamped on it. We check it before you order.',
     },
     {
       title: 'Anywhere in Pakistan',
-      body: 'Order online and we send it by courier. Close by? Collect it, or book a time and drive home with it fitted.',
+      body: 'Order online and we send it by courier. Close by? Choose store pickup and collect it.',
     },
   ],
 };
@@ -70,11 +70,11 @@ const ABOUT: AboutContent = {
 const ABOUT_SAMPLES: Pick<AboutContent, 'timeline' | 'team'> = {
   timeline: [
     { year: 'Year 1', title: 'Sample: the shop opens', text: 'Replace this with your own first milestone.' },
-    { year: 'Year 2', title: 'Sample: the first lathe', text: 'One or two short lines are enough.' },
+    { year: 'Year 2', title: 'Sample: a bigger shop', text: 'One or two short lines are enough.' },
     { year: 'Year 3', title: 'Sample: decoration joins', text: 'Add as many milestones as you like.' },
     { year: 'Today', title: 'Sample: online, all over Pakistan', text: 'The last one is usually today.' },
   ].map((entry) => ({ ...entry, sample: true })),
-  team: ['Parts counter', 'Lathe and machining', 'Installation'].map((role) => ({
+  team: ['Parts counter', 'Packing and delivery', 'Car styling'].map((role) => ({
     name: 'Sample name',
     role,
     photoUrl: '',
@@ -119,7 +119,7 @@ Wrong part or changed your mind? Tell us within 7 days of delivery.
 - Parts that have been fitted, used or changed.
 - Oils, fluids and sprays that have been opened.
 - Electrical and electronic parts that have been connected, unless they are faulty.
-- Parts machined or made to order for you.
+- Parts made to order for you.
 - Wraps, film and stickers that have been cut or applied.
 ## Wrong, damaged or faulty item
 If we sent the wrong item, or it arrived damaged or faulty, we replace it or refund it and pay the courier cost both ways. Message us within 48 hours of delivery with photos.
@@ -148,8 +148,6 @@ Faults in material or manufacture that show up in normal use, during the warrant
 - Damage from an accident, water, wrong voltage or wrong fitting.
 - Parts that have been opened, repaired or changed by someone else.
 - Parts used on a car they are not made for.
-## Work done at our workshop
-If something we fitted comes loose or does not work as it should, bring the car back and we look at it. The time covered for each job is written on your bill.
 ## Making a claim
 1. Keep your bill or order number.
 2. Message us with a photo or short video of the problem.
@@ -166,11 +164,11 @@ We collect what we need and nothing more. We do not sell your details.
 ## What we collect
 - **Orders:** your name, mobile number, delivery address, email if you give it, and what you bought.
 - **Payments:** the screenshot or receipt you upload, so we can check a transfer. We never ask for card details, PINs or passwords.
-- **Bookings, quotes and messages:** what you write, your car's details and any photos you attach.
+- **Messages and reviews:** what you write, your car's details and any photos you attach.
 - **Your account:** your saved addresses, cars and wishlist, if you create one.
 ## How we use it
-- To deliver orders, do the work you booked, and answer you.
-- To contact you about your order or booking by phone, WhatsApp or email.
+- To deliver orders and answer you.
+- To contact you about your order by phone, WhatsApp or email.
 - To send offers by email, only if you signed up for them.
 ## Who sees it
 - Our staff, as far as their job needs it.
@@ -188,7 +186,7 @@ Ask us to show, correct or delete your details through the [contact page](/conta
   terms: {
     title: 'Terms',
     body: `
-These terms apply when you use this website, buy from us or book our workshop.
+These terms apply when you use this website or buy from us.
 ## Orders
 Your order is a request to buy. It is accepted when we confirm it. If an item turns out to be out of stock, or the price was an obvious mistake, we contact you and you can cancel without cost.
 ## Prices
@@ -199,8 +197,6 @@ Prices are in Pakistani rupees. Delivery and any cash on delivery fee are shown 
 Never send money to an account someone gives you by message. If you are not sure, call us first.
 ## Fitment
 We list the cars each part fits with care. Models vary, so compare the part number or ask us before you order. A part marked "Check fitment" needs that check.
-## Workshop bookings
-Come at the time you booked. If you cannot, move or cancel the booking online or call us. Prices for turning and installation work are confirmed after we have seen the car or the part.
 ## Fitting parts yourself
 Car parts must be fitted by someone with the right skills and tools. We are not responsible for damage caused by wrong fitting done elsewhere.
 ## Changes to your car
@@ -273,7 +269,7 @@ const FAQS: Record<string, [string, string][]> = {
     ],
     [
       'What can I not return?',
-      'Parts that have been fitted, opened oils and fluids, and parts machined to order. The returns policy has the full list.',
+      'Parts that have been fitted, opened oils and fluids, and parts made to order. The returns policy has the full list.',
     ],
   ],
   fitment: [
@@ -292,24 +288,6 @@ const FAQS: Record<string, [string, string][]> = {
     [
       'My car is an imported model. Can you help?',
       'Yes. Send the chassis number and a photo of the part on WhatsApp.',
-    ],
-  ],
-  services: [
-    [
-      'Which jobs does the workshop do?',
-      'Oil changes, turning and machining, and decoration installation: lights, seat covers, wraps, body kits and multimedia.',
-    ],
-    [
-      'Do I have to book?',
-      'Book oil changes and installation for a fixed time. For turning work, send a photo and we reply with a price.',
-    ],
-    [
-      'Can you fit something I buy here?',
-      'Yes. Products we fit show an installation option. Order it, then book a time at the workshop.',
-    ],
-    [
-      'Can I move or cancel a booking?',
-      'Yes, online with the link in your confirmation, until the cut-off time shown there. After that, please call us.',
     ],
   ],
 };
@@ -335,7 +313,7 @@ const POSTS: Post[] = [
     body: `
 The right oil is not the most expensive one. It is the grade your engine was built for.
 ## Start with the manual
-Your owner's manual lists one or two grades, such as 5W-30 or 0W-20. That is your answer. The oil cap often shows it too. No manual? Use our [oil change page](/services/oil-change) or ask us with your make, model and year.
+Your owner's manual lists one or two grades, such as 5W-30 or 0W-20. That is your answer. The oil cap often shows it too. No manual? [Ask us](/contact) with your make, model and year.
 ## What the numbers mean
 Take 5W-30. The first number, with the W, describes how the oil flows when cold. Lower flows sooner after a cold start. The second number describes how thick it stays when hot.
 Thicker is not stronger. Modern engines have narrow oil passages, and oil that is too thick reaches them late.
@@ -366,7 +344,7 @@ A short squeak on a wet morning is normal. A squeal every time you brake usually
 ## 2. Grinding
 Metal on metal. The pad is gone and the backing plate is cutting into the disc. Stop driving and get it checked.
 ## 3. A pedal that shakes
-Vibration through the pedal often means an uneven disc. It can often be skimmed true again on a lathe, as long as it stays above its minimum thickness. That is one of our [turning jobs](/services/turning).
+Vibration through the pedal often means an uneven disc. Have it measured. If it is below its minimum thickness, replace [the discs](/shop/spare-parts/brake-system) in pairs.
 ## 4. A soft or sinking pedal
 This points to air, a leak or old fluid. Do not wait on this one. Check the fluid level and have the system inspected before the next drive.
 ## 5. Pulling to one side
@@ -398,7 +376,7 @@ LED bulbs run a fan or heat sink behind the lamp. Check there is room, and that 
 Some cars show a bulb warning or flicker with LED. The right adapter solves it. Cutting into the factory wiring does not.
 ## Stay legal
 Extra-bright or coloured lights can get you stopped. Keep the beam aimed low, and ask us if you are unsure.
-Want it done in one visit? [Book an installation](/services/decoration) and we fit and aim them for you.
+Ready to choose? See the [lighting](/shop/decoration/lighting) that fits your car.
 `,
   },
   {
@@ -447,7 +425,7 @@ Look for a number stamped, moulded or printed on the old part or its box. Type i
 ## Send us a photo
 Put the old part next to a ruler or a coin, take a clear picture, and send it on WhatsApp with your car's details. We tell you if we have it.
 ## Keep the old part
-Do not throw it away until the new one is fitted. If the part is no longer sold, the old one is the pattern we need to [make a new one](/services/turning).
+Do not throw it away until the new one is fitted. Its number and its shape are the surest way to compare.
 `,
   },
 ];
@@ -510,10 +488,10 @@ export async function seedSampleGallery(db: PrismaClient) {
   await db.galleryItem.createMany({
     data: [
       { area: 'shop', name: 'shop-front', caption: 'Plugs, discs, filters and oil' },
-      { area: 'workshop', name: 'ramp', caption: 'Alloy rims, ready to fit' },
-      { area: 'workshop', name: 'lathe', caption: 'A shaft on the lathe' },
+      { area: 'workshop', name: 'ramp', caption: 'Alloy rims, up close' },
+      { area: 'workshop', name: 'lathe', caption: 'A shaft, up close' },
       { area: 'shop', name: 'shelves', caption: 'Oils and filters on the shelf' },
-      { area: 'workshop', name: 'wiring', caption: 'Ambient lights, tested before fitting' },
+      { area: 'workshop', name: 'wiring', caption: 'Ambient lights, switched on' },
       { area: 'workshop', name: 'tools', caption: 'Spanners, by size' },
     ].map(({ name, ...item }, sortOrder) => ({
       ...item,

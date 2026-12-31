@@ -9,6 +9,7 @@ import {
   type UseFormReturn,
 } from 'react-hook-form';
 import type { z } from 'zod';
+import { useFlash } from './use-flash';
 import { showErrors } from '@/lib/motion';
 import { type ActionResult, OFFLINE, showFieldErrors } from '@/lib/action-result';
 
@@ -39,7 +40,10 @@ type Options<In extends FieldValues, Out, R extends object> = {
   onDone?: (form: UseFormReturn<In, unknown, Out>, result: R) => void | Promise<void>;
 };
 
-/** React Hook Form with a schema and a server action: field errors, one message, and loading and done states. */
+/**
+ * React Hook Form with a schema and a server action: field errors, one message, and loading and done states.
+ * `done` stays true; `saved` is true for a moment after each success, for the tick on the button.
+ */
 export function useActionForm<In extends FieldValues, Out, R extends object = object>({
   schema,
   defaultValues,
@@ -63,6 +67,7 @@ export function useActionForm<In extends FieldValues, Out, R extends object = ob
   }, [schema]);
   const [message, setMessage] = useState<string>();
   const [done, setDone] = useState(false);
+  const [saved, flashSaved] = useFlash();
 
   const check = form.handleSubmit(async () => {
     setMessage(undefined);
@@ -71,6 +76,7 @@ export function useActionForm<In extends FieldValues, Out, R extends object = ob
       const result = await action(form.getValues());
       if (result.ok) {
         setDone(true);
+        flashSaved();
         await onDone?.(form, result);
         return;
       }
@@ -86,5 +92,5 @@ export function useActionForm<In extends FieldValues, Out, R extends object = ob
 
   const clearMessage = useCallback(() => setMessage(undefined), []);
 
-  return { form, submit, message, clearMessage, done, pending: form.formState.isSubmitting };
+  return { form, submit, message, clearMessage, done, saved, pending: form.formState.isSubmitting };
 }

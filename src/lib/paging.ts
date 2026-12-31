@@ -1,4 +1,4 @@
-/** Orders and bookings on one page of a customer's account. */
+/** Orders on one page of a customer's account. */
 export const ACCOUNT_PAGE = 10;
 
 /** The page in an address. Anything odd is page 1. */

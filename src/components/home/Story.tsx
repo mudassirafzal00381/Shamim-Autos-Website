@@ -4,7 +4,7 @@ import type { HomeContent } from '@/lib/content';
 import { Counters } from './Counters';
 import { Reveal } from '@/components/motion/Reveal';
 
-/** Who we are in three lines, and the shop's numbers. Until staff enter numbers, the lathe takes their place. */
+/** Who we are in three lines, and the shop's numbers. Until staff enter numbers, a picture takes their place. */
 export function Story({
   story,
   counters,

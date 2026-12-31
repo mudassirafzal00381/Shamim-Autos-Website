@@ -36,6 +36,13 @@ export const useVehicle = create<VehicleStore>()((set) => ({
   },
 }));
 
+/** The same make, model and year are the same car to look at, whatever the variant. */
+export const vehicleKey = (vehicle: Vehicle | null) =>
+  vehicle && `${vehicle.make}|${vehicle.model}|${vehicle.year}`;
+
+/** The car picked in the finder of the first screen, before it is saved. HeroCar drives when it changes. */
+export const useHeroCar = create<{ picked: string | null }>()(() => ({ picked: null }));
+
 const CAR_PARAMS = ['make', 'model', 'year', 'variant', 'fit', 'page'];
 export const isListingPath = (pathname: string) =>
   pathname === '/shop' || pathname.startsWith('/shop/') || pathname === '/search';

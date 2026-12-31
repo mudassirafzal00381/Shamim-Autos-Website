@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/states';
+import { CardSkeleton, Skeleton } from '@/components/ui/states';
 
 export function ListEmpty({ Icon, title, text }: { Icon: LucideIcon; title: string; text: string }) {
   return (
@@ -20,10 +20,13 @@ export function ListEmpty({ Icon, title, text }: { Icon: LucideIcon; title: stri
 
 export function ListLoading() {
   return (
-    <div role="status" aria-label="Loading" className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-      {Array.from({ length: 4 }, (_, index) => (
-        <Skeleton key={index} className="aspect-[3/4]" />
-      ))}
+    <div role="status" aria-label="Loading" className="grid gap-4">
+      <Skeleton className="h-6 w-40 rounded-pill" />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <CardSkeleton key={index} />
+        ))}
+      </div>
     </div>
   );
 }

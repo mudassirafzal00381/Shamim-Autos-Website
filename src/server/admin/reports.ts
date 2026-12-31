@@ -1,7 +1,7 @@
 import 'server-only';
 import { Prisma } from '@/generated/prisma/client';
 import type { Group } from '@/lib/report-range';
-import { addDays, startOfDay } from '@/lib/slots';
+import { addDays, startOfDay } from '@/lib/days';
 import { db } from '../db';
 
 // Sales reports. A sale is an order that is not cancelled, returned or deleted, counted on the day it was
@@ -150,38 +150,15 @@ async function topProducts(from: string, to: string, limit = 20): Promise<Produc
   }));
 }
 
-export type ServiceRow = {
-  service: string;
-  bookings: number;
-  completed: number;
-  noShows: number;
-  cancelled: number;
-};
-
-async function bookingsByService(from: string, to: string): Promise<ServiceRow[]> {
-  const { start, end } = span(from, to);
-  const rows = await db().$queryRaw<ServiceRow[]>`
-    SELECT s.name AS service,
-           count(*) FILTER (WHERE b.status::text NOT IN ('CANCELLED'))::int AS bookings,
-           count(*) FILTER (WHERE b.status::text = 'COMPLETED')::int AS completed,
-           count(*) FILTER (WHERE b.status::text = 'NO_SHOW')::int AS "noShows",
-           count(*) FILTER (WHERE b.status::text = 'CANCELLED')::int AS cancelled
-    FROM "Booking" b JOIN "Service" s ON s.id = b."serviceId"
-    WHERE b."startsAt" >= ${start} AND b."startsAt" < ${end}
-    GROUP BY 1 ORDER BY 2 DESC`;
-  return rows;
-}
-
 export async function reportData(from: string, to: string, group: Group) {
-  const [periods, totals, categories, payments, products, services] = await Promise.all([
+  const [periods, totals, categories, payments, products] = await Promise.all([
     byPeriod(from, to, group),
     summary(from, to),
     byCategory(from, to),
     byPayment(from, to),
     topProducts(from, to),
-    bookingsByService(from, to),
   ]);
-  return { periods, totals, categories, payments, products, services };
+  return { periods, totals, categories, payments, products };
 }
 
-export const reportParts = { byPeriod, byCategory, byPayment, topProducts, bookingsByService };
+export const reportParts = { byPeriod, byCategory, byPayment, topProducts };

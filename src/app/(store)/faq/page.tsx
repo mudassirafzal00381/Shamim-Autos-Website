@@ -17,7 +17,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = pageMetadata({
   title: 'Questions & answers',
   description:
-    'Orders, delivery, payment, returns, fitment and workshop services: answers to what customers ask Shamim Autos most.',
+    'Orders, delivery, payment, returns and fitment: answers to what customers ask Shamim Autos most.',
   path: '/faq',
 });
 

@@ -48,7 +48,7 @@ export function Select({
         <Primitive.Content
           position="popper"
           sideOffset={8}
-          className="z-popover max-h-72 min-w-(--radix-select-trigger-width) animate-pop-in overflow-hidden rounded-card border border-line-strong bg-raised text-fg shadow-overlay"
+          className="z-popover max-h-72 min-w-(--radix-select-trigger-width) menu-motion overflow-hidden rounded-card border border-line-strong bg-raised text-fg shadow-overlay"
         >
           <Primitive.Viewport className="p-2">
             {options.map((option) => (

@@ -31,7 +31,7 @@ export function toasterMounted() {
   markMounted();
 }
 
-async function show(kind: 'success' | 'error', message: string, data?: ExternalToast) {
+async function show(kind: 'success' | 'error' | 'message', message: string, data?: ExternalToast) {
   requestToaster();
   const [{ toast: sonner }] = await Promise.all([import('sonner'), mounted]);
   sonner[kind](message, data);
@@ -40,4 +40,6 @@ async function show(kind: 'success' | 'error', message: string, data?: ExternalT
 export const toast = {
   success: (message: string, data?: ExternalToast) => void show('success', message, data),
   error: (message: string, data?: ExternalToast) => void show('error', message, data),
+  /** Neither good nor bad news: how something works. */
+  note: (message: string, data?: ExternalToast) => void show('message', message, data),
 };

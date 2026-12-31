@@ -10,6 +10,7 @@ import { PictureField } from '@/components/admin/PictureField';
 import { type PickableProduct, ProductPicker } from '@/components/admin/ProductPicker';
 import { useUnsavedGuard } from '@/components/admin/useUnsavedGuard';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Switch } from '@/components/ui/choice';
 import { controlClasses, Field, Textarea } from '@/components/ui/field';
 import { FormMessage } from '@/components/ui/form-message';
@@ -29,7 +30,7 @@ const RichTextEditor = dynamic(() => import('../products/RichTextEditor'), {
 export function PolicyEditor({ slug, initial }: { slug: string; initial: PolicyInput }) {
   const router = useRouter();
   const bodyId = useId();
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: policySchema,
     defaultValues: initial,
     action: (values) => policyAction(slug, values),
@@ -99,6 +100,7 @@ export function PolicyEditor({ slug, initial }: { slug: string; initial: PolicyI
       <Button
         type="submit"
         loading={pending}
+        done={saved}
         disabled={!form.formState.isDirty}
         className="justify-self-start"
       >
@@ -121,7 +123,7 @@ export function BlogForm({
   const bodyId = useId();
   const [slugTouched, setSlugTouched] = useState(Boolean(postId));
   const [removing, startRemove] = useTransition();
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: blogSchema,
     defaultValues: initial,
     action: (values) => blogAction(postId, values),
@@ -141,7 +143,7 @@ export function BlogForm({
   const status = form.watch('status');
 
   const remove = () => {
-    if (!postId || !window.confirm('Delete this post? This cannot be undone.')) return;
+    if (!postId) return;
     startRemove(async () => {
       const result = await deleteBlogAction(postId);
       if (!result.ok) return toast.error(result.message);
@@ -268,13 +270,18 @@ export function BlogForm({
         </Field>
         {message && <FormMessage>{message}</FormMessage>}
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" loading={pending}>
+          <Button type="submit" loading={pending} done={saved}>
             {postId ? 'Save post' : 'Create post'}
           </Button>
           {postId && (
-            <Button type="button" variant="ghost" onClick={remove} loading={removing}>
+            <HoldButton
+              variant="ghost"
+              warning="Delete this post? This cannot be undone."
+              onHold={remove}
+              loading={removing}
+            >
               Delete
-            </Button>
+            </HoldButton>
           )}
         </div>
       </aside>

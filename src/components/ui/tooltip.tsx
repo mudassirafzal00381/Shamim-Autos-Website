@@ -13,7 +13,7 @@ export function Tooltip({ content, children }: { content: string; children: Reac
           <Primitive.Content
             sideOffset={8}
             collisionPadding={16}
-            className="z-tooltip max-w-64 animate-pop-in rounded-lg border border-line-strong bg-raised px-3 py-2 text-fg shadow-overlay type-small"
+            className="z-tooltip max-w-64 menu-motion rounded-lg border border-line-strong bg-raised px-3 py-2 text-fg shadow-overlay type-small"
           >
             {content}
           </Primitive.Content>

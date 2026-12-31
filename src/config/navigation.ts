@@ -3,7 +3,6 @@ import { categoryHref, DEPARTMENTS } from './categories';
 export type NavLink = { label: string; href: string };
 
 export const MAIN_LINKS: NavLink[] = [
-  { label: 'Services', href: '/services' },
   { label: 'Lookbook', href: '/lookbook' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
@@ -23,14 +22,12 @@ export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [
   { title: 'Shop', links: topCategories('PARTS', 5) },
   { title: 'Decoration', links: topCategories('DECORATION', 5) },
   {
-    title: 'Services',
+    title: 'Explore',
     links: [
-      { label: 'Oil change', href: '/services/oil-change' },
-      { label: 'Turning work', href: '/services/turning' },
-      { label: 'Decoration & installation', href: '/services/decoration' },
-      { label: 'All services', href: '/services' },
       { label: 'Lookbook', href: '/lookbook' },
       { label: 'Gallery', href: '/gallery' },
+      { label: 'Car care tips', href: '/blog' },
+      { label: 'About us', href: '/about' },
     ],
   },
   {
@@ -38,7 +35,6 @@ export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [
     links: [
       { label: 'Track your order', href: '/track' },
       { label: 'Questions & answers', href: '/faq' },
-      { label: 'Car care tips', href: '/blog' },
       { label: 'Your account', href: '/account' },
       { label: 'Contact us', href: '/contact' },
     ],

@@ -3,7 +3,7 @@ import { cache } from 'react';
 import type { BrandIconName } from '@/components/brand/BrandIcon';
 import { site } from '@/config/site';
 import { hourLines } from '@/lib/opening-hours';
-import { pakistanDay } from '@/lib/slots';
+import { pakistanDay } from '@/lib/days';
 import { db } from './db';
 import { getSetting } from './settings';
 
@@ -62,11 +62,11 @@ export const getStoreInfo = cache(async () => {
     maintenance: store.maintenance,
     maintenanceMessage:
       store.maintenanceMessage ||
-      'The website is in the workshop. Back shortly. You can still order on WhatsApp.',
+      'We are updating the website. Back shortly. You can still order on WhatsApp.',
   };
 });
 
-/** Days the shop is closed in the next two weeks, as Pakistan dates. Staff set them under Bookings. */
+/** Days the shop is closed in the next two weeks, as Pakistan dates. Staff set them under Settings. */
 export async function getClosedDays(now = new Date()) {
   const rows = await db().blockedDate.findMany({
     where: { date: { gte: new Date(`${pakistanDay(now)}T00:00:00Z`) } },
@@ -77,7 +77,7 @@ export async function getClosedDays(now = new Date()) {
   return rows.map((row) => row.date.toISOString().slice(0, 10));
 }
 
-/** Online orders and bookings stop while the site is in maintenance mode. */
+/** Online orders stop while the site is in maintenance mode. */
 export const MAINTENANCE_REFUSAL = {
   ok: false,
   message: 'The website is being updated, so we cannot take this online right now. Message us on WhatsApp.',

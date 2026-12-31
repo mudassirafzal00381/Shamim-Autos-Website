@@ -5,7 +5,7 @@ import { CheckDraw } from '@/components/motion/CheckDraw';
 import { Magnetic } from '@/components/motion/Magnetic';
 import { Share2, ShoppingCart, Zap } from 'lucide-react';
 import { useNavRouter } from '@/hooks/use-nav-router';
-import { useEffect, useRef, useState } from 'react';
+import { type MouseEvent, useEffect, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
 import { Badge } from '@/components/ui/badge';
 import { Button, WhatsAppButton } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { CopyRow } from '@/components/ui/copy-row';
 import { Price } from '@/components/ui/price';
 import { QuantityStepper } from '@/components/ui/quantity-stepper';
 import { whatsappLink } from '@/config/site';
+import { useFlash } from '@/hooks/use-flash';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { formatPaisa } from '@/lib/money';
 import { type CardVariant, defaultVariant, stockLabel, stockState } from '@/lib/product';
@@ -57,6 +58,11 @@ export function PurchasePanel({ id, name, brand, category, url, variants, childr
 
   const savedCar = useVehicle((store) => store.vehicle);
   const car = useHydrated() ? savedCar : null;
+
+  const [added, flashAdded] = useFlash();
+  const add = (event: MouseEvent<HTMLButtonElement>) => {
+    if (addToCart(variant, { product, quantity, from: event.currentTarget })) flashAdded();
+  };
 
   // The sticky phone bar appears once the main buttons scroll out of view.
   const buttons = useRef<HTMLDivElement>(null);
@@ -142,12 +148,7 @@ export function PurchasePanel({ id, name, brand, category, url, variants, childr
             disabled={soldOut}
           />
           <Magnetic className="grow">
-            <Button
-              size="lg"
-              className="w-full"
-              disabled={soldOut}
-              onClick={(event) => addToCart(variant, { product, quantity, from: event.currentTarget })}
-            >
+            <Button size="lg" className="w-full" disabled={soldOut} done={added} onClick={add}>
               <ShoppingCart aria-hidden /> {soldOut ? 'Out of stock' : 'Add to cart'}
             </Button>
           </Magnetic>
@@ -206,10 +207,7 @@ export function PurchasePanel({ id, name, brand, category, url, variants, childr
             <RollingText>{formatPaisa(variant.price)}</RollingText>
           </span>
         </div>
-        <Button
-          disabled={soldOut}
-          onClick={(event) => addToCart(variant, { product, quantity, from: event.currentTarget })}
-        >
+        <Button disabled={soldOut} done={added} onClick={add}>
           <ShoppingCart aria-hidden /> {soldOut ? 'Out of stock' : 'Add to cart'}
         </Button>
       </div>

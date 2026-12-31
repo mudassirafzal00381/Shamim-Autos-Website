@@ -276,48 +276,7 @@ export const SHOTS = {
     slash: { x: 0.75, strength: 0.6 },
   },
 
-  // Services, gallery, articles and the lookbook.
-  'services/oil-change': {
-    part: 'oilService',
-    ...WIDE,
-    az: 14,
-    el: 8,
-    fill: 0.84,
-    x: 0.32,
-    slash: { x: 0.66 },
-  },
-  'services/turning': {
-    part: 'latheScene',
-    ...WIDE,
-    az: 26,
-    el: 20,
-    fill: 1.05,
-    x: 0.3,
-    y: 0.02,
-    slash: { x: 0.7, strength: 0.6 },
-    lens: 0.05,
-  },
-  'services/decoration': {
-    part: 'cockpit',
-    ...WIDE,
-    az: 8,
-    el: 12,
-    fill: 1.5,
-    x: 0.2,
-    y: -0.1,
-    bloom: 0.9,
-    noFloor: true,
-    dark: true,
-    lens: 0.03,
-  },
-  ...Object.fromEntries(
-    ['bush', 'drum', 'pulley'].flatMap((part) =>
-      [true, false].map((rusty) => [
-        `services/${part}-${rusty ? 'before' : 'after'}`,
-        { part, args: [rusty], ...WIDE, az: 34, el: 14, fill: 0.74, slash: rusty ? undefined : { x: 0.5 } },
-      ]),
-    ),
-  ),
+  // Gallery, articles and the lookbook.
   'gallery/shop-front': {
     part: 'spread',
     width: 1200,

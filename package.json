@@ -23,6 +23,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "db:online-only": "tsx prisma/online-only.ts",
     "db:studio": "prisma studio",
     "check:live": "tsx scripts/check-live.ts",
     "db:backup": "tsx scripts/backup.ts",

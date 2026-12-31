@@ -6,11 +6,11 @@ const ALL: readonly StaffRole[] = ['OWNER', 'MANAGER', 'STAFF'];
 const MANAGERS: readonly StaffRole[] = ['OWNER', 'MANAGER'];
 const OWNER: readonly StaffRole[] = ['OWNER'];
 
-/** Owner: everything. Manager: catalogue, orders, bookings, customers, content. Staff: orders and bookings. */
+/** Owner: everything. Manager: catalogue, orders, customers, content. Staff: orders and messages. */
 export const AREAS = {
   dashboard: ALL,
   orders: ALL,
-  bookings: ALL,
+  messages: ALL,
   catalogue: MANAGERS,
   customers: MANAGERS,
   content: MANAGERS,

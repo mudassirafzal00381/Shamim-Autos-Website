@@ -1,17 +1,27 @@
 import 'server-only';
 import { site } from '@/config/site';
-import { NoticeEmail } from '@/emails/BookingEmail';
+import { NoticeEmail } from '@/emails/NoticeEmail';
 import { notifyStaff, type StaffNotice } from './admin/notifications';
-import { staffEmails } from './bookings';
 import { db } from './db';
 import { sendEmail } from './email';
 import { getSetting } from './settings';
 
-export type AlertKind = 'order' | 'payment' | 'booking' | 'quote' | 'message' | 'review' | 'lowStock';
+export type AlertKind = 'order' | 'payment' | 'message' | 'review' | 'lowStock';
 
 /** Whether this kind of alert is emailed, as set in Settings. */
 export async function emailsAlert(kind: AlertKind) {
   return (await getSetting('alerts'))[kind];
+}
+
+/** Where staff emails go: the address in settings, or every active owner account. */
+export async function staffEmails(): Promise<string[]> {
+  const { staffEmail } = await getSetting('alerts');
+  if (staffEmail) return [staffEmail];
+  const owners = await db().user.findMany({
+    where: { role: 'OWNER', isActive: true, email: { not: null } },
+    select: { email: true },
+  });
+  return owners.map(({ email }) => email!);
 }
 
 /**

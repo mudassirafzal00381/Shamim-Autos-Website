@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { weekHoursSchema } from '@/schemas/opening-hours';
-import { WHATSAPP_EVENTS, WHATSAPP_SERVICE } from '@/lib/order-messages';
+import { WHATSAPP_EVENTS } from '@/lib/order-messages';
 
 const text = (max: number) => z.string().trim().max(max, `Keep it under ${max} characters.`);
 const link = z.union([
@@ -68,17 +68,13 @@ export const alertsSchema = z.object({
   staffEmail: z.union([z.literal(''), z.email('Enter a valid email, or leave it empty.')]),
   order: z.boolean(),
   payment: z.boolean(),
-  booking: z.boolean(),
-  quote: z.boolean(),
   message: z.boolean(),
   review: z.boolean(),
   lowStock: z.boolean(),
 });
 export type AlertsInput = z.input<typeof alertsSchema>;
 
-export const TEMPLATE_KEYS = [...Object.keys(WHATSAPP_EVENTS), ...Object.keys(WHATSAPP_SERVICE)] as (
-  keyof typeof WHATSAPP_EVENTS | keyof typeof WHATSAPP_SERVICE
-)[];
+export const TEMPLATE_KEYS = Object.keys(WHATSAPP_EVENTS) as (keyof typeof WHATSAPP_EVENTS)[];
 
 export const templatesSchema = z.object(
   Object.fromEntries(

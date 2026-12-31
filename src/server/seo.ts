@@ -32,7 +32,7 @@ const newest = (dates: Date[]) =>
 export async function sitemapEntries(now = new Date()): Promise<SitemapEntry[]> {
   // While the shop is in maintenance every page shows a notice, which is not worth listing.
   if ((await getStoreInfo()).maintenance) return [{ path: '/' }];
-  const [products, categories, posts, policies, looks, services, faqs, blocks, gallery] = await Promise.all([
+  const [products, categories, posts, policies, looks, faqs, blocks, gallery] = await Promise.all([
     db().product.findMany({
       where: { ...ON_SALE, category: { isActive: true } },
       orderBy: { updatedAt: 'desc' },
@@ -61,7 +61,6 @@ export async function sitemapEntries(now = new Date()): Promise<SitemapEntry[]> 
       where: { status: 'PUBLISHED', isDemo: false },
       select: { slug: true, createdAt: true, coverUrl: true },
     }),
-    db().service.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
     db().faq.count({ where: { isPublished: true, topic: { not: { startsWith: 'service:' } } } }),
     db().contentBlock.findMany({
       where: { key: { in: ['home', 'about'] } },
@@ -86,8 +85,6 @@ export async function sitemapEntries(now = new Date()): Promise<SitemapEntry[]> 
       updatedAt: product.updatedAt,
       images: product.images.map((image) => image.url),
     })),
-    ...(services.length ? [{ path: '/services' }] : []),
-    ...services.map(({ slug, updatedAt }) => ({ path: `/services/${slug}`, updatedAt })),
     { path: '/about', updatedAt: edited('about') },
     { path: '/contact' },
     { path: '/track' },

@@ -34,7 +34,7 @@ function PasswordStep({ onCode, next }: { onCode: () => void; next: string }) {
         autoComplete="current-password"
       />
       {message && <FormMessage>{message}</FormMessage>}
-      <Button type="submit" size="lg" loading={pending || done}>
+      <Button type="submit" size="lg" loading={pending} done={done} disabled={done}>
         Sign in
       </Button>
     </form>
@@ -66,7 +66,7 @@ function CodeStep({ next, onRestart }: { next: string; onRestart: () => void }) 
         />
       </div>
       {message && <FormMessage>{message}</FormMessage>}
-      <Button type="submit" size="lg" loading={pending || done}>
+      <Button type="submit" size="lg" loading={pending} done={done} disabled={done}>
         Check code
       </Button>
       <Button variant="ghost" size="sm" onClick={onRestart}>

@@ -10,7 +10,7 @@ const id = z.string().min(1).max(40);
 const missing = { ok: false as const, message: 'That message was not found. Reload the page.' };
 
 export async function messageStatusAction(messageId: string, done: boolean): Promise<ActionResult> {
-  return withAdmin('bookings', async (admin) => {
+  return withAdmin('messages', async (admin) => {
     if (!id.safeParse(messageId).success) return missing;
     await setMessageStatus(messageId, done ? 'DONE' : 'NEW', admin);
     revalidatePath('/admin', 'layout');
@@ -19,7 +19,7 @@ export async function messageStatusAction(messageId: string, done: boolean): Pro
 }
 
 export async function deleteMessageAction(messageId: string): Promise<ActionResult> {
-  return withAdmin('bookings', async (admin) => {
+  return withAdmin('messages', async (admin) => {
     if (!id.safeParse(messageId).success) return missing;
     await deleteMessage(messageId, admin);
     revalidatePath('/admin', 'layout');

@@ -13,7 +13,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = pageMetadata({
   title: 'Gallery',
-  description: 'Pictures and short videos from the Shamim Autos shop and workshop.',
+  description: 'Pictures and short videos from the Shamim Autos shop, its parts and its tools.',
   path: '/gallery',
 });
 

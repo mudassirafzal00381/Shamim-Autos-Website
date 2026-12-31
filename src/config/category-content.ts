@@ -12,7 +12,7 @@ export const CATEGORY_CONTENT: Record<string, { description: string; seoText: st
   decoration: {
     description: 'Lighting, interiors, exteriors, multimedia and car care.',
     seoText:
-      'Car decoration from Shamim Autos: LED headlights and fog lamps, seat covers and floor mats, spoilers and chrome trims, Android panels, dashcams, rims and car care. Many items are made for one model, so add your car first. Perfumes and polish fit every car. Our workshop installs what we sell: buy the part and book the fitting together.',
+      'Car decoration from Shamim Autos: LED headlights and fog lamps, seat covers and floor mats, spoilers and chrome trims, Android panels, dashcams, rims and car care. Many items are made for one model, so add your car first. Perfumes and polish fit every car.',
   },
   'spare-parts/engine-parts': {
     description: 'Spark plugs, belts and mountings for an engine that pulls clean.',
@@ -22,7 +22,7 @@ export const CATEGORY_CONTENT: Record<string, { description: string; seoText: st
   'spare-parts/oils-and-lubricants': {
     description: 'Engine oil, transmission fluid, brake fluid and lubricants. The right grade for your car.',
     seoText:
-      'Your oil grade is in the owner’s manual, and often on the oil filler cap. Match the viscosity (for example 5W-30) and the type, mineral or synthetic. CVT and automatic gearboxes need their own fluids, never engine oil. Buy the oil here, or book an oil change at our workshop.',
+      'Your oil grade is in the owner’s manual, and often on the oil filler cap. Match the viscosity (for example 5W-30) and the type, mineral or synthetic. CVT and automatic gearboxes need their own fluids, never engine oil.',
   },
   'spare-parts/filters': {
     description: 'Oil, air, cabin and fuel filters, matched to your car.',
@@ -32,7 +32,7 @@ export const CATEGORY_CONTENT: Record<string, { description: string; seoText: st
   'spare-parts/brake-system': {
     description: 'Brake pads, shoes, discs and fluid for your exact car.',
     seoText:
-      'Brake parts are made for one car and one position, so check front or rear and the year. Replace pads in pairs, and check the discs while you are there. Unsure? Our workshop can inspect your brakes.',
+      'Brake parts are made for one car and one position, so check front or rear and the year. Replace pads in pairs, and check the discs while you are there. Unsure? Send a photo on WhatsApp.',
   },
   'spare-parts/suspension-and-steering': {
     description: 'Shock absorbers, arms, links and tie rod ends. A smooth ride, a straight line.',
@@ -65,14 +65,14 @@ export const CATEGORY_CONTENT: Record<string, { description: string; seoText: st
       'Body parts are made for one model and year, and mirrors for one side. Unpainted parts need painting in your car’s colour.',
   },
   'spare-parts/turned-and-machined-parts': {
-    description: 'Made and machined on our own lathe.',
+    description: 'Bushes, spacers and pulleys, machined to size.',
     seoText:
-      'Spacers, bushes, custom fittings: our lathe makes and repairs what is hard to find. Send a photo of the old part on WhatsApp for a quote.',
+      'Compare the size with your old part before you order. Not sure? Send a photo of it next to a ruler on WhatsApp.',
   },
   'decoration/lighting': {
-    description: 'LED headlights, fog lamps, DRLs and ambient lights, fitted at our workshop.',
+    description: 'LED headlights, fog lamps, DRLs and ambient lights for a sharper drive at night.',
     seoText:
-      'LED bulbs come in sockets such as H4 and H11. Yours is on the current bulb and in the owner’s manual. Around 6000K gives a clean white light. Our workshop installs it.',
+      'LED bulbs come in sockets such as H4 and H11. Yours is on the current bulb and in the owner’s manual. Around 6000K gives a clean white light.',
   },
   'decoration/interior-styling': {
     description:
@@ -83,12 +83,12 @@ export const CATEGORY_CONTENT: Record<string, { description: string; seoText: st
   'decoration/exterior-styling': {
     description: 'Body kits, spoilers, chrome trims, door visors, wraps and stickers.',
     seoText:
-      'Exterior parts are shaped for one model, so check the fit before you order. Vinyl wrap is sold by the metre. Our workshop fits spoilers, visors and wraps.',
+      'Exterior parts are shaped for one model, so check the fit before you order. Vinyl wrap is sold by the metre. Not sure what fits yours? Ask on WhatsApp.',
   },
   'decoration/multimedia-and-electronics': {
     description: 'Android panels, cameras, dashcams and speakers, cleanly wired in.',
     seoText:
-      'An Android panel needs a frame that matches your dashboard; each one lists the cars it fits. Cameras and dashcams fit most cars. Our workshop installs them, wiring included.',
+      'An Android panel needs a frame that matches your dashboard; each one lists the cars it fits. Cameras and dashcams fit most cars. Check the frame and the plug before you order.',
   },
   'decoration/wheels-and-rims': {
     description: 'Alloy rims, by size and bolt pattern.',

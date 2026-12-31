@@ -7,7 +7,7 @@ import type { Tx } from '../orders';
 
 export type StaffNotice = { type: string; title: string; body?: string; href?: string };
 
-/** Never throws: a missing alert must not stop an order or a booking. */
+/** Never throws: a missing alert must not stop an order. */
 export async function notifyStaff(notice: StaffNotice, tx: Tx = db()) {
   try {
     await tx.notification.create({ data: { ...notice, userId: null } });

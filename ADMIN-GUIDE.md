@@ -14,14 +14,13 @@ Words in **bold** are the words you see on the screen.
 4. [Add many products from Excel](#4-add-many-products-from-excel)
 5. [Check a JazzCash, EasyPaisa or bank payment](#5-check-a-jazzcash-easypaisa-or-bank-payment)
 6. [Work on an order and add the tracking number](#6-work-on-an-order-and-add-the-tracking-number)
-7. [Bookings and holidays](#7-bookings-and-holidays)
-8. [Answer quote requests](#8-answer-quote-requests)
-9. [Change the home page](#9-change-the-home-page)
-10. [Add photos of finished cars](#10-add-photos-of-finished-cars)
-11. [Add a staff member](#11-add-a-staff-member)
-12. [Read the reports](#12-read-the-reports)
-13. [Every day, every week](#13-every-day-every-week)
-14. [When something goes wrong](#14-when-something-goes-wrong)
+7. [Holidays and reviews](#7-holidays-and-reviews)
+8. [Change the home page](#8-change-the-home-page)
+9. [Add photos of finished cars](#9-add-photos-of-finished-cars)
+10. [Add a staff member](#10-add-a-staff-member)
+11. [Read the reports](#11-read-the-reports)
+12. [Every day, every week](#12-every-day-every-week)
+13. [When something goes wrong](#13-when-something-goes-wrong)
 
 ## 1. Sign in
 
@@ -195,63 +194,21 @@ Every order has an **invoice** for the customer and a **packing slip** for the p
 - **Record a return**: the parcel came back. If the items are damaged, untick the box that puts them back in stock.
 - **Refund**: first send the money yourself, from your JazzCash or bank app. Then write the amount in the order and press **Record refund**. The website does not send money.
 
+**Red buttons and small bins are press and hold.** Keep the button pressed until it is full. A short press does nothing, so nothing is deleted by mistake.
+
 Use **Staff notes** to tell each other things. Customers never see them.
 
-## 7. Bookings and holidays
-
-Open **Bookings**. Choose **Day**, **Week**, **Month** or **List**. Press a booking to open it.
-
-| Press | When |
-|---|---|
-| **Confirm** | You can do the work at that time |
-| **Start work** | The car is in the workshop |
-| **Mark completed** | The work is done |
-| **Mark no-show** | The customer did not come |
-| **Cancel booking** | You cannot do it. The customer gets an email. Call them too. |
-
-**Someone calls or walks in?** Press **New booking** and fill it in for them. This keeps the time from being given to another customer.
-
-> 📷 **Screenshot:** Bookings in the Week view.
-
-### Your working hours
-
-1. In **Bookings**, open **Hours and closed days**.
-2. For each day, fill in **Opens** and **Closes**.
-3. **Slot (minutes)** is how long one place lasts. **Cars at once** is how many cars you can work on at the same time.
-4. For a prayer or lunch break, press **Add a break or second shift** and make two times: before and after the break.
-5. Press **Save hours**.
-
-One service can have different hours. Choose it under **Hours for**.
+## 7. Holidays and reviews
 
 ### Holidays
 
-1. On the same page, go to **Closed days and holidays**.
+1. Open **Settings**, then **Closed days**.
 2. Choose the **Date**. Write a **Reason**, like "Eid".
 3. Press **Close this day**.
 
-Nobody can book that day now. **Bookings that were already made stay.** Open that day and call those customers.
+The website shows the shop as closed on that day. Customers can still order.
 
 Changed your mind? Press **Open again**.
-
-## 8. Answer quote requests
-
-Customers ask for a price, often for turning work, and send photos.
-
-1. Open **Quote requests** and press one.
-2. Read it and look at the photos. Press a photo to see it large.
-3. Not clear? Call or message the customer first.
-4. Under **Reply with a price**, write the **Price (Rs)** and a **Message**. Say what is included and how long it takes.
-5. Press **Send price**. If they gave an email, they get one.
-6. Press **Send on WhatsApp**. Most customers read this first.
-
-When the customer answers, press **Customer accepted** or **Customer declined**. After a yes you can:
-
-- **Book the job in**: choose a day and time
-- **Make the order**: when they buy a finished part
-
-> 📷 **Screenshot:** a quote request with photos and the price form.
-
-Try to answer within a few hours. Customers often ask two shops.
 
 ### Check customer reviews
 
@@ -263,7 +220,7 @@ When an order is marked as delivered, the customer can review each part on their
 
 Publish honest bad reviews too, with a polite reply. Customers trust a shop that answers. A customer can review each part once.
 
-## 9. Change the home page
+## 8. Change the home page
 
 1. Open **Content**, then **Home page**.
 2. Change the part you want:
@@ -288,7 +245,7 @@ Publish honest bad reviews too, with a polite reply. Customers trust a shop that
 
 > 📷 **Screenshot:** the Hero part of the home page editor.
 
-## 10. Add photos of finished cars
+## 9. Add photos of finished cars
 
 These photos bring customers. Take them of every nice job.
 
@@ -306,7 +263,7 @@ These photos bring customers. Take them of every nice job.
 
 Photos of the shop and workshop go under **Content → Gallery**.
 
-## 11. Add a staff member
+## 10. Add a staff member
 
 Only owners can do this. **Give each person their own account. Never share a password.** The **Activity log** shows who did what, and that only works with separate accounts.
 
@@ -316,7 +273,7 @@ Only owners can do this. **Give each person their own account. Never share a pas
 
    | Role | Can do |
    |---|---|
-   | **Staff** | Orders and bookings only |
+   | **Staff** | Orders only |
    | **Manager** | Also products, customers, content, coupons, delivery, payment settings and reports |
    | **Owner** | Everything, also staff and settings |
 
@@ -328,7 +285,7 @@ Only owners can do this. **Give each person their own account. Never share a pas
 
 > 📷 **Screenshot:** the Staff page with the add form open.
 
-## 12. Read the reports
+## 11. Read the reports
 
 1. Open **Reports**. Choose the days: use a quick range, or **From** and **To**, then press **Show report**.
 2. The four numbers at the top:
@@ -340,7 +297,7 @@ Only owners can do this. **Give each person their own account. Never share a pas
    | **Profit on items** | Sales minus what you paid for the items. A line `–` means you have not filled in **Cost price** yet. |
    | **Items sold** | How many pieces |
 
-3. Below that you see sales by day, by category and by payment method, your best products, and bookings by service.
+3. Below that you see sales by day, by category and by payment method, and your best products.
 4. Press **CSV** to open a table in Excel.
 
 **Profit on items is not all your profit.** Rent, salaries and electricity are not in it.
@@ -349,14 +306,13 @@ Only owners can do this. **Give each person their own account. Never share a pas
 
 **Good questions to ask every month:** Which ten products sell most, and do I have enough of them? Which category grows? Do many Cash on Delivery orders come back?
 
-## 13. Every day, every week
+## 12. Every day, every week
 
 **Every morning**
 
 - [ ] **Payment checks**: verify or reject
 - [ ] **Orders**: confirm new ones, add tracking numbers
-- [ ] **Bookings**: look at today and tomorrow
-- [ ] **Quote requests** and **Messages**: answer them
+- [ ] **Messages**: answer them
 
 **Every week**
 
@@ -365,7 +321,7 @@ Only owners can do this. **Give each person their own account. Never share a pas
 - [ ] **Lookbook**: add one finished car
 - [ ] **Reports**: compare with last week
 
-## 14. When something goes wrong
+## 13. When something goes wrong
 
 | Problem | What to do |
 |---|---|
@@ -375,7 +331,6 @@ Only owners can do this. **Give each person their own account. Never share a pas
 | A picture does not upload | Use a JPG, PNG or WebP photo. Check your internet. |
 | A product is not in the shop | Is the **Status** published? Is it switched on under **Available in the shop**? |
 | A customer cannot find a product for their car | Check **Fits these cars** in the product |
-| Nobody can book a day | Check **Hours and closed days** |
 | You must close the shop for a while | **Settings → Maintenance mode**. Customers see only a short message and cannot order. Switch it off afterwards. |
 | You do not know who changed something | Open the **Activity log** |
 | Someone has your password | Change it now under **My account**. Your other devices are signed out. |

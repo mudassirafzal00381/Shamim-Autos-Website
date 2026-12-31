@@ -19,7 +19,7 @@ function Confirm({
   setup: { key: string; uri: string };
   onCodes: (codes: string[]) => void;
 }) {
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: totpConfirmSchema,
     defaultValues: { code: '' },
     action: confirmTotpAction,
@@ -52,7 +52,7 @@ function Confirm({
           autoComplete="one-time-code"
         />
         {message && <FormMessage>{message}</FormMessage>}
-        <Button type="submit" loading={pending} className="justify-self-start">
+        <Button type="submit" loading={pending} done={saved} className="justify-self-start">
           Turn on two-step sign-in
         </Button>
       </form>
@@ -94,7 +94,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
 }
 
 function TurnOff({ onDone }: { onDone: () => void }) {
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: totpDisableSchema,
     defaultValues: { code: '', password: '' },
     action: disableTotpAction,
@@ -117,7 +117,7 @@ function TurnOff({ onDone }: { onDone: () => void }) {
         autoComplete="current-password"
       />
       {message && <FormMessage>{message}</FormMessage>}
-      <Button type="submit" variant="danger" loading={pending} className="justify-self-start">
+      <Button type="submit" variant="danger" loading={pending} done={saved} className="justify-self-start">
         Turn off two-step sign-in
       </Button>
     </form>

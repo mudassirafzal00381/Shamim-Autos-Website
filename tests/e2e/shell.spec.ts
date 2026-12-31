@@ -59,17 +59,24 @@ test('unknown addresses return a real 404', async ({ request }) => {
   expect((await request.get('/no-such-page')).status()).toBe(404);
   expect((await request.get('/shop/spare-parts/not-a-category')).status()).toBe(404);
   // Signs the database cannot compare.
-  for (const place of [
-    'product',
-    'blog',
-    'blog/category',
-    'lookbook',
-    'policies',
-    'services',
-    'shop',
-    'og/product',
-  ])
+  for (const place of ['product', 'blog', 'blog/category', 'lookbook', 'policies', 'shop', 'og/product'])
     expect((await request.get(`/${place}/%00`)).status(), place).toBe(404);
+});
+
+test('the closed workshop pages lead to what the shop sells', async ({ request }) => {
+  for (const [old, target] of [
+    ['/services', '/shop'],
+    ['/services/oil-change', '/shop/spare-parts/oils-and-lubricants'],
+    ['/services/turning', '/shop/spare-parts/turned-and-machined-parts'],
+    ['/services/decoration', '/shop/decoration'],
+  ] as const) {
+    const answer = await request.get(old, { maxRedirects: 0 });
+    expect(answer.status(), old).toBe(308);
+    expect(answer.headers().location, old).toBe(target);
+    expect((await request.get(target)).status(), target).toBe(200);
+  }
+  for (const gone of ['/bookings/BK-2026-000001', '/account/bookings', '/admin/bookings', '/api/slots'])
+    expect((await request.get(gone)).status(), gone).toBe(404);
 });
 
 test('a menu leads to a category', async ({ page }) => {
@@ -109,7 +116,7 @@ test('mobile menu entries share one size', async ({ page }) => {
       .getByRole('dialog')
       .getByRole(role, { name })
       .evaluate((node) => getComputedStyle(node).fontSize);
-  expect(await size('button', 'Spare Parts')).toBe(await size('link', 'Services'));
+  expect(await size('button', 'Spare Parts')).toBe(await size('link', 'Lookbook'));
 });
 
 test('green text turns dark green in the light theme', async ({ page }) => {

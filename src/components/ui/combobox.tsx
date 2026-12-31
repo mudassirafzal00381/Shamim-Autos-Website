@@ -58,7 +58,7 @@ export function Combobox({
         <Popover.Content
           align="start"
           sideOffset={8}
-          className="z-popover w-(--radix-popover-trigger-width) min-w-60 animate-pop-in overflow-hidden rounded-card border border-line-strong bg-raised text-fg shadow-overlay"
+          className="z-popover w-(--radix-popover-trigger-width) min-w-60 menu-motion overflow-hidden rounded-card border border-line-strong bg-raised text-fg shadow-overlay"
         >
           <Command label={label}>
             <div className="flex items-center gap-2 border-b border-line px-4">

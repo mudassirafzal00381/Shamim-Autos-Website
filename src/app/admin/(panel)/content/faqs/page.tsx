@@ -17,7 +17,7 @@ export default async function FaqsPage({ searchParams }: PageProps<'/admin/conte
       <PageHeader
         back={{ href: '/admin/content', label: 'Content' }}
         title="Questions & answers"
-        text="Shown on the questions page. Each service's own questions are under Content, Services."
+        text="Shown on the questions page."
       />
       <Panel>
         <FilterLinks

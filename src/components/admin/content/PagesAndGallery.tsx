@@ -30,7 +30,7 @@ import { FormButtons, InlineList } from './InlineList';
 
 export function PagesEditor({ initial }: { initial: PagesInput }) {
   const router = useRouter();
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: pagesSchema,
     defaultValues: initial,
     action: pagesAction,
@@ -67,6 +67,7 @@ export function PagesEditor({ initial }: { initial: PagesInput }) {
       <Button
         type="submit"
         loading={pending}
+        done={saved}
         disabled={!form.formState.isDirty}
         className="justify-self-start"
       >
@@ -95,7 +96,7 @@ export function GalleryList({ items }: { items: GalleryRow[] }) {
       items={items}
       name={(item) => `the picture "${item.caption}"`}
       addLabel="Add a picture or video"
-      empty="No pictures yet. Start with the shop front, the workshop and a few cars on the ramp."
+      empty="No pictures yet. Start with the shop front, the shelves and a few finished cars."
       summary={(item) => (
         <span className="flex items-center gap-3">
           <span className="relative size-14 shrink-0 overflow-hidden rounded-control bg-raised">
@@ -184,7 +185,7 @@ function GalleryForm({
         name="videoUrl"
         label="Video address"
         hint="Optional. Upload a short MP4 to Cloudinary and paste its address."
-        placeholder="https://res.cloudinary.com/…/workshop.mp4"
+        placeholder="https://res.cloudinary.com/…/shop.mp4"
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Where" htmlFor={`area-${key}`}>

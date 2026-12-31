@@ -4,7 +4,7 @@ import { Kpi } from '@/components/admin/Kpi';
 import { SalesChart, StatusDonut } from '@/components/admin/LazyCharts';
 import { Empty, PageHeader, Panel, TableWrap, Tag, tableClasses } from '@/components/admin/ui';
 import { ACTION_LABEL, ENTITY_LABEL } from '@/lib/activity';
-import { formatCount, formatDateTime, timeAgo } from '@/lib/admin-format';
+import { formatCount, timeAgo } from '@/lib/admin-format';
 import { can } from '@/lib/admin-roles';
 import { formatPaisa } from '@/lib/money';
 import { STAGES, stageOf } from '@/lib/order-stages';
@@ -46,7 +46,7 @@ export default async function DashboardPage() {
         text="Here is how the shop is doing today."
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
         <Kpi
           label="Orders today"
           value={formatCount(kpis.ordersToday.value)}
@@ -81,12 +81,6 @@ export default async function DashboardPage() {
           href="/admin/payments"
           note={kpis.paymentsToCheck ? 'Screenshots waiting' : 'Nothing waiting'}
           alert={kpis.paymentsToCheck > 0}
-        />
-        <Kpi
-          label="Bookings today"
-          value={formatCount(kpis.bookingsToday.value)}
-          href="/admin/bookings?range=today"
-          trend={kpis.bookingsToday.trend}
         />
         {catalogue && (
           <Kpi
@@ -167,7 +161,7 @@ export default async function DashboardPage() {
         </Panel>
       </div>
 
-      <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 xl:grid-cols-[2fr_1fr]">
+      <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-6">
         <Panel
           title="Recent orders"
           action={
@@ -227,37 +221,6 @@ export default async function DashboardPage() {
             </TableWrap>
           ) : (
             <Empty title="No orders yet" text="Orders from the shop show here as they come in." />
-          )}
-        </Panel>
-
-        <Panel
-          title="Coming bookings"
-          action={
-            <Link href="/admin/bookings" className="text-accent-ink type-small">
-              All bookings
-            </Link>
-          }
-        >
-          {data.upcoming.length ? (
-            <ul className="grid gap-2">
-              {data.upcoming.map((booking) => (
-                <li key={booking.id}>
-                  <Link
-                    href={`/admin/bookings?q=${booking.reference}`}
-                    className="grid gap-0.5 rounded-control p-2 hover:bg-hover"
-                  >
-                    <span className="font-medium type-small">
-                      {booking.service.name} · {booking.contactName}
-                    </span>
-                    <span className="type-mono-label text-muted">
-                      {formatDateTime(booking.startsAt)} · {booking.reference}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty title="No bookings coming up" />
           )}
         </Panel>
       </div>

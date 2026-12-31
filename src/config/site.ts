@@ -9,7 +9,7 @@ export const site = {
   shortName: 'Shamim Autos',
   promise: 'The right part. The right look. Delivered to your door.',
   description:
-    'Car spare parts, oils, decoration and accessories delivered all over Pakistan. Oil change, turning work and installation by Shamim Autos. Cash on Delivery available.',
+    'Car spare parts, oils, decoration and accessories delivered all over Pakistan. Pick your car and see what fits. Cash on Delivery available.',
   // On Vercel the project's own address stands in until NEXT_PUBLIC_SITE_URL is set.
   url:
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '') ||

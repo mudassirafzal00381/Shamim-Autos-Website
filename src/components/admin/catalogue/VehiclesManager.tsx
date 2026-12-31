@@ -12,6 +12,7 @@ import {
 } from '@/actions/admin-catalogue';
 import { Panel, Tag } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Field, Input } from '@/components/ui/field';
 import type { ActionResult } from '@/lib/action-result';
@@ -219,7 +220,6 @@ export function VehiclesManager({ makes }: { makes: VehicleTree }) {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [, start] = useTransition();
   const remove = (kind: 'make' | 'model' | 'variant', id: string, name: string) => {
-    if (!window.confirm(`Delete ${name}? This cannot be undone.`)) return;
     start(async () => {
       const result = await deleteVehicleAction(kind, id);
       if (!result.ok) return void toast.error(result.message);
@@ -270,14 +270,15 @@ export function VehiclesManager({ makes }: { makes: VehicleTree }) {
                   >
                     <Pencil aria-hidden />
                   </Button>
-                  <Button
+                  <HoldButton
                     variant="ghost"
                     size="icon-sm"
                     aria-label={`Delete ${make.name}`}
-                    onClick={() => remove('make', make.id, make.name)}
+                    warning={`Delete ${make.name}? This cannot be undone.`}
+                    onHold={() => remove('make', make.id, make.name)}
                   >
                     <Trash2 aria-hidden />
-                  </Button>
+                  </HoldButton>
                 </div>
                 {expanded && (
                   <div className="grid gap-2 border-t border-line p-3">
@@ -309,14 +310,15 @@ export function VehiclesManager({ makes }: { makes: VehicleTree }) {
                           >
                             <Pencil aria-hidden />
                           </Button>
-                          <Button
+                          <HoldButton
                             variant="ghost"
                             size="icon-sm"
                             aria-label={`Delete ${make.name} ${model.name}`}
-                            onClick={() => remove('model', model.id, `${make.name} ${model.name}`)}
+                            warning={`Delete ${make.name} ${model.name}? This cannot be undone.`}
+                            onHold={() => remove('model', model.id, `${make.name} ${model.name}`)}
                           >
                             <Trash2 aria-hidden />
-                          </Button>
+                          </HoldButton>
                         </div>
                         {model.variants.length > 0 && (
                           <ul className="flex flex-wrap gap-2">
@@ -337,14 +339,15 @@ export function VehiclesManager({ makes }: { makes: VehicleTree }) {
                                 >
                                   <Pencil aria-hidden />
                                 </Button>
-                                <Button
+                                <HoldButton
                                   variant="ghost"
                                   size="icon-sm"
                                   aria-label={`Delete ${variant.name}`}
-                                  onClick={() => remove('variant', variant.id, variant.name)}
+                                  warning={`Delete ${variant.name}? This cannot be undone.`}
+                                  onHold={() => remove('variant', variant.id, variant.name)}
                                 >
                                   <Trash2 aria-hidden />
-                                </Button>
+                                </HoldButton>
                               </li>
                             ))}
                           </ul>

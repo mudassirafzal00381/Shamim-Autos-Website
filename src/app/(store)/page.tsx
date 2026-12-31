@@ -11,7 +11,6 @@ import { Machine } from '@/components/home/Machine';
 import { PromoStrip } from '@/components/home/PromoStrip';
 import { Rail } from '@/components/home/Rail';
 import { Reveal } from '@/components/motion/Reveal';
-import { Services } from '@/components/home/Services';
 import { SmoothScroll } from '@/components/home/SmoothScroll';
 import { Story } from '@/components/home/Story';
 import { Testimonials } from '@/components/home/Testimonials';
@@ -24,7 +23,6 @@ import { VEHICLES } from '@/config/vehicles';
 import { getCategoryTree } from '@/server/catalogue';
 import { activePromos, getBlogPosts, getHomeContent, getTestimonials } from '@/server/content';
 import { bestSellers, homeCategories, homeLooks, machineStops, stockedBrands } from '@/server/home';
-import { getServices } from '@/server/services';
 import { getStoreInfo } from '@/server/store-info';
 
 // Saving in Content, Home page refreshes this page at once; the ten minutes start and stop scheduled banners.
@@ -41,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const home = await getHomeContent();
   const { sections } = home;
-  const [store, promos, tree, categories, stops, best, looks, services, brands, testimonials, posts] =
+  const [store, promos, tree, categories, stops, best, looks, brands, testimonials, posts] =
     await Promise.all([
       getStoreInfo(),
       activePromos(),
@@ -50,7 +48,6 @@ export default async function HomePage() {
       sections.machine.show ? machineStops() : [],
       sections.bestSellers.show ? bestSellers() : [],
       sections.lookbook.show ? homeLooks() : null,
-      sections.services.show ? getServices() : [],
       home.brands.length ? home.brands : stockedBrands(),
       sections.testimonials.show ? getTestimonials() : [],
       sections.blog.show ? getBlogPosts(3) : [],
@@ -96,7 +93,6 @@ export default async function HomePage() {
       )}
 
       <Lookbook heading={sections.lookbook} looks={looks} />
-      <Services heading={sections.services} services={services} />
       <Story story={home.story} counters={home.counters} />
       <BrandMarquee makes={MAKES} brands={brands} />
       <Testimonials heading={sections.testimonials} items={testimonials} google={store.google} />

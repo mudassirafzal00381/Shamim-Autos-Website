@@ -13,7 +13,7 @@ import { FormMessage } from '@/components/ui/form-message';
 import { TextField } from '@/components/ui/text-field';
 import { useActionForm } from '@/hooks/use-action-form';
 import { WEEKDAYS } from '@/lib/opening-hours';
-import { WHATSAPP_EVENTS, WHATSAPP_SERVICE } from '@/lib/order-messages';
+import { WHATSAPP_EVENTS } from '@/lib/order-messages';
 import { toast } from '@/lib/toast';
 import {
   type AlertsInput,
@@ -46,7 +46,7 @@ function useSaved(message: string) {
 
 export function StoreForm({ initial }: { initial: StoreInput }) {
   const done = useSaved('Store details saved.');
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: storeSchema,
     defaultValues: initial,
     action: storeSettingsAction,
@@ -58,7 +58,7 @@ export function StoreForm({ initial }: { initial: StoreInput }) {
 
   return (
     <form noValidate onSubmit={submit} className="grid gap-6">
-      <Group title="Shop" text="Shown in the footer, at checkout for store pickup and in booking emails.">
+      <Group title="Shop" text="Shown in the footer, and at checkout for store pickup.">
         <TextField form={form} name="address" label="Address" placeholder="Shop 12, Main Bazaar, Lahore" />
         <div className="grid gap-4 sm:grid-cols-3">
           <TextField form={form} name="city" label="City" hint="These three help Google place the shop." />
@@ -81,7 +81,7 @@ export function StoreForm({ initial }: { initial: StoreInput }) {
           <legend className="mb-1 font-medium type-small">Opening hours</legend>
           <p className="text-muted type-small">
             Shown in the footer and used for “Open now”. Leave both times empty on days you are closed.
-            One-off closed days are under Bookings.
+            One-off closed days have their own tab.
           </p>
           {[1, 2, 3, 4, 5, 6, 0].map((day) => {
             const problem = form.formState.errors.weekHours?.[day];
@@ -214,7 +214,7 @@ export function StoreForm({ initial }: { initial: StoreInput }) {
 
       <Group
         title="Maintenance mode"
-        text="Hides every store page behind a short notice and stops online orders and bookings. The admin keeps working."
+        text="Hides every store page behind a short notice and stops online orders. The admin keeps working."
       >
         <Controller
           control={form.control}
@@ -242,7 +242,7 @@ export function StoreForm({ initial }: { initial: StoreInput }) {
 
       {message && <FormMessage>{message}</FormMessage>}
       <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <Button type="submit" loading={pending} disabled={!form.formState.isDirty}>
+        <Button type="submit" loading={pending} done={saved} disabled={!form.formState.isDirty}>
           Save store details
         </Button>
       </div>
@@ -253,8 +253,6 @@ export function StoreForm({ initial }: { initial: StoreInput }) {
 const ALERTS: { name: Exclude<keyof AlertsInput, 'staffEmail'>; label: string }[] = [
   { name: 'order', label: 'New order' },
   { name: 'payment', label: 'Payment screenshot to check' },
-  { name: 'booking', label: 'New, moved or cancelled booking' },
-  { name: 'quote', label: 'New quote request' },
   { name: 'message', label: 'New message from the contact page' },
   { name: 'review', label: 'New review to check' },
   { name: 'lowStock', label: 'Item reaches its low-stock level' },
@@ -262,7 +260,7 @@ const ALERTS: { name: Exclude<keyof AlertsInput, 'staffEmail'>; label: string }[
 
 export function AlertsForm({ initial }: { initial: AlertsInput }) {
   const done = useSaved('Alert settings saved.');
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: alertsSchema,
     defaultValues: initial,
     action: alertSettingsAction,
@@ -297,6 +295,7 @@ export function AlertsForm({ initial }: { initial: AlertsInput }) {
         type="submit"
         size="sm"
         loading={pending}
+        done={saved}
         disabled={!form.formState.isDirty}
         className="justify-self-start"
       >
@@ -306,7 +305,7 @@ export function AlertsForm({ initial }: { initial: AlertsInput }) {
   );
 }
 
-const DEFAULTS: Record<string, string> = { ...WHATSAPP_EVENTS, ...WHATSAPP_SERVICE };
+const DEFAULTS: Record<string, string> = WHATSAPP_EVENTS;
 
 const TEMPLATE_LABEL: Record<(typeof TEMPLATE_KEYS)[number], [string, string]> = {
   placed: ['Order placed', '{name} {number} {total} {payment} {link}'],
@@ -320,16 +319,11 @@ const TEMPLATE_LABEL: Record<(typeof TEMPLATE_KEYS)[number], [string, string]> =
   cancelled: ['Order cancelled', '{name} {number} {link}'],
   returned: ['Return received', '{name} {number} {link}'],
   refunded: ['Refund sent', '{name} {number} {refund} {link}'],
-  bookingConfirmed: ['Booking confirmed', '{name} {service} {reference} {time} {link}'],
-  bookingCancelled: ['Booking cancelled', '{name} {service} {reference} {time}'],
-  bookingCompleted: ['Booking completed', '{name} {service}'],
-  bookingNoShow: ['Missed booking', '{name} {service} {time}'],
-  quoteReply: ['Quote reply', '{name} {reference} {message} {price}'],
 };
 
 export function TemplatesForm({ initial }: { initial: TemplatesInput }) {
   const done = useSaved('Messages saved.');
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: templatesSchema,
     defaultValues: initial,
     action: templatesAction,
@@ -372,7 +366,7 @@ export function TemplatesForm({ initial }: { initial: TemplatesInput }) {
       })}
       {message && <FormMessage>{message}</FormMessage>}
       <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <Button type="submit" loading={pending} disabled={!form.formState.isDirty}>
+        <Button type="submit" loading={pending} done={saved} disabled={!form.formState.isDirty}>
           Save messages
         </Button>
       </div>

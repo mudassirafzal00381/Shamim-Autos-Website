@@ -1,4 +1,4 @@
-import { addDays, pakistanDay } from './slots';
+import { addDays, pakistanDay } from './days';
 
 // The date range and grouping a report is for, read from the address so a report can be bookmarked.
 

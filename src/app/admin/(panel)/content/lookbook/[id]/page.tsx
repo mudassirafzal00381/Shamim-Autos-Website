@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { LookbookForm } from '@/components/admin/content/LookbookAndServices';
+import { LookbookForm } from '@/components/admin/content/LookbookForm';
 import { PageHeader, Panel } from '@/components/admin/ui';
 import { getLookbookAdmin } from '@/server/admin/content';
 import { productOptions } from '@/server/admin/money';

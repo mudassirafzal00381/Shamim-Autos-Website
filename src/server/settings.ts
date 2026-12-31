@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { rupees } from '@/lib/money';
 import { NO_HOURS } from '@/lib/opening-hours';
 import { weekHoursSchema } from '@/schemas/opening-hours';
-import { WHATSAPP_EVENTS, WHATSAPP_SERVICE } from '@/lib/order-messages';
+import { WHATSAPP_EVENTS } from '@/lib/order-messages';
 import { db } from './db';
 
 // Shop settings live in the Setting table as one row per group. Missing rows or fields use these defaults.
@@ -59,10 +59,10 @@ const SCHEMAS = {
   }),
   /** Which staff alerts are also emailed. The bell always shows them. */
   alerts: z.object({
+    /** Where they are emailed. Empty sends them to the owner accounts. */
+    staffEmail: z.email().nullable().default(null),
     order: z.boolean().default(true),
     payment: z.boolean().default(true),
-    booking: z.boolean().default(true),
-    quote: z.boolean().default(true),
     message: z.boolean().default(true),
     review: z.boolean().default(true),
     lowStock: z.boolean().default(true),
@@ -80,16 +80,6 @@ const SCHEMAS = {
     /** Used for products with no weight, so parcels are never priced as weightless. */
     defaultItemGrams: z.int().min(1).default(500),
     pickupEnabled: z.boolean().default(true),
-  }),
-  bookings: z.object({
-    /** Customers can cancel or move a booking until this many hours before it starts. */
-    changeCutoffHours: z.int().min(0).max(168).default(12),
-    /** The earliest slot offered is at least this far ahead, so staff can prepare. */
-    minNoticeMinutes: z.int().min(0).max(10_080).default(120),
-    /** How far ahead bookings can be made. */
-    daysAhead: z.int().min(1).max(180).default(30),
-    /** Where new bookings and quote requests are emailed. Empty sends them to the owner accounts. */
-    staffEmail: z.email().nullable().default(null),
   }),
   admin: z.object({
     /** Staff are signed out after this many minutes without using the admin. */
@@ -109,11 +99,6 @@ const SCHEMAS = {
     cancelled: z.string().default(WHATSAPP_EVENTS.cancelled),
     returned: z.string().default(WHATSAPP_EVENTS.returned),
     refunded: z.string().default(WHATSAPP_EVENTS.refunded),
-    bookingConfirmed: z.string().default(WHATSAPP_SERVICE.bookingConfirmed),
-    bookingCancelled: z.string().default(WHATSAPP_SERVICE.bookingCancelled),
-    bookingCompleted: z.string().default(WHATSAPP_SERVICE.bookingCompleted),
-    bookingNoShow: z.string().default(WHATSAPP_SERVICE.bookingNoShow),
-    quoteReply: z.string().default(WHATSAPP_SERVICE.quoteReply),
   }),
 };
 

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { deleteMessageAction, messageStatusAction } from '@/actions/admin-messages';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import type { ActionResult } from '@/lib/action-result';
 import { toast } from '@/lib/toast';
 
@@ -31,18 +32,16 @@ export function MessageActions({ id, name, done }: { id: string; name: string; d
         {done ? <RotateCcw aria-hidden /> : <Check aria-hidden />}
         {done ? 'Move back to waiting' : 'Mark as answered'}
       </Button>
-      <Button
+      <HoldButton
         size="icon-sm"
         variant="ghost"
         aria-label={`Delete the message from ${name}`}
         disabled={pending}
-        onClick={() => {
-          if (window.confirm(`Delete the message from ${name}? This cannot be undone.`))
-            run(() => deleteMessageAction(id), 'Message deleted.');
-        }}
+        warning={`Delete the message from ${name}? This cannot be undone.`}
+        onHold={() => run(() => deleteMessageAction(id), 'Message deleted.')}
       >
         <Trash2 aria-hidden />
-      </Button>
+      </HoldButton>
     </>
   );
 }

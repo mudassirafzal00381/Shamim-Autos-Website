@@ -17,7 +17,6 @@ export type AnalyticsEvents = {
   add_to_cart: { items: TrackedItem[] };
   begin_checkout: { items: TrackedItem[]; coupon?: string };
   purchase: { items: TrackedItem[]; number: string; total: number; shipping: number; coupon?: string };
-  booking_submitted: { service: string };
   whatsapp_click: { page: string; label: string };
 };
 type EventName = keyof AnalyticsEvents;
@@ -31,7 +30,6 @@ const META_NAMES: Record<EventName, string> = {
   add_to_cart: 'AddToCart',
   begin_checkout: 'InitiateCheckout',
   purchase: 'Purchase',
-  booking_submitted: 'Schedule',
   whatsapp_click: 'Contact',
 };
 
@@ -71,7 +69,7 @@ export function describeEvent<K extends EventName>(name: K, data: AnalyticsEvent
 }
 
 /** Pages whose address holds a private key or a customer's details. Nothing is measured on them. */
-export const isPrivatePath = (path: string) => /^\/(order|bookings|reset-password)(\/|$)/.test(path);
+export const isPrivatePath = (path: string) => /^\/(order|reset-password)(\/|$)/.test(path);
 
 type Fbq = {
   (...args: unknown[]): void;

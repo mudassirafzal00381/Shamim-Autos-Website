@@ -182,7 +182,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
 const findByKey = (idempotencyKey: string) =>
   db().order.findUnique({ where: { idempotencyKey }, select: { id: true, number: true, totalPaisa: true } });
 
-/** One record per phone for people without an account. Orders, bookings and quotes share it. */
+/** One record per phone for people without an account. Orders and reviews share it. */
 /** SA-2026-000123. The counter row is locked by the upsert, so two orders never share a number. */
 export async function nextOrderNumber(tx: Tx): Promise<string> {
   const year = pakistanYear();

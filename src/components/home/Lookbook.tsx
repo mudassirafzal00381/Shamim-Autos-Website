@@ -1,7 +1,7 @@
 import Image from '@/components/ui/image';
 import { BLUR } from '@/lib/blur';
 import Link from 'next/link';
-import { BeforeAfter } from '@/components/services/BeforeAfter';
+import { BeforeAfter } from '@/components/content/BeforeAfter';
 import { Button } from '@/components/ui/button';
 import { SectionHeading } from '@/components/ui/section-heading';
 import type { HomeContent } from '@/lib/content';
@@ -28,8 +28,8 @@ export function Lookbook({
           <SectionHeading id="home-lookbook" title={heading.title} description={heading.text} />
           <div className="flex flex-wrap gap-3">
             <Button asChild>
-              <Link href="/services/decoration#book" prefetch={false}>
-                Book installation
+              <Link href="/shop/decoration" prefetch={false}>
+                Shop decoration
               </Link>
             </Button>
             <Button asChild variant="secondary">

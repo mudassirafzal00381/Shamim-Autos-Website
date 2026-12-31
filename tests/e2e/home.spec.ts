@@ -45,7 +45,6 @@ test('the sections come in order, nothing stays hidden and nothing jumps', async
     'Inside the machine',
     'Most wanted',
     'Before. After.',
-    'The workshop',
     'Tell us the car. We find the part.',
   ];
   expect(headings.map((text) => text.trim()).filter((text) => wanted.includes(text))).toEqual(wanted);

@@ -9,6 +9,7 @@ import {
   updateTrackingAction,
 } from '@/actions/admin-orders';
 import { Button, WhatsAppButton } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Checkbox } from '@/components/ui/choice';
 import { Field, Input, Textarea } from '@/components/ui/field';
 import { formatPaisa, rupeesInput } from '@/lib/money';
@@ -179,14 +180,21 @@ export function StatusChanger({
             />
           </Field>
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="submit"
-              size="sm"
-              loading={pending}
-              variant={chosen === 'CANCELLED' ? 'danger' : 'primary'}
-            >
-              {ACTION_LABEL[chosen]}
-            </Button>
+            {chosen === 'CANCELLED' ? (
+              <HoldButton
+                size="sm"
+                variant="danger"
+                loading={pending}
+                warning="Cancel this order? Its items go back in stock and the status cannot change again."
+                onHold={() => run('CANCELLED')}
+              >
+                Hold to cancel the order
+              </HoldButton>
+            ) : (
+              <Button type="submit" size="sm" loading={pending}>
+                {ACTION_LABEL[chosen]}
+              </Button>
+            )}
             <Button size="sm" variant="ghost" onClick={() => setChosen(null)}>
               Back
             </Button>

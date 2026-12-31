@@ -4,7 +4,7 @@ import { isRange, rangeStart } from '@/lib/admin-ranges';
 import { STAGES } from '@/lib/order-stages';
 import { PAYMENT_LABEL, STATUS_LABEL } from '@/lib/order-status';
 import { normalizeMobile } from '@/lib/phone';
-import { addDays, DAY_PATTERN, startOfDay } from '@/lib/slots';
+import { addDays, DAY_PATTERN, startOfDay } from '@/lib/days';
 import { db } from '../db';
 import type { ChangeResult } from '../orders';
 

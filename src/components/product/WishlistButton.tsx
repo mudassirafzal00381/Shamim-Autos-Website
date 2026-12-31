@@ -1,7 +1,7 @@
 'use client';
 
-import { Heart } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
+import { LiquidHeart } from '@/components/motion/LiquidHeart';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { cn } from '@/lib/utils';
 import { useWishlist } from '@/stores/lists';
@@ -22,6 +22,7 @@ export function WishlistButton({
   const active = useHydrated() && saved;
   // Bumped on every save, so the burst replays.
   const [bursts, setBursts] = useState(0);
+  const [touched, setTouched] = useState(false);
 
   return (
     <button
@@ -29,6 +30,7 @@ export function WishlistButton({
       aria-pressed={active}
       aria-label={active ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`}
       onClick={() => {
+        setTouched(true);
         if (toggle(productId)) setBursts((count) => count + 1);
       }}
       className={cn(
@@ -36,14 +38,7 @@ export function WishlistButton({
         className,
       )}
     >
-      <Heart
-        key={bursts}
-        aria-hidden
-        className={cn(
-          'size-5 transition-colors',
-          active ? 'animate-heart-pop fill-signal text-signal' : 'text-fg',
-        )}
-      />
+      <LiquidHeart full={active} moves={touched} />
       {bursts > 0 && active && (
         <span key={`burst-${bursts}`} aria-hidden className="pointer-events-none absolute inset-0">
           {ANGLES.map((angle) => (

@@ -1,5 +1,6 @@
 import { RevealObserver } from '@/components/motion/RevealObserver';
 import { PageMotion } from '@/components/motion/PageMotion';
+import { PointerTilt } from '@/components/motion/PointerTilt';
 import { NavProgress } from '@/components/motion/NavProgress';
 import { Intro } from '@/components/motion/Intro';
 import { Suspense } from 'react';
@@ -59,6 +60,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       </Suspense>
       <PageMotion />
       <RevealObserver />
+      <PointerTilt />
       <Analytics ga4Id={store.ga4Id} metaPixelId={store.metaPixelId} />
     </>
   );

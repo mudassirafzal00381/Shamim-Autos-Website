@@ -11,7 +11,7 @@ import { changePasswordSchema, profileSchema } from '@/schemas/account';
 const CARD = 'grid gap-5 rounded-card border border-line bg-surface p-5 sm:p-6';
 
 export function ProfileForm({ profile }: { profile: { name: string; phone: string; email: string } }) {
-  const { form, submit, message, done, pending } = useActionForm({
+  const { form, submit, message, done, pending, saved } = useActionForm({
     schema: profileSchema,
     defaultValues: { ...profile, password: '' },
     action: saveProfile,
@@ -51,7 +51,7 @@ export function ProfileForm({ profile }: { profile: { name: string; phone: strin
       )}
       {message && <FormMessage>{message}</FormMessage>}
       {done && <FormMessage tone="success">Your details are saved.</FormMessage>}
-      <Button type="submit" loading={pending} className="justify-self-start">
+      <Button type="submit" loading={pending} done={saved} className="justify-self-start">
         Save details
       </Button>
     </form>
@@ -59,7 +59,7 @@ export function ProfileForm({ profile }: { profile: { name: string; phone: strin
 }
 
 export function PasswordForm() {
-  const { form, submit, message, done, pending } = useActionForm({
+  const { form, submit, message, done, pending, saved } = useActionForm({
     schema: changePasswordSchema,
     defaultValues: { current: '', password: '', again: '' },
     action: changePassword,
@@ -94,7 +94,7 @@ export function PasswordForm() {
       {done && (
         <FormMessage tone="success">Password changed. Your other devices were signed out.</FormMessage>
       )}
-      <Button type="submit" loading={pending} className="justify-self-start">
+      <Button type="submit" loading={pending} done={saved} className="justify-self-start">
         Change password
       </Button>
     </form>

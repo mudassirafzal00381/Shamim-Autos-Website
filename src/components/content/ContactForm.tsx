@@ -17,7 +17,7 @@ const schema = () => import('@/schemas/contact').then((file) => file.contactSche
 const EMPTY: ContactInput = { name: '', phone: '', email: '', topic: 'part', message: '', website: '' };
 
 export function ContactForm() {
-  const { form, submit, message, done, pending } = useActionForm({
+  const { form, submit, message, done, pending, saved } = useActionForm({
     schema,
     defaultValues: EMPTY,
     action: sendContactMessage,
@@ -86,7 +86,7 @@ export function ContactForm() {
       {/* People never see this field. Bots fill it in, and their message is dropped. */}
       <input tabIndex={-1} autoComplete="off" aria-hidden className="hidden" {...form.register('website')} />
       {message && <FormMessage>{message}</FormMessage>}
-      <Button type="submit" size="lg" loading={pending} className="sm:justify-self-start">
+      <Button type="submit" size="lg" loading={pending} done={saved} className="sm:justify-self-start">
         Send message
       </Button>
     </form>

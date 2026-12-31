@@ -69,7 +69,7 @@ const AddButton = ({ onClick, children }: { onClick: () => void; children: React
 
 export function AboutEditor({ initial }: { initial: AboutInput }) {
   const router = useRouter();
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: aboutSchema,
     defaultValues: initial,
     action: aboutAction,
@@ -226,7 +226,7 @@ export function AboutEditor({ initial }: { initial: AboutInput }) {
 
       <Group
         title="Photos, numbers and last words"
-        text="The photo strip shows workshop pictures from Content, Gallery. The numbers come from the home page counters."
+        text="The photo strip shows the parts and tools pictures from Content, Gallery. The numbers come from the home page counters."
       >
         <TextField form={form} name="photosTitle" label="Heading over the photos" />
         <TextField form={form} name="ctaTitle" label="Last heading" />
@@ -235,7 +235,7 @@ export function AboutEditor({ initial }: { initial: AboutInput }) {
 
       {message && <FormMessage>{message}</FormMessage>}
       <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-5 sm:px-5">
-        <Button type="submit" loading={pending} disabled={!form.formState.isDirty}>
+        <Button type="submit" loading={pending} done={saved} disabled={!form.formState.isDirty}>
           Save and publish
         </Button>
       </div>

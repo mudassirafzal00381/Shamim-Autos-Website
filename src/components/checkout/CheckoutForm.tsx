@@ -69,10 +69,12 @@ type CheckoutFormProps = CheckoutViewProps & {
   onSelection: (selection: Selection) => void;
   onQuote: (quote: Quote) => void;
   onPlaced: () => void;
+  /** The order is in and its page is opening. */
+  placed: boolean;
 };
 
 export function CheckoutForm(props: CheckoutFormProps) {
-  const { quote, pending, accounts, addresses, account, onSelection } = props;
+  const { quote, pending, accounts, addresses, account, onSelection, placed } = props;
   const [, rememberCity] = useDeliveryCity();
   const busy = useRef(false);
   const [addressId, setAddressId] = useState(addresses[0]?.id);
@@ -138,7 +140,7 @@ export function CheckoutForm(props: CheckoutFormProps) {
   };
 
   const place = async (details: CheckoutData) => {
-    if (busy.current) return;
+    if (busy.current || placed) return;
     if (chosen?.problem) {
       setError('payment', { message: chosen.problem });
       return void showFirstError();
@@ -170,6 +172,8 @@ export function CheckoutForm(props: CheckoutFormProps) {
       props.onPlaced();
       sessionStorage.removeItem('sa-order-key');
       useCart.getState().clear();
+      // Long enough to see the tick.
+      const seen = new Promise((resolve) => setTimeout(resolve, 600));
       await trackBeforeLeaving('purchase', {
         number,
         items: quoteItems(quote),
@@ -177,6 +181,7 @@ export function CheckoutForm(props: CheckoutFormProps) {
         shipping: quote.shipping?.price ?? 0,
         coupon: quote.coupon?.code,
       });
+      await seen;
       if (redirectTo) window.location.assign(redirectTo);
       // A full page load: the private key in the address must never reach the statistics scripts.
       else window.location.replace(`/order/${number}/thanks?key=${key}${uploaded}`);
@@ -442,9 +447,18 @@ export function CheckoutForm(props: CheckoutFormProps) {
               <CircleAlert className="mt-1 size-4 shrink-0" aria-hidden /> {problem}
             </p>
           )}
-          <Button type="submit" size="lg" loading={isSubmitting} disabled={pending}>
+          <Button
+            type="submit"
+            size="lg"
+            loading={isSubmitting && !placed}
+            done={placed}
+            disabled={pending || placed}
+          >
             Place order · {formatPaisa(quote.total)}
           </Button>
+          <p role="status" className="text-center text-accent-ink type-body empty:hidden">
+            {placed && 'Order placed. Opening your order…'}
+          </p>
         </div>
       </form>
     </div>

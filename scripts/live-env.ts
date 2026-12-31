@@ -54,7 +54,7 @@ export function checkEnv(env: Record<string, string | undefined>): Finding[] {
 
   for (const [name, why] of [
     ['AUTH_SECRET', 'Sign-in and order links need it.'],
-    ['CRON_SECRET', 'Booking reminders and sale dates need it.'],
+    ['CRON_SECRET', 'Sale dates need it.'],
   ] as const) {
     if (!need(name, why)) continue;
     const value = env[name]!;

@@ -18,14 +18,7 @@ async function expectAccessible(page: Page, where: string) {
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-const PAGES = [
-  '/',
-  '/shop',
-  '/product/rear-brake-shoe-set',
-  '/checkout',
-  '/services/oil-change',
-  '/lookbook',
-];
+const PAGES = ['/', '/shop', '/product/rear-brake-shoe-set', '/checkout', '/lookbook'];
 
 for (const path of PAGES) {
   test(`${path}: fingers can hit everything and text is easy to read`, async ({ page }) => {
@@ -88,7 +81,7 @@ test('the first Tab offers to skip to the content', async ({ page }) => {
   await expect(page.locator('#content')).toBeFocused();
 });
 
-for (const path of ['/', '/product/rear-brake-shoe-set', '/services/oil-change']) {
+for (const path of ['/', '/product/rear-brake-shoe-set', '/contact']) {
   test(`${path}: the keyboard reaches everything, with a visible mark`, async ({ page }) => {
     test.skip(![360, 1440].includes(page.viewportSize()!.width), 'Phone and computer layouts');
     test.slow();

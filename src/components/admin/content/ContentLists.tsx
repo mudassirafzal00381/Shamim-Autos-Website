@@ -53,7 +53,7 @@ export function PromoList({ promos }: { promos: PromoRow[] }) {
       items={promos}
       name={(item) => item.title}
       addLabel="Add a banner"
-      empty="No banners. Add one for a sale or a new service, with dates if it should start or stop by itself."
+      empty="No banners. Add one for a sale or new stock, with dates if it should start or stop by itself."
       summary={(item) => (
         <>
           <span className="flex flex-wrap items-center gap-2 font-medium">
@@ -274,7 +274,7 @@ export type FaqRow = {
   isPublished: boolean;
 };
 
-/** Questions for one topic: a general group or one service. */
+/** Questions for one topic: one group of the questions page. */
 export function FaqList({ items, topic }: { items: FaqRow[]; topic: string }) {
   return (
     <InlineList

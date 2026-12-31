@@ -35,9 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return { title: 'Post not found', robots: { index: false } };
   return pageMetadata({
     title: post.seoTitle ?? post.title,
-    description:
-      post.seoDescription ??
-      clip(post.excerpt ?? `${post.title}: advice from the ${site.shortName} workshop.`),
+    description: post.seoDescription ?? clip(post.excerpt ?? `${post.title}: advice from ${site.shortName}.`),
     path: `/blog/${post.slug}`,
     type: 'article',
     publishedTime: post.publishedAt?.toISOString(),

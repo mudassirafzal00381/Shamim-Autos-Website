@@ -3,6 +3,7 @@ import { LoaderCircle } from 'lucide-react';
 import { Slot } from 'radix-ui';
 import { type ComponentProps } from 'react';
 import { BrandIcon } from '@/components/brand/BrandIcon';
+import { CheckDraw } from '@/components/motion/CheckDraw';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
@@ -32,21 +33,26 @@ export const buttonVariants = cva(
 );
 
 type ButtonProps = ComponentProps<'button'> &
-  VariantProps<typeof buttonVariants> & { asChild?: boolean; loading?: boolean };
+  VariantProps<typeof buttonVariants> & { asChild?: boolean; loading?: boolean; done?: boolean };
 
-/** Use `asChild` to style a link. Icon-only buttons need an `aria-label`. */
+/**
+ * Use `asChild` to style a link. Icon-only buttons need an `aria-label`. `loading` turns the label into a spinner
+ * and `done` into a tick, both on the same spot, so the button never changes size.
+ */
 export function Button({
   className,
   variant,
   size,
   asChild,
   loading = false,
+  done = false,
   disabled,
   children,
   type = 'button',
   ...props
 }: ButtonProps) {
   const classes = cn(buttonVariants({ variant, size }), className);
+  const ticked = done && !loading;
   if (asChild) {
     return (
       <Slot.Root className={classes} {...props}>
@@ -57,7 +63,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={classes}
+      className={cn(classes, ticked && 'disabled:opacity-100')}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...props}
@@ -71,11 +77,16 @@ export function Button({
           <span className="sr-only">Please wait</span>
         </span>
       )}
+      {ticked && (
+        <span aria-hidden className="absolute inset-0 grid place-items-center">
+          <CheckDraw className="size-6!" />
+        </span>
+      )}
       <span
         aria-hidden={loading || undefined}
         className={cn(
           'inline-flex items-center gap-2 transition-[transform,opacity] duration-base ease-out-expo',
-          loading && 'scale-50 opacity-0',
+          (loading || ticked) && 'scale-50 opacity-0',
         )}
       >
         {children}

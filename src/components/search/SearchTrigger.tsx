@@ -35,6 +35,7 @@ export function SearchTrigger({ className }: { className?: string }) {
         onClick={() => setOpen(true)}
         aria-label="Search (Ctrl+K)"
         aria-haspopup="dialog"
+        data-search-button
         className={className}
       >
         <Search className="size-5" aria-hidden />

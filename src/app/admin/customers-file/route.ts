@@ -1,4 +1,4 @@
-import { pakistanDay } from '@/lib/slots';
+import { pakistanDay } from '@/lib/days';
 import { can } from '@/lib/admin-roles';
 import { toCsv } from '@/lib/product-import';
 import { logActivity } from '@/server/admin/activity';
@@ -29,7 +29,6 @@ export async function GET(request: Request) {
       'Orders',
       'Spent (Rs)',
       'Last order',
-      'Bookings',
       'Account',
       'Blocked',
       'Since',
@@ -43,7 +42,6 @@ export async function GET(request: Request) {
       row.orders,
       rupees(row.spent),
       row.lastOrder ? pakistanDay(row.lastOrder) : '',
-      row._count.bookings,
       row.userId ? 'Yes' : 'No',
       row.isBlocked ? 'Yes' : 'No',
       pakistanDay(row.createdAt),

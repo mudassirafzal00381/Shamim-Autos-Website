@@ -121,7 +121,7 @@ git add package.json pnpm-lock.yaml pnpm-workspace.yaml; git commit -m "Update p
 Open a pull request on GitHub. Two things happen:
 
 - **Checks** run: types, lint, unit tests, build, and the browser tests at four widths. All must be green.
-- **Vercel makes a preview**: a complete copy of the site that uses the preview database. Open it and click through: home, a category, a product, the cart, checkout, a booking, and the admin.
+- **Vercel makes a preview**: a complete copy of the site that uses the preview database. Open it and click through: home, a category, a product, the cart, checkout and the admin.
 
 ### 6. Go live
 

@@ -16,7 +16,7 @@ import { requireAdmin } from '@/server/admin/session';
 export const metadata: Metadata = { title: 'Messages' };
 
 export default async function MessagesPage({ searchParams }: PageProps<'/admin/messages'>) {
-  await requireAdmin('bookings', '/admin/messages');
+  await requireAdmin('messages', '/admin/messages');
   const params = await searchParams;
   const { rows, waiting, show, page, pages } = await listMessages(params);
   const base = '/admin/messages';

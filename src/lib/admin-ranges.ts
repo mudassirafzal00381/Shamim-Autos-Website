@@ -1,4 +1,4 @@
-import { addDays, pakistanDay, startOfDay } from './slots';
+import { addDays, pakistanDay, startOfDay } from './days';
 
 // Date ranges for the dashboard and the filtered lists it links to, in Pakistan time.
 

@@ -14,6 +14,7 @@ import {
 } from '@/actions/admin-money';
 import { Tag } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Switch } from '@/components/ui/choice';
 import { controlClasses, Field, Textarea } from '@/components/ui/field';
 import { FormMessage } from '@/components/ui/form-message';
@@ -110,7 +111,6 @@ function ZoneCard({ zone }: { zone: ZoneRow }) {
   const [pending, start] = useTransition();
 
   const removeZone = () => {
-    if (!window.confirm(`Delete the zone "${zone.name}" and its rates? This cannot be undone.`)) return;
     start(async () => {
       const result = await deleteZoneAction(zone.id);
       if (!result.ok) return toast.error(result.message);
@@ -119,8 +119,6 @@ function ZoneCard({ zone }: { zone: ZoneRow }) {
     });
   };
   const removeRate = (rate: RateRow) => {
-    if (!window.confirm(`Delete the rate "${rate.name}"? Rates already on orders are switched off instead.`))
-      return;
     start(async () => {
       const result = await deleteRateAction(rate.id);
       if (!result.ok) return toast.error(result.message);
@@ -176,9 +174,15 @@ function ZoneCard({ zone }: { zone: ZoneRow }) {
                 <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
                   <Pencil aria-hidden /> Edit zone
                 </Button>
-                <Button size="sm" variant="ghost" onClick={removeZone} loading={pending}>
+                <HoldButton
+                  size="sm"
+                  variant="ghost"
+                  warning={`Delete the zone "${zone.name}" and its rates? This cannot be undone.`}
+                  onHold={removeZone}
+                  loading={pending}
+                >
                   <Trash2 aria-hidden /> Delete zone
-                </Button>
+                </HoldButton>
               </div>
             </>
           )}
@@ -228,14 +232,15 @@ function ZoneCard({ zone }: { zone: ZoneRow }) {
                       >
                         <Pencil aria-hidden />
                       </Button>
-                      <Button
+                      <HoldButton
                         size="sm"
                         variant="ghost"
                         aria-label={`Delete the rate ${rate.name}`}
-                        onClick={() => removeRate(rate)}
+                        warning={`Delete the rate "${rate.name}"? Rates already on orders are switched off instead.`}
+                        onHold={() => removeRate(rate)}
                       >
                         <Trash2 aria-hidden />
-                      </Button>
+                      </HoldButton>
                     </span>
                   </li>
                 ),
@@ -287,7 +292,7 @@ function ZoneForm({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: zoneSchema,
     defaultValues: initial,
     action: (values) => zoneAction(zoneId, values),
@@ -335,7 +340,7 @@ function ZoneForm({
       />
       {message && <FormMessage>{message}</FormMessage>}
       <div className="flex gap-2">
-        <Button type="submit" size="sm" loading={pending}>
+        <Button type="submit" size="sm" loading={pending} done={saved}>
           Save zone
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onClose}>
@@ -358,7 +363,7 @@ function RateForm({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: rateSchema,
     defaultValues: initial,
     action: (values) => rateAction(zoneId, rateId, values),
@@ -407,7 +412,7 @@ function RateForm({
       />
       {message && <FormMessage>{message}</FormMessage>}
       <div className="flex gap-2">
-        <Button type="submit" size="sm" loading={pending}>
+        <Button type="submit" size="sm" loading={pending} done={saved}>
           Save rate
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onClose}>
@@ -472,7 +477,7 @@ export function StandardZones({ missing }: { missing: boolean }) {
 
 export function CommerceForm({ initial }: { initial: CommerceInput }) {
   const router = useRouter();
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: commerceSchema,
     defaultValues: initial,
     action: commerceAction,
@@ -523,6 +528,7 @@ export function CommerceForm({ initial }: { initial: CommerceInput }) {
         type="submit"
         size="sm"
         loading={pending}
+        done={saved}
         disabled={!form.formState.isDirty}
         className="justify-self-start"
       >

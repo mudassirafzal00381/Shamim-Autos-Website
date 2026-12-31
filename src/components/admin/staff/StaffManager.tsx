@@ -13,6 +13,7 @@ import {
 } from '@/actions/admin-staff';
 import { Tag } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { controlClasses, Field } from '@/components/ui/field';
 import { FormMessage } from '@/components/ui/form-message';
 import { TextField } from '@/components/ui/text-field';
@@ -24,8 +25,8 @@ import { newStaffSchema, passwordSchema } from '@/schemas/admin-staff';
 
 const ROLE_TEXT: Record<StaffRole, string> = {
   OWNER: 'Everything, including staff, settings and the activity log.',
-  MANAGER: 'Catalogue, orders, bookings, customers, content, selling and reports.',
-  STAFF: 'Orders and bookings only.',
+  MANAGER: 'Catalogue, orders, customers, content, selling and reports.',
+  STAFF: 'Orders and messages only.',
 };
 
 const select = cn(controlClasses, 'h-10 px-3 type-small');
@@ -166,15 +167,12 @@ export function StaffManager({ staff, me }: { staff: StaffRow[]; me: string }) {
                 </select>
                 {!self && (
                   <>
-                    <Button
+                    <HoldButton
                       size="sm"
                       variant="secondary"
                       disabled={busy}
-                      onClick={() => {
-                        if (
-                          !window.confirm(`Make a new password for ${person.name}? They will be signed out.`)
-                        )
-                          return;
+                      warning={`Make a new password for ${person.name}? They will be signed out.`}
+                      onHold={() => {
                         start(async () => {
                           const result = await resetStaffPasswordAction(person.id);
                           if (!result.ok) return void toast.error(result.message);
@@ -183,25 +181,31 @@ export function StaffManager({ staff, me }: { staff: StaffRow[]; me: string }) {
                       }}
                     >
                       <KeyRound aria-hidden /> Reset password
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant={person.isActive ? 'ghost' : 'secondary'}
-                      disabled={busy}
-                      onClick={() => {
-                        if (
-                          person.isActive &&
-                          !window.confirm(`Switch off ${person.name}? They are signed out at once.`)
-                        )
-                          return;
-                        run(
-                          () => staffActiveAction(person.id, !person.isActive),
-                          person.isActive ? `${person.name} switched off.` : `${person.name} switched on.`,
-                        );
-                      }}
-                    >
-                      {person.isActive ? 'Switch off' : 'Switch on'}
-                    </Button>
+                    </HoldButton>
+                    {person.isActive ? (
+                      <HoldButton
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy}
+                        warning={`Switch off ${person.name}? They are signed out at once.`}
+                        onHold={() =>
+                          run(() => staffActiveAction(person.id, false), `${person.name} switched off.`)
+                        }
+                      >
+                        Switch off
+                      </HoldButton>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={busy}
+                        onClick={() =>
+                          run(() => staffActiveAction(person.id, true), `${person.name} switched on.`)
+                        }
+                      >
+                        Switch on
+                      </Button>
+                    )}
                   </>
                 )}
               </div>
@@ -229,7 +233,7 @@ function AddStaff({
   onCancel: () => void;
   onAdded: (name: string, password: string) => void;
 }) {
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: newStaffSchema,
     defaultValues: { name: '', email: '', role: 'STAFF' },
     action: addStaffAction,
@@ -259,7 +263,7 @@ function AddStaff({
       </Field>
       {message && <FormMessage>{message}</FormMessage>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" loading={pending}>
+        <Button type="submit" size="sm" loading={pending} done={saved}>
           Add and make a password
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
@@ -271,7 +275,7 @@ function AddStaff({
 }
 
 export function ChangePasswordForm() {
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema: passwordSchema,
     defaultValues: { current: '', next: '', repeat: '' },
     action: changeOwnPasswordAction,
@@ -305,7 +309,7 @@ export function ChangePasswordForm() {
         autoComplete="new-password"
       />
       {message && <FormMessage>{message}</FormMessage>}
-      <Button type="submit" loading={pending} className="justify-self-start">
+      <Button type="submit" loading={pending} done={saved} className="justify-self-start">
         Change password
       </Button>
     </form>

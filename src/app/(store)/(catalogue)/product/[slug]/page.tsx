@@ -1,7 +1,6 @@
 import { Reveal } from '@/components/motion/Reveal';
-import { MessageCircleQuestion, Wrench } from 'lucide-react';
+import { MessageCircleQuestion } from 'lucide-react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/content/JsonLd';
 import { TipLinks } from '@/components/shop/RelatedLinks';
@@ -16,10 +15,9 @@ import { Reviews } from '@/components/product/detail/Reviews';
 import { RichText } from '@/components/product/detail/RichText';
 import { Badge } from '@/components/ui/badge';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { Button, WhatsAppButton } from '@/components/ui/button';
+import { WhatsAppButton } from '@/components/ui/button';
 import { Rating } from '@/components/ui/rating';
 import { site, whatsappLink } from '@/config/site';
-import { formatPaisa } from '@/lib/money';
 import { lowestPrice, productHref } from '@/lib/product';
 import { clip, pageMetadata, shareCard } from '@/lib/seo';
 import { productLd } from '@/lib/structured-data';
@@ -100,7 +98,6 @@ export default async function ProductPage({ params }: Props) {
     { id: 'description', label: 'Description', show: Boolean(product.description) },
     { id: 'specifications', label: 'Specifications', show: product.specs.length > 0 },
     { id: 'compatibility', label: 'Compatible cars', show: !product.isUniversal },
-    { id: 'installation', label: 'Installation', show: Boolean(product.installService) },
     { id: 'reviews', label: `Reviews (${reviews.count})`, show: true },
   ].filter((section) => section.show);
 
@@ -215,30 +212,6 @@ export default async function ProductPage({ params }: Props) {
           ) : (
             <NoCompatList name={product.name} />
           )}
-        </Section>
-      )}
-
-      {product.installService && (
-        <Section id="installation" title="Installation available">
-          <div className="flex flex-wrap items-center gap-6 rounded-card border border-line bg-surface texture-grid p-6">
-            <Wrench className="size-10 shrink-0 text-accent-ink" aria-hidden />
-            <div className="grid grow gap-1">
-              <p className="font-display text-lg font-bold">{product.installService.name} at our workshop</p>
-              <p className="text-muted type-body">
-                Buy it here. Have it fitted here.
-                {product.installService.fromPricePaisa
-                  ? ` Fitting from ${formatPaisa(product.installService.fromPricePaisa)}.`
-                  : ' Ask for the fitting price for your car.'}
-              </p>
-            </div>
-            <Button asChild variant="secondary">
-              <Link
-                href={`/services/${product.installService.slug}?${new URLSearchParams({ product: product.name })}#book`}
-              >
-                Book installation
-              </Link>
-            </Button>
-          </div>
         </Section>
       )}
 

@@ -90,19 +90,17 @@ async function shopData() {
   const { getSetting } = await import('../src/server/settings');
   const { demoCounts } = await import('../src/server/admin/demo');
   const active = { isActive: true };
-  const [owners, demo, accounts, zones, coupons, hours, policies, products, store, payments] =
-    await Promise.all([
-      db().user.findMany({ where: { role: 'OWNER', ...active }, select: { totpEnabledAt: true } }),
-      demoCounts(),
-      db().paymentAccount.findMany({ where: active, select: { method: true, title: true } }),
-      db().shippingZone.findMany({ where: active, select: { name: true, isDefault: true } }),
-      db().coupon.count({ where: { ...active, code: { startsWith: 'SAMPLE' } } }),
-      db().slotRule.count({ where: active }),
-      db().contentBlock.findMany({ where: { type: 'policy' }, select: { title: true, data: true } }),
-      db().product.count({ where: { status: 'ACTIVE', deletedAt: null, isDemo: false } }),
-      getSetting('store'),
-      getSetting('payments'),
-    ]);
+  const [owners, demo, accounts, zones, coupons, policies, products, store, payments] = await Promise.all([
+    db().user.findMany({ where: { role: 'OWNER', ...active }, select: { totpEnabledAt: true } }),
+    demoCounts(),
+    db().paymentAccount.findMany({ where: active, select: { method: true, title: true } }),
+    db().shippingZone.findMany({ where: active, select: { name: true, isDefault: true } }),
+    db().coupon.count({ where: { ...active, code: { startsWith: 'SAMPLE' } } }),
+    db().contentBlock.findMany({ where: { type: 'policy' }, select: { title: true, data: true } }),
+    db().product.count({ where: { status: 'ACTIVE', deletedAt: null, isDemo: false } }),
+    getSetting('store'),
+    getSetting('payments'),
+  ]);
 
   if (!owners.length)
     say('fail', 'Owner account', 'there is none. Fill in ADMIN_… in .env and run pnpm db:seed');
@@ -142,8 +140,6 @@ async function shopData() {
   else say('ok', 'No demo data');
   if (products) say('ok', 'Products', `${products} published`);
   else say('warn', 'Products', 'none of your own are published yet.');
-  if (!hours)
-    say('warn', 'Booking hours', 'are empty, so nobody can book. See Bookings, Hours and closed days.');
   const drafts = policies.filter((item) => (item.data as { needsReview?: boolean } | null)?.needsReview);
   if (drafts.length)
     say('warn', 'Policies', `not reviewed yet: ${drafts.map((item) => item.title ?? '?').join(', ')}`);
@@ -157,7 +153,7 @@ async function email() {
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM || !to)
     return say('fail', 'Not sent', 'RESEND_API_KEY, EMAIL_FROM and ADMIN_EMAIL are all needed.');
   const { sendEmail } = await import('../src/server/email');
-  const { NoticeEmail } = await import('../src/emails/BookingEmail');
+  const { NoticeEmail } = await import('../src/emails/NoticeEmail');
   const text = 'This is a test from the live check. If you can read it, order emails work.';
   const sent = await sendEmail({
     to,

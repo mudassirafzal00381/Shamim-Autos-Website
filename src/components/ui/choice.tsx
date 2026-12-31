@@ -7,7 +7,8 @@ import {
   Slider as SliderPrimitive,
   Switch as SwitchPrimitive,
 } from 'radix-ui';
-import { type ComponentProps, type ReactNode, useId } from 'react';
+import { type ComponentProps, type ReactNode, useId, useRef } from 'react';
+import { play } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 const box =
@@ -68,16 +69,30 @@ export function Radio({ label, ...props }: ComponentProps<typeof RadioPrimitive.
   );
 }
 
-export function Switch({ label, ...props }: ComponentProps<typeof SwitchPrimitive.Root> & { label: string }) {
+export function Switch({
+  label,
+  onCheckedChange,
+  ...props
+}: ComponentProps<typeof SwitchPrimitive.Root> & { label: string }) {
   const id = useId();
+  const knob = useRef<HTMLSpanElement>(null);
   return (
     <Row id={id} label={label} disabled={props.disabled}>
       <SwitchPrimitive.Root
         id={id}
-        className="h-7 w-12 shrink-0 rounded-pill border border-control bg-raised px-[3px] transition-colors duration-base hover:border-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:border-neon-deep data-[state=checked]:bg-neon"
+        onCheckedChange={(on) => {
+          void play(knob.current, 'squash');
+          onCheckedChange?.(on);
+        }}
+        className="group/switch h-7 w-12 shrink-0 rounded-pill border border-control bg-raised px-[3px] transition-colors duration-base hover:border-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:border-neon-deep data-[state=checked]:bg-neon"
         {...props}
       >
-        <SwitchPrimitive.Thumb className="block size-5 rounded-pill bg-fg transition-transform duration-base ease-out-expo data-[state=checked]:translate-x-5 data-[state=checked]:bg-void" />
+        <SwitchPrimitive.Thumb className="ease-spring block size-5 text-fg transition-transform duration-slow data-[state=checked]:translate-x-5 data-[state=checked]:text-void">
+          {/* Grows a little under the finger; the jump itself is `squash`. */}
+          <span className="block size-full origin-left transition-transform duration-fast group-active/switch:scale-x-120 group-data-[state=checked]/switch:origin-right">
+            <span ref={knob} className="block size-full rounded-pill bg-current" />
+          </span>
+        </SwitchPrimitive.Thumb>
       </SwitchPrimitive.Root>
     </Row>
   );

@@ -127,7 +127,7 @@
     transform: scale(1.1);
   }
 }
-/* The workshop floor under the car: the technical grid, laid flat. */
+/* The floor under the car: the technical grid, laid flat. */
 .hero-floor {
   transform: perspective(520px) rotateX(62deg);
   transform-origin: 50% 0;
@@ -166,14 +166,6 @@
 .world:is(:hover, :focus-within) .world-art {
   opacity: 1;
   transform: scale(1.03);
-}
-
-/* Category tiles lean towards the pointer. TiltArea sets the two angles. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .tilt {
-    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-    transition: transform var(--duration-slow) var(--ease-out-expo);
-  }
 }
 
 .marquee-track {

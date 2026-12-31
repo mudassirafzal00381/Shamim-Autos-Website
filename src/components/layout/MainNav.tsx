@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MAIN_LINKS } from '@/config/navigation';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +22,7 @@ export function MainNav() {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const shop = useRef<HTMLLIElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const openedByHover = useRef(0);
 
@@ -31,6 +32,13 @@ export function MainNav() {
     setOpenedOn(pathname);
     setOpen(false);
   }
+
+  // The panel is as wide as the page, but opens from the button.
+  useLayoutEffect(() => {
+    if (!open || !button.current || !panel.current) return;
+    const { left, width } = button.current.getBoundingClientRect();
+    panel.current.style.setProperty('--menu-origin', `${left + width / 2}px 0`);
+  }, [open]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
@@ -97,9 +105,10 @@ export function MainNav() {
             />
           </button>
           <div
+            ref={panel}
             id="shop-panel"
             hidden={!open}
-            className="absolute inset-x-0 top-full animate-pop-in pt-1"
+            className="absolute inset-x-0 top-full menu-motion pt-1"
             onClick={(event) => (event.target as HTMLElement).closest('a') && setOpen(false)}
           >
             {open && <MegaPanel />}

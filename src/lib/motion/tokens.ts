@@ -9,4 +9,6 @@ export const EASE = {
   out: 'cubic-bezier(0.16, 1, 0.3, 1)',
   /** Travelling from one place to another. */
   inOut: 'cubic-bezier(0.65, 0, 0.35, 1)',
+  /** Settling: goes a little too far and comes back. For things the hand moves: tabs, switches, cards. */
+  spring: 'cubic-bezier(0.34, 1.35, 0.5, 1)',
 } as const;

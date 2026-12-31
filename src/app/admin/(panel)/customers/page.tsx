@@ -26,7 +26,7 @@ export default async function CustomersPage({ searchParams }: PageProps<'/admin/
     <>
       <PageHeader
         title="Customers"
-        text="Everyone who ordered, booked or asked for a price, with or without an account."
+        text="Everyone who ordered or wrote to you, with or without an account."
         actions={
           <Button asChild size="sm" variant="secondary">
             <a href={hrefWith('/admin/customers-file', { q, tag }, {})} download>
@@ -91,14 +91,7 @@ export default async function CustomersPage({ searchParams }: PageProps<'/admin/
                         {customer.userId ? ' · account' : ''}
                       </span>
                     </td>
-                    <td className="tabular-nums">
-                      {customer.orders}
-                      {customer._count.bookings > 0 && (
-                        <span className="block type-mono-label text-muted">
-                          {customer._count.bookings} booking{customer._count.bookings === 1 ? '' : 's'}
-                        </span>
-                      )}
-                    </td>
+                    <td className="tabular-nums">{customer.orders}</td>
                     <td className="tabular-nums">{formatPaisa(customer.spent)}</td>
                     <td className="text-muted">
                       {customer.lastOrder ? formatDate(customer.lastOrder) : '—'}

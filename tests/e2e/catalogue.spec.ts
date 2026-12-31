@@ -164,7 +164,7 @@ async function expectNoJumps(page: Page) {
       for (const entry of list.getEntries()) seen.shift += (entry as unknown as { value: number }).value;
     }).observe({ type: 'layout-shift', buffered: true });
   });
-  for (const path of ['/', '/product/rear-brake-shoe-set', '/shop', '/services/oil-change', '/checkout']) {
+  for (const path of ['/', '/product/rear-brake-shoe-set', '/shop', '/contact', '/checkout']) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);

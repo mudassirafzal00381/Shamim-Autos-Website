@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { defaultVariant, type ProductCard } from '@/lib/product';
+import { useFlash } from '@/hooks/use-flash';
 import { addToCart } from './add-to-cart';
 
 const QuickView = dynamic(() => import('./QuickView'), { ssr: false });
@@ -31,6 +32,7 @@ export function QuickViewTrigger({ card, ownCar }: Props) {
 /** One tap for single-option products; products with options open quick view to choose. */
 export function QuickAddButton({ card, ownCar, compact = false }: Props & { compact?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [added, flashAdded] = useFlash();
   const variant = defaultVariant(card);
   const hasOptions = card.variants.length > 1;
   const soldOut = card.variants.every((item) => item.stock <= 0);
@@ -41,6 +43,7 @@ export function QuickAddButton({ card, ownCar, compact = false }: Props & { comp
         size="sm"
         variant="secondary"
         disabled={soldOut}
+        done={added}
         className={compact ? 'w-full max-sm:px-2' : undefined}
         onClick={(event) =>
           hasOptions
@@ -48,7 +51,7 @@ export function QuickAddButton({ card, ownCar, compact = false }: Props & { comp
             : addToCart(variant, {
                 product: { name: card.name, brand: card.brand, category: card.categoryName },
                 from: event.currentTarget,
-              })
+              }) && flashAdded()
         }
       >
         {hasOptions ? (

@@ -60,18 +60,6 @@ export async function GET(request: Request) {
         ]),
       ];
       break;
-    case 'bookings':
-      rows = [
-        ['Service', 'Booked', 'Completed', 'No-shows', 'Cancelled'],
-        ...(await reportParts.bookingsByService(from, to)).map((row) => [
-          row.service,
-          row.bookings,
-          row.completed,
-          row.noShows,
-          row.cancelled,
-        ]),
-      ];
-      break;
     default:
       return new Response('Unknown report', { status: 404 });
   }

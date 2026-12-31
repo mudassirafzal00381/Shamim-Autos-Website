@@ -3,7 +3,7 @@ import type { Prisma } from '@/generated/prisma/client';
 import { isRange, rangeStart } from '@/lib/admin-ranges';
 import { normalizeMobile } from '@/lib/phone';
 import { STAGES } from '@/lib/order-stages';
-import { addDays, startOfDay } from '@/lib/slots';
+import { addDays, startOfDay } from '@/lib/days';
 import { db } from '../db';
 
 // The filtered lists the dashboard links to. Filters come from the address, so any view can be shared.
@@ -110,54 +110,6 @@ export async function reusedReferences(references: string[]) {
     _count: { _all: true },
   });
   return new Set(rows.filter((row) => row._count._all > 1).map((row) => row.reference!));
-}
-
-export async function listBookings(params: Params) {
-  const q = one(params.q);
-  const range = one(params.range);
-  const day = one(params.day);
-  const phone = q ? normalizeMobile(q) : null;
-  const today = new Date();
-  let startsAt: Prisma.DateTimeFilter | undefined;
-  if (day && DAY.test(day)) startsAt = { gte: startOfDay(day), lt: startOfDay(addDays(day, 1)) };
-  else if (range === 'today') {
-    const start = rangeStart('today', today);
-    startsAt = { gte: start, lt: new Date(start.getTime() + 86_400_000) };
-  } else if (range === 'past') startsAt = { lt: today };
-  else if (!q) startsAt = { gte: rangeStart('today', today) };
-
-  const where: Prisma.BookingWhereInput = {
-    startsAt,
-    OR: q
-      ? [
-          { reference: { contains: q, mode: 'insensitive' } },
-          { contactName: { contains: q, mode: 'insensitive' } },
-          ...(phone ? [{ contactPhone: phone }] : []),
-        ]
-      : undefined,
-  };
-  const page = pageOf(params);
-  const [rows, total] = await Promise.all([
-    db().booking.findMany({
-      where,
-      orderBy: { startsAt: range === 'past' ? 'desc' : 'asc' },
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true,
-        reference: true,
-        contactName: true,
-        contactPhone: true,
-        vehicle: true,
-        status: true,
-        startsAt: true,
-        service: { select: { name: true } },
-        package: { select: { name: true } },
-      },
-    }),
-    db().booking.count({ where }),
-  ]);
-  return { rows, total, page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
 
 /** Rebuilds a list address with one filter changed, dropping the page number. */

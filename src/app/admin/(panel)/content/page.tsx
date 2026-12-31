@@ -1,14 +1,4 @@
-import {
-  BookOpen,
-  FileText,
-  Heading,
-  HelpCircle,
-  House,
-  Images,
-  Info,
-  SwatchBook,
-  Wrench,
-} from 'lucide-react';
+import { BookOpen, FileText, Heading, HelpCircle, House, Images, Info, SwatchBook } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/admin/ui';
@@ -22,12 +12,6 @@ const AREAS = [
     icon: House,
     title: 'Home page',
     text: 'Hero, trust strip, categories, counters, testimonials, brands and banners.',
-  },
-  {
-    href: '/admin/content/services',
-    icon: Wrench,
-    title: 'Services',
-    text: 'Packages, prices, job types and questions for each service.',
   },
   {
     href: '/admin/content/lookbook',
@@ -45,7 +29,7 @@ const AREAS = [
     href: '/admin/content/gallery',
     icon: Images,
     title: 'Gallery',
-    text: 'Pictures and short videos of the shop and workshop.',
+    text: 'Pictures and short videos of the shop.',
   },
   {
     href: '/admin/content/pages',

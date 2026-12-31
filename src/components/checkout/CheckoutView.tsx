@@ -12,7 +12,8 @@ import type { AccountInfo } from '@/server/order-view';
 import { useCart } from '@/stores/cart';
 import { useEffect, useRef, useState } from 'react';
 import { track } from '@/lib/analytics';
-import { quoteItems } from '@/lib/quote';
+import { Handoff } from '@/components/motion/Handoff';
+import { type Quote, quoteItems } from '@/lib/quote';
 import type { Selection } from './CheckoutForm';
 
 const loadForm = () => import('./CheckoutForm').then((file) => file.CheckoutForm);
@@ -43,7 +44,8 @@ export function CheckoutView(props: CheckoutViewProps) {
   const { lines, coupon } = useCart();
   const [city] = useDeliveryCity();
   const [selection, setSelection] = useState<Selection>({ delivery: 'COURIER' });
-  const [placed, setPlaced] = useState(false);
+  /** The order's prices once it is placed. The cart is empty by then, but the form stays while the order opens. */
+  const [placed, setPlaced] = useState<Quote | null>(null);
 
   const quoteCity = selection.city ?? props.addresses[0]?.city ?? city;
   const result = useQuote(
@@ -67,13 +69,8 @@ export function CheckoutView(props: CheckoutViewProps) {
     track('begin_checkout', { items: quoteItems(quote), coupon: quote.coupon?.code });
   }, [quote]);
 
-  if (placed)
-    return (
-      <p role="status" className="py-24 text-center type-h3">
-        Order placed. Opening your order…
-      </p>
-    );
-  if (hydrated && !lines.length)
+  const shown = placed ?? quote;
+  if (hydrated && !lines.length && !placed)
     return (
       <ListEmpty
         Icon={ShoppingCart}
@@ -81,18 +78,22 @@ export function CheckoutView(props: CheckoutViewProps) {
         text="Add a part first, then check out here."
       />
     );
-  if (result.failed && !result.quote) return <CartFailed onRetry={result.retry} />;
-  if (!result.quote) return <CheckoutLoading />;
+  if (result.failed && !shown) return <CartFailed onRetry={result.retry} />;
   return (
-    <CheckoutForm
-      {...props}
-      rememberedCity={city}
-      quote={result.quote}
-      pending={result.pending}
-      onSelection={setSelection}
-      onQuote={result.replace}
-      onPlaced={() => setPlaced(true)}
-    />
+    <Handoff ready={Boolean(shown)} ghost={<CheckoutLoading />}>
+      {shown && (
+        <CheckoutForm
+          {...props}
+          rememberedCity={city}
+          quote={shown}
+          placed={Boolean(placed)}
+          pending={result.pending}
+          onSelection={setSelection}
+          onQuote={result.replace}
+          onPlaced={() => setPlaced(shown)}
+        />
+      )}
+    </Handoff>
   );
 }
 

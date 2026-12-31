@@ -27,7 +27,7 @@ These numbers come from a laptop with a local database and sample products. They
 
 ### The shop
 
-- **Home page**: hero with a drawn car, optional video, trust strip, two worlds, categories, "Inside the machine" scroll story, best sellers, before and after slider, services, counters, brands, testimonials, tips and timed promo banners
+- **Home page**: hero with a drawn car, optional video, trust strip, two worlds, categories, "Inside the machine" scroll story, best sellers, before and after slider, counters, brands, testimonials, tips and timed promo banners
 - **Find by car**: choose make, model, year and variant once. The whole shop then shows what fits and warns about what does not.
 - **Categories and filters**: price, brand, condition, stock and car; sorting; grid or list
 - **Search**: products, part numbers and categories while typing; forgives spelling mistakes; recent searches
@@ -37,15 +37,8 @@ These numbers come from a laptop with a local database and sample products. They
 - **Checkout** without an account: courier or store pickup; Cash on Delivery, JazzCash, EasyPaisa and bank transfer with a screenshot
 - **Order tracking** by number and phone, or by a private link
 - **Reviews**: customers rate each part of a delivered order, with words and photos; they show after staff approve them
-- **Customer account**: orders, bookings, saved cars, addresses, wishlist, profile, password reset
-- **Emails** for every step of an order, booking and quote, and a reminder the day before a booking
-
-### Services
-
-- **Oil change**: packages, Oil Finder for your car, online booking
-- **Turning work**: job types, before and after, quote with photos
-- **Decoration**: services, lookbook, booking and custom quote
-- **Booking**: only free times are offered, one place is never given twice, calendar file, move or cancel by the customer
+- **Customer account**: orders, saved cars, addresses, wishlist, profile, password reset
+- **Emails** for every step of an order
 
 ### Content
 
@@ -54,14 +47,14 @@ These numbers come from a laptop with a local database and sample products. They
 
 ### The admin
 
-- **Daily work**: dashboard, orders, payment checks, booking calendar with walk-ins, quotes, messages, customers with tags
+- **Daily work**: dashboard, orders, payment checks, messages, customers with tags
 - **Orders**: status steps, courier and tracking, notes, invoice, packing slip, cancel, return, refund record, ready-made WhatsApp messages
 - **Catalogue**: products with options, pictures, car fits and timed sales; bulk changes; Excel and CSV import and export; categories, brands, vehicles, stock with history, reviews
 - **Selling**: coupons, delivery zones and prices, payment settings, reports with profit and CSV
 - **Content**: every page's words and pictures, live without a developer
 - **Settings**: shop details, opening hours, search engines, analytics, alerts, maintenance mode
 - **People**: three roles, activity log, two-step sign-in for owners
-- **Alerts** by bell and email: orders, payments, bookings, quotes, messages, reviews, low stock
+- **Alerts** by bell and email: orders, payments, messages, reviews, low stock
 
 ### Under the hood
 

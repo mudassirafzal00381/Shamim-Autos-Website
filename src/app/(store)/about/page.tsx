@@ -20,7 +20,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = pageMetadata({
   title: 'About us',
-  description: `${site.name}: car spare parts, oils and decoration, with a workshop for oil changes, turning work and installation.`,
+  description: `${site.name}: car spare parts, oils and decoration, delivered all over Pakistan.`,
   path: '/about',
 });
 

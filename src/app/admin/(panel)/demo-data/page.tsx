@@ -12,13 +12,9 @@ const LABELS: [keyof Awaited<ReturnType<typeof demoCounts>>, string][] = [
   ['brands', 'Brands (a brand your own products use is kept)'],
   ['customers', 'Customers'],
   ['coupons', 'Coupons'],
-  ['packages', 'Service packages'],
-  ['addons', 'Service extras'],
-  ['gallery', 'Service gallery pictures'],
   ['lookbook', 'Lookbook looks'],
   ['photos', 'Gallery pictures'],
   ['about', 'About page entries (timeline and team)'],
-  ['oil', 'Oil Finder suggestions'],
 ];
 
 export default async function DemoDataPage() {
@@ -44,8 +40,8 @@ export default async function DemoDataPage() {
           ))}
         </ul>
         <p className="text-muted type-small">
-          Kept: orders and bookings (they keep their own copy of names and prices), categories, cars,
-          services, payment accounts, delivery charges, settings and staff accounts.
+          Kept: orders (they keep their own copy of names and prices), categories, cars, payment accounts,
+          delivery charges, settings and staff accounts.
         </p>
         <div>
           <RemoveDemo total={total} />

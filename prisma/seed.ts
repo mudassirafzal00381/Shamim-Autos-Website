@@ -13,7 +13,7 @@ import { CATEGORY_CONTENT } from '../src/config/category-content';
 import { seedContent, seedSampleGallery } from './content-seed';
 import { DEMO_PRODUCTS, type DemoProduct } from './demo-products';
 import { DEMO_RANGE, type RangeProduct } from './demo-range';
-import { DEMO, DEMO_OIL, OFFERINGS, SERVICES } from './demo-services';
+import { DEMO_LOOKBOOK } from './demo-lookbook';
 
 // Safe to run again: existing rows are updated or left alone, never duplicated.
 
@@ -123,91 +123,9 @@ async function seedCategoryContent() {
       });
 }
 
-/** The workshop's real services and the kinds of work they cover. Prices are left for the owner. */
-async function seedServices() {
-  for (const [sortOrder, service] of SERVICES.entries()) {
-    const saved = await db.service.upsert({
-      where: { slug: service.slug },
-      create: { ...service, sortOrder },
-      update: {},
-    });
-    const offerings = OFFERINGS[service.slug] ?? [];
-    if (offerings.length && !(await db.serviceOffering.count({ where: { serviceId: saved.id } })))
-      await db.serviceOffering.createMany({
-        data: offerings.map((item, index) => ({ ...item, serviceId: saved.id, sortOrder: index })),
-      });
-  }
-}
-
-const minutes = (time: string) => {
-  const [hours, mins] = time.split(':').map(Number);
-  return hours! * 60 + mins!;
-};
-
-/**
- * Sample packages, add-ons and pictures for the service pages. `booking` adds what only a test shop may have:
- * invented starting prices and opening hours, which would let a visitor book a time nobody agreed to.
- */
-async function seedDemoServices({ booking }: { booking: boolean }) {
-  const services = await db.service.findMany({ select: { id: true, slug: true, imageUrl: true } });
-  for (const service of services) {
-    if (!service.imageUrl && DEMO.pictures[service.slug])
-      await db.service.update({
-        where: { id: service.id },
-        data: {
-          imageUrl: DEMO.pictures[service.slug],
-          ...(booking ? { fromPricePaisa: DEMO.fromPrice[service.slug] } : {}),
-        },
-      });
-    const addons = DEMO.addons[service.slug] ?? [];
-    if (addons.length && !(await db.serviceAddon.count({ where: { serviceId: service.id } })))
-      await db.serviceAddon.createMany({
-        data: addons.map((addon, index) => ({
-          ...addon,
-          serviceId: service.id,
-          sortOrder: index,
-          isDemo: true,
-        })),
-      });
-    const slots = DEMO.slots[service.slug];
-    if (booking && slots && !(await db.slotRule.count({ where: { serviceId: service.id } })))
-      await db.slotRule.createMany({
-        data: DEMO.hours.map(({ weekday, start, end }) => ({
-          serviceId: service.id,
-          weekday,
-          startMinute: minutes(start),
-          endMinute: minutes(end),
-          slotMinutes: slots.minutes,
-          capacity: slots.capacity,
-        })),
-      });
-  }
-
-  const oil = services.find((service) => service.slug === 'oil-change')!;
-  if (!(await db.servicePackage.count({ where: { serviceId: oil.id } })))
-    await db.servicePackage.createMany({
-      data: DEMO.packages.map((item, index) => ({
-        ...item,
-        serviceId: oil.id,
-        sortOrder: index,
-        isDemo: true,
-      })),
-    });
-
-  const turning = services.find((service) => service.slug === 'turning')!;
-  if (!(await db.serviceGalleryItem.count({ where: { serviceId: turning.id } })))
-    await db.serviceGalleryItem.createMany({
-      data: DEMO.gallery.map(({ title, slug }, index) => ({
-        serviceId: turning.id,
-        title,
-        beforeUrl: `/placeholders/services/${slug}-before.webp`,
-        afterUrl: `/placeholders/services/${slug}-after.webp`,
-        sortOrder: index,
-        isDemo: true,
-      })),
-    });
-
-  for (const [sortOrder, item] of DEMO.lookbook.entries()) {
+/** Sample looks for the lookbook, with the demo products used on them. */
+async function seedDemoLookbook() {
+  for (const [sortOrder, item] of DEMO_LOOKBOOK.entries()) {
     const products = await db.product.findMany({
       where: { slug: { in: item.products.map(slugify) } },
       select: { id: true },
@@ -219,7 +137,7 @@ async function seedDemoServices({ booking }: { booking: boolean }) {
         slug: item.slug,
         vehicle: item.vehicle,
         category: item.category,
-        description: 'Sample entry for testing. Real photos of finished cars come from the workshop.',
+        description: 'Sample entry for testing. Real photos of finished cars come from the shop.',
         coverUrl: `/placeholders/${item.cover}.webp`,
         beforeUrl: item.before ? `/placeholders/${item.before}.webp` : null,
         status: 'PUBLISHED',
@@ -228,38 +146,6 @@ async function seedDemoServices({ booking }: { booking: boolean }) {
         products: { create: products.map(({ id }) => ({ productId: id })) },
       },
       update: {},
-    });
-  }
-}
-
-/** Sample oil grades for the Oil Finder, linked to the demo oils and filters. */
-async function seedDemoOil(models: Map<string, string>) {
-  if (await db.oilRecommendation.count()) return;
-  const variantOf = async (name?: string) =>
-    name
-      ? (
-          await db.productVariant.findFirst({
-            where: { product: { slug: slugify(name) } },
-            select: { id: true },
-          })
-        )?.id
-      : undefined;
-  for (const item of DEMO_OIL) {
-    const modelId = models.get(item.model);
-    if (!modelId) throw new Error(`Unknown car in oil data: "${item.model}"`);
-    await db.oilRecommendation.create({
-      data: {
-        isDemo: true,
-        modelId,
-        yearFrom: item.from,
-        yearTo: item.to ?? null,
-        viscosity: item.viscosity,
-        capacityMl: Math.round(item.litres * 1000),
-        changeIntervalKm: item.everyKm ?? null,
-        productVariantId: await variantOf(item.oil),
-        filterVariantId: await variantOf(item.filter),
-        note: "Sample data. Check your owner's manual or ask us before buying.",
-      },
     });
   }
 }
@@ -371,9 +257,6 @@ const OPTIONS: Record<string, string[]> = {
   'Leatherette Seat Cover Set': ['Black', 'Black and red'],
 };
 
-// Decoration that is fitted at the workshop links to the installation service.
-const NO_INSTALL = ['decoration/car-care', 'decoration/interior-styling/perfumes'];
-
 const demoDescription = (item: DemoProduct) => ({
   type: 'doc',
   content: [
@@ -415,8 +298,6 @@ function sampleRecord(
   return {
     item,
     slug: slugify(item.name),
-    installable:
-      item.category.startsWith('decoration/') && !NO_INSTALL.some((path) => item.category.startsWith(path)),
     product: {
       name: item.name,
       slug: slugify(item.name),
@@ -461,12 +342,7 @@ function sampleRecord(
 }
 
 /** Saves the samples that are not there yet, many at a time: the live database is far away. */
-async function seedProducts(
-  items: Sample[],
-  categories: Map<string, string>,
-  models: Map<string, string>,
-  installServiceId: string | undefined,
-) {
+async function seedProducts(items: Sample[], categories: Map<string, string>, models: Map<string, string>) {
   const present = new Set((await db.product.findMany({ select: { slug: true } })).map(({ slug }) => slug));
   const records = items
     .map((item, index) => sampleRecord(item, index + 1, categories, models))
@@ -489,10 +365,9 @@ async function seedProducts(
     await db.$transaction(
       async (tx) => {
         const saved = await tx.product.createManyAndReturn({
-          data: batch.map(({ item, product, installable }) => ({
+          data: batch.map(({ item, product }) => ({
             ...product,
             brandId: brands.get(slugify(item.brand)),
-            installServiceId: installable ? installServiceId : undefined,
           })),
           select: { id: true, slug: true },
         });
@@ -632,18 +507,16 @@ async function main(admin: z.infer<typeof adminSchema>) {
   const categories = await seedCategories();
   await seedCategoryContent();
   const models = await seedVehicles();
-  await seedServices();
 
   // SEED_DEMO: "true" fills a test shop with everything, "showroom" fills the live shop's shelves before the
   // real stock is in, "false" adds no samples. The showroom leaves out whatever could mislead a customer:
-  // reviews, payment accounts, delivery prices, coupons, opening hours, the team and the oil grades.
+  // reviews, payment accounts, delivery prices, coupons and the team.
   const mode = process.env.SEED_DEMO ?? 'true';
   const demo = mode !== 'false' && mode !== 'showroom';
   if (mode !== 'false') {
-    const install = await db.service.findUnique({ where: { slug: 'decoration' } });
     const samples: Sample[] = demo ? DEMO_PRODUCTS : [...DEMO_PRODUCTS, ...DEMO_RANGE];
-    await seedProducts(samples, categories, models, install?.id);
-    await seedDemoServices({ booking: demo });
+    await seedProducts(samples, categories, models);
+    await seedDemoLookbook();
   }
   if (mode === 'showroom') await seedSampleGallery(db);
   if (demo) {
@@ -652,7 +525,6 @@ async function main(admin: z.infer<typeof adminSchema>) {
     await seedSamplePayments();
     await seedSampleCoupons();
     await seedSampleSettings();
-    await seedDemoOil(models);
   }
   // After the products, because the first articles link to them.
   await seedContent(db, { demo });

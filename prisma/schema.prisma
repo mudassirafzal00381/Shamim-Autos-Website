@@ -819,6 +819,9 @@ model Coupon {
 
 // ─── Services, bookings and quotes ───────────────────────────────────────────
 
+// Retired in December 2026, when the shop became online only: Service to QuoteImage and OilRecommendation.
+// No page uses these tables any more. They stay so that old records are not lost. BlockedDate is
+// still in use: Settings, Closed days.
 model Service {
   id              String   @id @default(cuid())
   name            String

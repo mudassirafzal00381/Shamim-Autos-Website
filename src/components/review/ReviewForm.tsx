@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { type Photo, PhotoDrop } from '@/components/services/PhotoDrop';
+import { type Photo, PhotoDrop } from '@/components/ui/photo-drop';
 import { Button } from '@/components/ui/button';
 import { Field, Textarea } from '@/components/ui/field';
 import { FormMessage } from '@/components/ui/form-message';
@@ -50,7 +50,7 @@ export default function ReviewForm({ number, accessKey, itemId, productName, onS
     }))) as ActionResult<Sent>;
   };
 
-  const { form, submit, message, pending } = useActionForm({
+  const { form, submit, message, pending, saved } = useActionForm({
     schema,
     defaultValues: { title: '', body: '' },
     action: send,
@@ -86,7 +86,7 @@ export default function ReviewForm({ number, accessKey, itemId, productName, onS
       <p className="text-muted type-small">We show your first name and the first letter of your last name.</p>
       {message && <FormMessage>{message}</FormMessage>}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" loading={pending}>
+        <Button type="submit" loading={pending} done={saved}>
           Send review
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel} disabled={pending}>

@@ -17,6 +17,7 @@
   --animate-burst: burst 600ms var(--ease-out-expo) both;
   --animate-heart-pop: heart-pop 400ms var(--ease-out-expo);
   --animate-grow-down: grow-down var(--duration-slower) var(--ease-out-expo) both;
+  --animate-handoff: fade-out var(--duration-slow) var(--ease-out-expo) both;
   --animate-draw: draw 1.8s var(--ease-in-out) both;
 }
 
@@ -34,6 +35,40 @@
   from {
     opacity: 0;
     transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+/* The search bar grows out of its button. */
+@keyframes search-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.14, 0.2);
+  }
+}
+@keyframes liquid-in {
+  from {
+    transform: translateY(24px);
+  }
+}
+@keyframes liquid-out {
+  to {
+    transform: translateY(24px);
+  }
+}
+@keyframes liquid-wave {
+  to {
+    transform: translateX(24px);
   }
 }
 @keyframes morph-in {
@@ -206,7 +241,77 @@
   }
 }
 
+/* ---- Menus ---- */
+/* Opens from the button that was pressed. Radix says where that is; our own panels set --menu-origin. */
+@utility menu-motion {
+  transform-origin: var(
+    --radix-popover-content-transform-origin,
+    var(
+      --radix-dropdown-menu-content-transform-origin,
+      var(
+        --radix-select-content-transform-origin,
+        var(--radix-tooltip-content-transform-origin, var(--menu-origin, 50% 0))
+      )
+    )
+  );
+  animation: menu-in var(--duration-base) var(--ease-out-expo) both;
+  &[data-state='closed'] {
+    animation: menu-out var(--duration-fast) var(--ease-out-expo) both;
+  }
+}
+
+/* ---- Search ---- */
+.search-sheet {
+  transform-origin: var(--menu-origin, 100% 0);
+  animation: search-grow var(--duration-slow) var(--ease-out-expo) both;
+}
+/* The words arrive once the bar is wide enough for them. */
+.search-words {
+  animation: fade-in var(--duration-base) 140ms var(--ease-out-expo) both;
+}
+
+/* ---- Tabs ---- */
+/* GlidePill passes under the labels of the other items. */
+[data-glide] {
+  isolation: isolate;
+  > * {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+  }
+  > :has(> [data-pill]) {
+    z-index: 0;
+  }
+}
+
+/* ---- Wishlist heart ---- */
+.liquid-in {
+  animation: liquid-in 600ms var(--ease-out-expo) both;
+}
+.liquid-out {
+  animation: liquid-out var(--duration-slow) var(--ease-in-out) both;
+}
+.liquid-wave {
+  animation: liquid-wave 600ms linear both;
+}
+.liquid-still,
+.liquid-still .liquid-wave {
+  animation: none;
+}
+
 /* ---- Cards ---- */
+/* PointerTilt leans cards by these two angles while a mouse crosses them; at rest they are flat. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tilt {
+    transition:
+      transform var(--duration-slow) var(--ease-spring),
+      border-color var(--duration-base) var(--ease-out-expo);
+  }
+  .tilt:hover {
+    transform: perspective(900px) translateY(-4px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+}
+
 /* Lifts 4px while a lime glow fades in along its edge. */
 @utility card-motion {
   position: relative;

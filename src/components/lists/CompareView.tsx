@@ -3,6 +3,7 @@
 import { GitCompareArrows, X } from 'lucide-react';
 import Image from '@/components/ui/image';
 import Link from 'next/link';
+import { Handoff } from '@/components/motion/Handoff';
 import { FitBadge } from '@/components/product/FitBadge';
 import { QuickAddButton } from '@/components/product/CardActions';
 import { useCards } from '@/components/product/use-cards';
@@ -57,13 +58,10 @@ const BASE_ROWS: Row[] = [
 export function CompareView() {
   const hydrated = useHydrated();
   const ids = useCompare((state) => state.ids);
-  const toggle = useCompare((state) => state.toggle);
-  const clear = useCompare((state) => state.clear);
   const { cards, failed } = useCards(hydrated ? ids : null);
 
   if (failed) return <ListFailed />;
-  if (!cards) return <ListLoading />;
-  if (!cards.length)
+  if (cards && !cards.length)
     return (
       <ListEmpty
         Icon={GitCompareArrows}
@@ -72,6 +70,16 @@ export function CompareView() {
       />
     );
 
+  return (
+    <Handoff ready={Boolean(cards)} ghost={<ListLoading />}>
+      {cards && <CompareTable cards={cards} />}
+    </Handoff>
+  );
+}
+
+function CompareTable({ cards }: { cards: ProductCard[] }) {
+  const toggle = useCompare((state) => state.toggle);
+  const clear = useCompare((state) => state.clear);
   // Every specification any of the products has, in the order first seen.
   const specNames = [...new Set(cards.flatMap((card) => card.specs.map((spec) => spec.name)))];
   const rows: Row[] = [

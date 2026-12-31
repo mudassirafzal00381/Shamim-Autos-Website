@@ -1,4 +1,4 @@
-import { addDays, pakistanDay, pakistanTime, weekdayOf } from './slots';
+import { addDays, pakistanDay, pakistanTime, weekdayOf } from './days';
 
 // The shop's weekly opening hours: the lines shown in the footer and the "Open now" badge. Pure functions.
 

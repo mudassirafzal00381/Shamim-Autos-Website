@@ -6,6 +6,7 @@ import Image from '@/components/ui/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { BLUR } from '@/lib/blur';
+import { GlidePill } from '@/components/motion/GlidePill';
 import { cn } from '@/lib/utils';
 import { WALL_GRID, wallCell, wallHeight } from '@/lib/wall';
 
@@ -50,6 +51,7 @@ export function MediaWall({ items, filters = [], label, captions = true, priorit
         <div
           role="group"
           aria-label={`Filter: ${label}`}
+          data-glide
           className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0"
         >
           {[{ key: null, label: 'All' }, ...tabs].map((tab) => (
@@ -61,10 +63,11 @@ export function MediaWall({ items, filters = [], label, captions = true, priorit
               className={cn(
                 'h-11 shrink-0 rounded-pill border px-5 font-medium transition-[background-color,border-color,color] duration-fast type-small active:scale-97',
                 filter === tab.key
-                  ? 'border-fg bg-fg text-bg'
+                  ? 'border-transparent text-bg'
                   : 'border-line-strong text-muted hover:border-fg hover:text-fg',
               )}
             >
+              {filter === tab.key && <GlidePill group={`wall-${label}`} className="-inset-px bg-fg" />}
               {tab.label}
             </button>
           ))}

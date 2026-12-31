@@ -46,12 +46,10 @@ Under **Content → Home page**.
 | **Category banner** | 1800×600, wide (3 to 1) | **Categories** → Banner | A row of parts, or a close-up. The heading sits on the left. |
 | **Brand logo** | 400 px wide or more, transparent PNG | **Brands** → Logo | As above |
 
-### Services, finished cars and gallery
+### Finished cars and gallery
 
 | Slot | Size | Where | What works best |
 |---|---|---|---|
-| **Service picture** | 1200×1600, upright | **Content → Services** | Hands at work: oil being poured, a part on the lathe, a light being fitted. Your own workshop, not a stock photo. |
-| **Service hover video** | 720×960 or larger, 3 to 6 s, no sound, under 2 MB, MP4 | Same place | The same scene, moving. Computers only. |
 | **Finished car, after** | 1600×900, sideways | **Content → Lookbook** → Main picture | The whole car or the whole interior, clean, in the evening with the lights on |
 | **Finished car, before** | 1600×900, sideways | Same place → Before picture | **From exactly the same place and height as the after picture.** Mark the spot on the floor. The slider only works when both line up. |
 | **More pictures of a car** | 1600×1200 | Same place | Details: a seam, a light, the switch |
@@ -87,7 +85,7 @@ Everything except the master is generated. Run `pnpm brand:assets` after replaci
 | `public/brand/icon-192.png`, `icon-512.png` | App icons |
 | `src/app/favicon.ico`, `apple-icon.png` | Browser tab and phone home screen |
 | `src/app/opengraph-image.png` | Picture shown when a link is shared (1200×630) |
-| `public/placeholders/{products,categories,services,gallery,journal,looks}/*.webp` | Sample pictures: 3D models of generic parts, drawn and lit in `scripts/studio`. Made by `pnpm demo:pictures` (`--missing` makes only the new ones). They go once real photos are uploaded. |
+| `public/placeholders/{products,categories,gallery,journal,looks}/*.webp` | Sample pictures: 3D models of generic parts, drawn and lit in `scripts/studio`. Made by `pnpm demo:pictures` (`--missing` makes only the new ones). They go once real photos are uploaded. |
 | `public/brand/world-*.webp`, `story.webp` | The two halves and the lathe on the home page, from the same studio. Real photos can replace them. |
 | `src/components/brand/CarLine.tsx` | Car outline, traced by hand over the master |
 

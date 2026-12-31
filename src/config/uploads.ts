@@ -1,5 +1,3 @@
-/** Photos a customer can send with a quote request. */
-export const MAX_QUOTE_PHOTOS = 5;
 /** Photos a customer can add to a review. */
 export const MAX_REVIEW_PHOTOS = 3;
 

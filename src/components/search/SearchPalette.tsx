@@ -6,8 +6,9 @@ import { ArrowRight, CarFront, Clock, FolderTree, LoaderCircle, Search, Trending
 import Image from '@/components/ui/image';
 import { useNavRouter } from '@/hooks/use-nav-router';
 import { Dialog as Primitive } from 'radix-ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { POPULAR_SEARCHES } from '@/config/search';
+import { DURATION } from '@/lib/motion';
 import { formatPaisa } from '@/lib/money';
 import { productHref } from '@/lib/product';
 import { cn } from '@/lib/utils';
@@ -37,6 +38,22 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
   const addRecent = useRecentSearches((state) => state.add);
   const clearRecent = useRecentSearches((state) => state.clear);
   const trimmed = query.trim();
+  const [open, setOpen] = useState(true);
+  const input = useRef<HTMLInputElement>(null);
+  const close = () => {
+    setOpen(false);
+    setTimeout(onClose, DURATION.fast);
+  };
+
+  // The bar grows out of the search button in the header, wherever that is on this screen.
+  const place = (sheet: HTMLSpanElement | null) => {
+    const button = document.querySelector('[data-search-button]')?.getBoundingClientRect();
+    const frame = sheet?.parentElement?.getBoundingClientRect();
+    if (!sheet || !button?.width || !frame) return;
+    const x = button.x + button.width / 2 - frame.x;
+    const y = button.y + button.height / 2 - frame.y;
+    sheet.style.setProperty('--menu-origin', `${x}px ${y}px`);
+  };
 
   // Waits 200 ms after the last key, and drops answers to older queries.
   useEffect(() => {
@@ -79,16 +96,26 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
 
   const focusReturn = useFocusReturn();
   return (
-    <Primitive.Root open onOpenChange={(open) => !open && onClose()}>
+    <Primitive.Root open={open} onOpenChange={(next) => !next && close()}>
       <Primitive.Portal>
-        <Primitive.Overlay className="fixed inset-0 z-overlay bg-black/70 backdrop-blur-sm data-[state=open]:animate-fade-in" />
+        <Primitive.Overlay className="fixed inset-0 z-overlay bg-black/70 backdrop-blur-sm data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
         <Primitive.Content
           {...focusReturn}
           aria-describedby={undefined}
-          className="fixed inset-x-0 top-0 z-overlay mx-auto flex max-h-dvh w-full max-w-2xl flex-col overflow-hidden border-line-strong bg-raised text-fg shadow-overlay data-[state=open]:animate-pop-in sm:top-[10vh] sm:max-h-[75vh] sm:rounded-card sm:border"
+          className="fixed inset-x-0 top-0 isolate z-overlay mx-auto flex max-h-dvh w-full max-w-2xl flex-col text-fg data-[state=closed]:animate-fade-out sm:top-[10vh] sm:max-h-[75vh]"
         >
+          {/* Its own layer, so the text on it is never stretched. */}
+          <span
+            ref={place}
+            aria-hidden
+            className="search-sheet absolute inset-0 -z-10 border-line-strong bg-raised shadow-overlay sm:rounded-card sm:border"
+          />
           <Primitive.Title className="sr-only">Search the shop</Primitive.Title>
-          <Command shouldFilter={false} label="Search the shop" className="flex min-h-0 flex-col">
+          <Command
+            shouldFilter={false}
+            label="Search the shop"
+            className="search-words flex min-h-0 flex-col"
+          >
             <div className="flex items-center gap-3 border-b border-line px-4">
               {loading ? (
                 <LoaderCircle className="size-5 shrink-0 animate-spin text-accent-ink" aria-hidden />
@@ -96,20 +123,34 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
                 <Search className="size-5 shrink-0 text-muted" aria-hidden />
               )}
               <Command.Input
+                ref={input}
                 value={query}
                 onValueChange={setQuery}
                 placeholder="Part name, part number, brand or car"
                 className="h-16 min-w-0 grow bg-transparent outline-none type-body-lg placeholder:text-muted"
                 maxLength={100}
               />
-              <kbd className="rounded-control border border-line-strong px-2 py-1 font-mono text-xs text-muted max-sm:hidden">
-                Esc
-              </kbd>
+              {query && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setQuery('');
+                    input.current?.focus();
+                  }}
+                  className="grid size-11 shrink-0 animate-pop-in place-items-center rounded-pill text-muted hover:text-fg"
+                >
+                  <X className="size-5" aria-hidden />
+                </button>
+              )}
               <Primitive.Close
-                className="grid size-11 place-items-center rounded-pill text-muted hover:text-fg sm:hidden"
+                className="h-11 shrink-0 text-muted type-small hover:text-fg"
                 aria-label="Close search"
               >
-                <X className="size-5" aria-hidden />
+                <span className="sm:hidden">Cancel</span>
+                <kbd className="rounded-control border border-line-strong px-2 py-1 font-mono text-xs max-sm:hidden">
+                  Esc
+                </kbd>
               </Primitive.Close>
             </div>
             <Command.List className="min-h-0 overflow-y-auto overscroll-contain p-2 pb-[calc(8px+env(safe-area-inset-bottom))]">
@@ -248,7 +289,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
             </Command.List>
           </Command>
           <p
-            className="flex gap-4 border-t border-line px-4 py-2 font-mono text-xs text-muted max-sm:hidden"
+            className="search-words flex gap-4 border-t border-line px-4 py-2 font-mono text-xs text-muted max-sm:hidden"
             aria-hidden
           >
             <span>↑↓ move</span>

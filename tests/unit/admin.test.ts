@@ -53,7 +53,7 @@ describe('two-step codes', () => {
 describe('admin roles', () => {
   it('gives each role its areas', () => {
     expect(can('STAFF', 'orders')).toBe(true);
-    expect(can('STAFF', 'bookings')).toBe(true);
+    expect(can('STAFF', 'messages')).toBe(true);
     expect(can('STAFF', 'catalogue')).toBe(false);
     expect(can('STAFF', 'money')).toBe(false);
     expect(can('MANAGER', 'catalogue')).toBe(true);

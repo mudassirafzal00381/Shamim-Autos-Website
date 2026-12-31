@@ -36,9 +36,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const ABOUT_POLICY: Record<PolicySlug, string> = {
   delivery: 'How Shamim Autos sends orders across Pakistan by courier, how long it takes, and store pickup.',
   returns: 'When you can return or exchange a part bought from Shamim Autos, and how refunds are paid.',
-  warranty: 'What the warranty on parts, decoration and workshop jobs from Shamim Autos covers.',
+  warranty: 'What the warranty on parts and decoration from Shamim Autos covers.',
   privacy: 'What Shamim Autos keeps about you, why, and how to have it changed or removed.',
-  terms: 'The terms for buying parts and booking services from Shamim Autos & Decoration.',
+  terms: 'The terms for buying parts and decoration from Shamim Autos & Decoration.',
 };
 
 const PolicyLinks = ({ current, className }: { current: string; className?: string }) => (
